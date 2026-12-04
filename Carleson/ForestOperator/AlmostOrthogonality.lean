@@ -271,7 +271,7 @@ lemma overlap_implies_distance (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u
       · exact (t.lt_dist' hu₂ hu₁ hu.symm c (plu₁.trans h2u)).le
       · have : 𝒬 u₁ ∈ ball_(p) (𝒬 p) 4 :=
           (t.smul_four_le hu₁ c).2 (by convert! mem_ball_self zero_lt_one)
-        exact (@mem_ball' _ (instPseudoMetricSpaceWithFunctionDistance (x := 𝔠 p) (r := ↑D ^ 𝔰 p / 4)) _ _ _).mp this |>.le
+        exact (@mem_ball' _ (instPseudoMetricSpaceWithFunctionDistance (x := 𝔠 p) (r := (D : ℝ) ^ 𝔰 p / 4)) _ _ _).mp this |>.le
     _ ≥ _ := ha
   · calc
     _ ≥ dist_(p) (𝒬 p) (𝒬 u₁) - dist_(p) (𝒬 p) (𝒬 u₂) := by
@@ -281,7 +281,7 @@ lemma overlap_implies_distance (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u
       · exact (t.lt_dist' hu₁ hu₂ hu c plu₁).le
       · have : 𝒬 u₂ ∈ ball_(p) (𝒬 p) 4 :=
           (t.smul_four_le hu₂ c).2 (by convert! mem_ball_self zero_lt_one)
-        exact (@mem_ball' _ (instPseudoMetricSpaceWithFunctionDistance (x := 𝔠 p) (r := ↑D ^ 𝔰 p / 4)) _ _ _).mp this |>.le
+        exact (@mem_ball' _ (instPseudoMetricSpaceWithFunctionDistance (x := 𝔠 p) (r := (D : ℝ) ^ 𝔰 p / 4)) _ _ _).mp this |>.le
     _ ≥ _ := ha
 
 /-- Part 2 of Lemma 7.4.7. -/

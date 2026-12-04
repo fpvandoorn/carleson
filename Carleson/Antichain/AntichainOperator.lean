@@ -404,7 +404,7 @@ theorem antichain_operator (h𝔄 : IsAntichain (· ≤ ·) 𝔄) (hf : Measurab
           ‖∫ x, conj (g x) * carlesonSum 𝔄 f x‖ₑ ^ (2 - q) := by
         rw [← ENNReal.rpow_add_of_nonneg _ _ h1q.le hq2'.le, sub_add_sub_cancel', h21,
           ENNReal.rpow_one]
-      _ ≤ (C6_1_4 a ^ (q - 1) * (dens₁ 𝔄 ^ ((8 * ↑a ^ 4)⁻¹ * (q - 1)) *
+      _ ≤ (C6_1_4 a ^ (q - 1) * (dens₁ 𝔄 ^ ((8 * (a : ℝ) ^ 4)⁻¹ * (q - 1)) *
             (eLpNorm f 2 volume * eLpNorm g 2 volume) ^ (q - 1))) *
           (C6_1_3 a nnq ^ (2 - q) * (dens₂ 𝔄 ^ (q⁻¹ - 2⁻¹) *
             (eLpNorm f 2 volume * eLpNorm g 2 volume) ^ (2 - q))) :=

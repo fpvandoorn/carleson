@@ -369,8 +369,9 @@ lemma nontangential_operator_bound (hf : BoundedCompactSupport f) (θ : Θ X) :
       exact nontangential_pointwise_bound hf θ x
     _ ≤ eLpNorm (fun x ↦ 2 * linearizedNontangentialOperator Q θ K f x) 2 volume +
         eLpNorm (2 ^ (7 * a + (𝕔 + 1) * a ^ 3 + 1) *
-          maximalFunction volume 𝓑 c𝓑 r𝓑 1 f ·) 2 volume :=
-      eLpNorm_add_le one_le_two
+          maximalFunction volume 𝓑 c𝓑 r𝓑 1 f ·) 2 volume := by
+      -- `by exact` elaborates much faster here than the term proof
+      exact eLpNorm_add_le one_le_two
     _ = eLpNorm (fun x ↦ 2 * linearizedNontangentialOperator Q θ K f x) 2 volume +
         2 ^ (7 * a + (𝕔 + 1) * a ^ 3 + 1) * eLpNorm (maximalFunction volume 𝓑 c𝓑 r𝓑 1 f) 2 volume := by
       congr
