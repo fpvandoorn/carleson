@@ -294,7 +294,7 @@ private lemma eLpNorm_approxOnCube_two_le {C : Set (Grid X)}
     by_cases hx : x ∈ (J : Set X)
     · rw [indicator_of_mem hx]; exact integral_nonneg (fun _ ↦ by simp)
     · rw [indicator_of_notMem hx]
-  simp_rw [Real.enorm_eq_ofReal (this _)]
+  simp_rw [Real.eNorm_eq_ofReal (this _)]
   calc
     _ = ∫⁻ x, (∑ J ∈ Finset.univ.filter (· ∈ C),
           ENNReal.ofReal ((J : Set X).indicator (fun _ ↦ ⨍ y in J, ‖f y‖) x)) ^ 2 := by
@@ -354,15 +354,15 @@ private lemma eLpNorm_approxOnCube_two_le {C : Set (Grid X)}
       rw [← lintegral_inter_add_sdiff _ (J : Set X) hs]
       suffices ∫⁻ x in J \ s, ‖f x‖ₑ = 0 by rw [this, add_zero]; simp_rw [mul_one]
       rw [setLIntegral_eq_zero_iff' (coeGrid_measurable.diff hs)
-        hf.restrict.aestronglyMeasurable.enorm]
-      exact Eventually.of_forall (fun x hx ↦ by rw [h2f x hx.2, enorm_zero])
+        hf.restrict.aestronglyMeasurable.eNorm]
+      exact Eventually.of_forall (fun x hx ↦ by rw [h2f x hx.2, eNorm_zero])
     _ ≤ ∑ J ∈ Finset.univ.filter (· ∈ C),
           ((∫⁻ y in J ∩ s, ‖f y‖ₑ ^ 2) ^ (1 / 2 : ℝ) * (∫⁻ y in J ∩ s, 1) ^ (1 / 2 : ℝ)) ^ 2 /
           volume (J : Set X) := by
       refine Finset.sum_le_sum fun J hJ ↦ ENNReal.div_le_div_right (pow_le_pow_left' ?_ 2) _
       simpa using ENNReal.lintegral_mul_le_Lp_mul_Lq (f := (‖f ·‖ₑ)) (g := 1)
         (volume.restrict (J ∩ s)) ((Real.holderConjugate_iff (p := 2) (q := 2)).mpr (by norm_num))
-        hf.restrict.aestronglyMeasurable.enorm aemeasurable_const
+        hf.restrict.aestronglyMeasurable.eNorm aemeasurable_const
     _ = ∑ J ∈ Finset.univ.filter (· ∈ C), (∫⁻ y in J ∩ s, ‖f y‖ₑ ^ 2) ^ (1 / (2 : ℝ) * 2) *
           volume (J ∩ s) ^ (1 / (2 : ℝ) * 2) / volume (J : Set X) := by
       simp_rw [setLIntegral_one, mul_pow, ENNReal.rpow_mul]; norm_cast

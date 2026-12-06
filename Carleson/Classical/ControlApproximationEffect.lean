@@ -143,7 +143,7 @@ lemma control_approximation_effect {δ ε : ℝ≥0} (δpos : 0 < δ)
       apply distribution_mono_left
       rw [ae_restrict_iff' (measurableSet_Ioc)]
       filter_upwards with x hx
-      simp only [enorm_eq_self, iSup_le_iff]
+      simp only [eNorm_eq_self, iSup_le_iff]
       intro N
       apply partialFourierSum_bound g_periodic _ (Set.Ioc_subset_Icc_self hx)
       rw [intervalIntegrable_iff_integrableOn_Ioc_of_le Real.two_pi_pos.le, IntegrableOn]
@@ -192,7 +192,7 @@ lemma control_approximation_effect {δ ε : ℝ≥0} (δpos : 0 < δ)
       · rw [← distribution_mul (by simp) (by simp)]
         simp only [nonpos_iff_eq_zero]
         rw [Function.const_def, distribution_const, Set.indicator_of_notMem]
-        simp only [enorm_eq_self, Set.mem_Iio, not_lt]
+        simp only [eNorm_eq_self, Set.mem_Iio, not_lt]
         have hp' : (1 : ENNReal) ≤ p := by simp [hp.1.le]
         apply (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp' g_measurable.restrict).trans
         rw [Measure.restrict_apply_univ, Real.volume_Ioc]

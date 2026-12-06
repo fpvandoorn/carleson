@@ -45,7 +45,7 @@ theorem lintegral_prod_norm_pow_le' {α ι : Type*} [MeasurableSpace α] {μ : M
     ∫⁻ (a : α), ∏ i ∈ s, f i a ∂μ ≤ ∏ i ∈ s, eLpNorm (f i) (p i) μ := by
   calc ∫⁻ a, ∏ i ∈ s, f i a ∂μ
     _ ≤ eLpNorm (∏ i ∈ s, f i) 1 μ := by
-      simpa [Finset.prod_apply] using lintegral_enorm_le_eLpNorm_one (f := ∏ i ∈ s, f i) (μ := μ)
+      simpa [Finset.prod_apply] using lintegral_eNorm_le_eLpNorm_one (f := ∏ i ∈ s, f i) (μ := μ)
     _ ≤ _ := eLpNorm_prod_le_ennreal (by rw [hp, inv_one]) one_pos
 
 /-- **Hölder's inequality** for functions `α → ℝ≥0∞`, using exponents in `ℝ≥0∞` -/
@@ -103,13 +103,13 @@ private lemma eLpNorm_enorm_rpow_le (h : G → E) {r e : ℝ} (e0 : 0 < e) (re0 
     eLpNorm (‖h ·‖ₑ ^ ((r - e) / r)) (.ofReal (e⁻¹ - r⁻¹))⁻¹ μ ≤
     eLpNorm h (.ofReal e) μ ^ ((r - e) / r) := by
   rcases (sub_nonneg.mp re0).eq_or_lt with rfl | er
-  · simp [eLpNorm_exponent_top aestronglyMeasurable_const, eLpNormEssSup_le_of_ae_enorm_bound]
+  · simp [eLpNorm_exponent_top aestronglyMeasurable_const, eLpNormEssSup_le_of_ae_eNorm_bound]
   have r0 : 0 < r := e0.trans er
   have hexp : 0 < (r - e) / r := by positivity
   by_cases hh : AEStronglyMeasurable h μ; swap
   · simp [eLpNorm_of_not_aestronglyMeasurable hh, top_rpow_of_pos hexp]
   have : (r - e) / r / (e⁻¹ - r⁻¹) = e := by field_simp
-  rw [eLpNorm_enorm_rpow h hh hexp, ← ENNReal.div_eq_inv_mul,
+  rw [eLpNorm_eNorm_rpow h hh hexp, ← ENNReal.div_eq_inv_mul,
     ← ofReal_div_of_pos (sub_pos.mpr (inv_strictAnti₀ e0 er)), this]
 
 variable [NontriviallyNormedField 𝕜]
@@ -161,7 +161,7 @@ theorem eLpNorm_top_convolution_le [μ.IsNegInvariant] {p q : ℝ≥0∞} (hpq :
     (hg.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub μ μ))).integral_prod_right'
   rw [eLpNorm_exponent_top hfg, eLpNormEssSup]
   refine essSup_le_of_ae_le _ (Filter.Eventually.of_forall fun x ↦ ?_)
-  apply le_trans <| enorm_integral_le_lintegral_enorm _
+  apply le_trans <| eNorm_integral_le_lintegral_eNorm _
   calc ∫⁻ y, ‖(L (f y)) (g (x - y))‖ₑ ∂μ
     _ ≤ ∫⁻ y, ENNReal.ofReal c * ‖f y‖ₑ * ‖g (x - y)‖ₑ ∂μ := by
       refine lintegral_mono fun y ↦ ?_
@@ -170,8 +170,8 @@ theorem eLpNorm_top_convolution_le [μ.IsNegInvariant] {p q : ℝ≥0∞} (hpq :
       simp_rw [mul_assoc, lintegral_const_mul' _ _ ofReal_ne_top]
       have hg' : eLpNorm (g <| x - ·) q μ = eLpNorm g q μ :=
         eLpNorm_comp_measurePreserving hg (μ.measurePreserving_sub_left x)
-      simpa [eLpNorm_enorm _ hf, eLpNorm_enorm _ (hgx x), hg'] using
-        mul_right_mono (ENNReal.lintegral_mul_le_eLpNorm_mul_eLqNorm hpq hf.enorm (hgx x).enorm)
+      simpa [eLpNorm_eNorm _ hf, eLpNorm_eNorm _ (hgx x), hg'] using
+        mul_right_mono (ENNReal.lintegral_mul_le_eLpNorm_mul_eLqNorm hpq hf.eNorm (hgx x).eNorm)
 
 omit [LocallyCompactSpace G] [SecondCountableTopology G] in
 /-- This inequality is used in the proof of Young's convolution inequality
@@ -205,7 +205,7 @@ theorem enorm_convolution_le_eLpNorm_mul_eLpNorm_mul_eLpNorm
     rw [(μ.measurePreserving_sub_left x).map_eq] at this
     exact this.symm
   calc ‖(f ⋆[L, μ] g) x‖ₑ
-    _ ≤ ∫⁻ y, ‖L (f y) (g (x - y))‖ₑ ∂μ := enorm_integral_le_lintegral_enorm _
+    _ ≤ ∫⁻ y, ‖L (f y) (g (x - y))‖ₑ ∂μ := eNorm_integral_le_lintegral_eNorm _
     _ ≤ ∫⁻ y, .ofReal c * ‖f y‖ₑ * ‖g (x - y)‖ₑ ∂μ := by
       refine lintegral_mono fun y ↦ ?_
       basify <;> grw [hL y (x - y), ← le_max_left c 0]
@@ -241,10 +241,10 @@ theorem eLpNorm_convolution_le_ofReal
   have hgx (x : G) : AEStronglyMeasurable (g <| x - ·) μ :=
     hg.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub_left μ x)
   have hF (x : G) : AEStronglyMeasurable (fun y ↦ (‖f y‖ₑ ^ p * ‖g (x - y)‖ₑ ^ q) ^ r⁻¹) μ :=
-    ((hf.enorm.pow_const p).mul ((hgx x).enorm.pow_const q)).pow_const _ |>.aestronglyMeasurable
+    ((hf.eNorm.pow_const p).mul ((hgx x).eNorm.pow_const q)).pow_const _ |>.aestronglyMeasurable
   have hg' : AEMeasurable (fun (x : G × G) ↦ ‖(g ∘ fun p ↦ p.1 - p.2) x‖ₑ ^ q) (μ.prod μ) :=
-    hg.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub μ μ) |>.enorm.pow_const q
-  have hf' := hf.enorm.pow_const p
+    hg.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub μ μ) |>.eNorm.pow_const q
+  have hf' := hf.eNorm.pow_const p
   have hfg := hf'.comp_snd.mul hg'
   replace hg' := hg'.pow_const q
   rw [← ENNReal.rpow_le_rpow_iff r0]
@@ -282,7 +282,7 @@ theorem eLpNorm_convolution_le_ofReal
         _ = ∫⁻ y, (∫⁻ x, (‖f y‖ₑ ^ p * ‖g (x - y)‖ₑ ^ q) ∂μ) ∂μ :=
           lintegral_lintegral_swap hfg
         _ = (∫⁻ y, ‖f y‖ₑ ^ p ∂μ) * (∫⁻ x, ‖g x‖ₑ ^ q ∂μ) := by
-          have {y : G} : ‖f y‖ₑ ^ p ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg p0.le enorm_ne_top
+          have {y : G} : ‖f y‖ₑ ^ p ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg p0.le eNorm_ne_top
           simp_rw [lintegral_const_mul' _ _ this, ← lintegral_mul_const'' _ hf',
             lintegral_sub_right_eq_self (‖g ·‖ₑ ^ q) _]
         _ = eLpNorm f (ENNReal.ofReal p) μ ^ p * eLpNorm g (ENNReal.ofReal q) μ ^ q := by
@@ -329,7 +329,7 @@ theorem eLpNorm_convolution_le_enorm_mul [μ.IsAddRightInvariant] {p q r : ℝ�
     (hp : 1 ≤ p) (hq : 1 ≤ q) (hr : 1 ≤ r) (hpqr : p⁻¹ + q⁻¹ = r⁻¹ + 1)
     {f : G → E} {g : G → E'} :
     eLpNorm (f ⋆[L, μ] g) r μ ≤ ‖L‖ₑ * eLpNorm f p μ * eLpNorm g q μ := by
-  rw [← enorm_norm, Real.enorm_of_nonneg (norm_nonneg L)]
+  rw [← eNorm_norm, Real.eNorm_of_nonneg (norm_nonneg L)]
   exact eLpNorm_convolution_le_of_norm_le_mul L hp hq hr hpqr ‖L‖ <| fun x y ↦
     ((L (f x)).le_opNorm (g y)).trans <| mul_le_mul_of_nonneg_right (L.le_opNorm _) (norm_nonneg _)
 
@@ -410,7 +410,7 @@ theorem eLpNorm_Ioc_convolution_le_enorm_mul (a : ℝ) {T : ℝ} [hT : Fact (0 <
     eLpNorm (fun x ↦ ∫ y in a..a+T, L (f y) (g (x - y))) r (volume.restrict (Ioc a (a + T))) ≤
     ‖L‖ₑ * eLpNorm f p (volume.restrict (Ioc a (a + T)))
       * eLpNorm g q (volume.restrict (Ioc a (a + T))) := by
-  rw [← enorm_norm, Real.enorm_of_nonneg (norm_nonneg L)]
+  rw [← eNorm_norm, Real.eNorm_of_nonneg (norm_nonneg L)]
   exact eLpNorm_Ioc_convolution_le_of_norm_le_mul L a hp hq hr hpqr hgT hf hg ‖L‖ <| fun x y ↦
     ((L (f x)).le_opNorm (g y)).trans <| mul_le_mul_of_nonneg_right (L.le_opNorm _) (norm_nonneg _)
 

@@ -21,7 +21,7 @@ variable {X ε ε' : Type*} [MeasurableSpace X] [TopologicalSpace X]
 
 theorem congr'_enorm {f : X → ε} {g : X → ε'} (hf : LocallyIntegrable f μ)
     (hg : AEStronglyMeasurable g μ) (h : ∀ᵐ a ∂μ, ‖f a‖ₑ = ‖g a‖ₑ) : LocallyIntegrable g μ :=
-  fun x ↦ (hf x).congr'_enorm hg h
+  fun x ↦ (hf x).congr'_eNorm hg h
 
 /-
 theorem locallyIntegrable_congr'_enorm {f : X → ε} {g : X → ε'}

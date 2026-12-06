@@ -337,7 +337,7 @@ lemma indicator_ton_measurable {g : α → E₁}
     [TopologicalSpace E₁] [ESeminormedAddMonoid E₁]
     (hg : AEStronglyMeasurable g μ) (tc : ToneCouple) :
     NullMeasurableSet {(s, x) : ℝ≥0∞ × α | ‖g x‖ₑ ≤ tc.ton s } ((volume.restrict (Ioi 0)).prod μ) := by
-  apply nullMeasurableSet_le hg.comp_snd.enorm
+  apply nullMeasurableSet_le hg.comp_snd.eNorm
   apply AEMeasurable.comp_fst (f := fun a ↦ tc.ton a)
   refine AEMeasurable.comp_aemeasurable ?_ aemeasurable_id'
   simp only [Measure.map_id', aemeasurable_ton]
@@ -349,7 +349,7 @@ lemma indicator_ton_measurable_lt {g : α → E₁}
     (hg : AEStronglyMeasurable g μ) (tc : ToneCouple) :
     NullMeasurableSet {(s, x) : ℝ≥0∞ × α | tc.ton s < ‖g x‖ₑ }
       ((volume.restrict (Ioi 0)).prod μ) := by
-  refine nullMeasurableSet_lt ?_ hg.comp_snd.enorm
+  refine nullMeasurableSet_lt ?_ hg.comp_snd.eNorm
   apply AEMeasurable.comp_fst (f := fun a ↦ tc.ton a)
   refine AEMeasurable.comp_aemeasurable ?_ aemeasurable_id'
   simp only [Measure.map_id', aemeasurable_ton]
@@ -558,7 +558,7 @@ lemma lintegral_congr_support {f : α → E₁} {g h : α → ENNReal}
     have : x ∈ {a | ¬g a = h a} := mem_of_mem_inter_left h₀
     change ¬ (g x = h x) at this
     contradiction
-  · exact (aestronglyMeasurable_iff_aemeasurable.mpr hf.enorm).nullMeasurableSet_support
+  · exact (aestronglyMeasurable_iff_aemeasurable.mpr hf.eNorm).nullMeasurableSet_support
 
 /-- One of the key estimates for the real interpolation theorem, not yet using
 the particular choice of exponent and scale in the `ScaledPowerFunction`. -/
@@ -576,7 +576,7 @@ lemma estimate_trnc {p₀ q₀ q : ℝ} {spf : ScaledPowerFunction} {j : Bool}
     ‖f a‖ₑ ^ (p₀ + spf.σ⁻¹ * (q - q₀) * (p₀ / q₀)) ∂μ) ^ (p₀⁻¹ * q₀) := by
   have := spf.hd
   set tc := (spf_to_tc spf).toToneCouple
-  simp_rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr hp₀).ne' ofReal_ne_top
+  simp_rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ofReal_pos.mpr hp₀).ne' ofReal_ne_top
     (aestronglyMeasurable_trnc hf), toReal_ofReal hp₀.le]
   calc
     _ = ∫⁻ s : ℝ in Ioi 0, ENNReal.ofReal (s ^ (q - q₀ - 1)) *
@@ -647,7 +647,7 @@ lemma estimate_trnc {p₀ q₀ q : ℝ} {spf : ScaledPowerFunction} {j : Bool}
       · filter_upwards with x hfx
         gcongr (?_) ^ (p₀⁻¹ * q₀)⁻¹
         apply value_lintegral_res₂
-        · exact enorm_pos.mpr hfx
+        · exact eNorm_pos.mpr hfx
         · simp only [sub_add_cancel]; linarith
     _ = (∫⁻ a : α in (fun x ↦ ‖f x‖ₑ).support,
         (((spf.d ^ (q - q₀)) ^ (p₀⁻¹ * q₀)⁻¹ *
@@ -800,7 +800,7 @@ lemma estimate_trnc₁ {spf : ScaledPowerFunction} {j : Bool}
       ((sel j p₀ p₁).toReal ⁻¹ * (sel j q₀ q₁).toReal) := by
     congr
     rw [← one_div]
-    refine (eLpNorm_eq_lintegral_rpow_enorm_toReal (ε := E₁) ?_ ?_ hf).symm
+    refine (eLpNorm_eq_lintegral_rpow_eNorm_toReal (ε := E₁) ?_ ?_ hf).symm
     · exact (interpolated_pos' hp₀ hp₁ (ne_top_of_Ioo ht) hp).ne'
     · exact interp_exp_ne_top hp₀p₁.ne ht hp
 
@@ -849,7 +849,7 @@ lemma eLpNorm_eq_zero_of_eLpNorm_eq_zero (hf : AEStronglyMeasurable f μ) (hp : 
     eLpNorm f p μ = 0 → eLpNorm f q μ = 0 := by
   intro h
   by_cases hq : q = 0; · rw [hq, eLpNorm_exponent_zero hf]
-  rwa [← eLpNorm_enorm _ hf, eLpNorm_eq_zero_iff hq, ← eLpNorm_eq_zero_iff hp, eLpNorm_enorm _ hf]
+  rwa [← eLpNorm_eNorm _ hf, eLpNorm_eq_zero_iff hq, ← eLpNorm_eq_zero_iff hp, eLpNorm_eNorm _ hf]
 
 lemma eLpNormEssSup_eq_zero_of_eLpNorm_eq_zero (hf : AEStronglyMeasurable f μ) (hp : p ≠ 0) :
   eLpNorm f p μ = 0 → eLpNormEssSup f μ = 0 := by
@@ -882,7 +882,7 @@ lemma weaktype_aux₀ {f : α → ε₁} {T : (α → ε₁) → (α' → ε₂)
   rw [hf₂, mul_zero] at this
   have wnorm_0 : wnorm (T f) q₀ ν = 0 := nonpos_iff_eq_zero.mp this
   have : (fun y ↦ ‖(T f) y‖ₑ) =ᵐ[ν] 0 := (wnorm_eq_zero_iff hTf hq₀.ne').mp wnorm_0
-  rw [← eLpNorm_enorm _ hTf]
+  rw [← eLpNorm_eNorm _ hTf]
   exact eLpNorm_eq_zero_of_ae_zero this
 
 variable {E₁' E₂' : Type*} [TopologicalSpace E₁'] [ESeminormedAddMonoid E₁']
@@ -1019,7 +1019,7 @@ lemma weaktype_estimate_trunc_top {C₁ : ℝ≥0} (hC₁ : 0 < C₁) {p p₁ q�
       calc
       _ ≤ (ENNReal.ofNNReal C₁) * eLpNorm f p₁ μ := by
         gcongr
-        apply eLpNorm_mono_enorm hf.aestronglyMeasurable.trunc (fun x ↦ trunc_le_func)
+        apply eLpNorm_mono_eNorm hf.aestronglyMeasurable.trunc (fun x ↦ trunc_le_func)
       _ ≤ _ := by
         have : eLpNorm f p₁ μ = 0 := eLpNorm_eq_zero_of_eLpNormEssSup_eq_zero hf.aestronglyMeasurable snorm_zero
         simp only [this, mul_zero, zero_le]

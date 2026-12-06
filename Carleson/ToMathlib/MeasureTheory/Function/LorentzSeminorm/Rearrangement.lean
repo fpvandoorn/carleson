@@ -145,12 +145,12 @@ lemma eLorentzNorm'_eq (p_nonzero : p ≠ 0) (p_ne_top : p ≠ ⊤) {f : α → 
       simp
   unfold eLorentzNorm'
   rw [← eLpNorm_const_smul'' (by simp; aesop),
-      eLpNorm_eq_lintegral_rpow_enorm_toReal q_zero q_top (by fun_prop),
-      eLpNorm_eq_lintegral_rpow_enorm_toReal q_zero q_top (by fun_prop),
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal q_zero q_top (by fun_prop),
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal q_zero q_top (by fun_prop),
       lintegral_withDensity_eq_lintegral_mul₀ (by fun_prop) (by fun_prop),
       lintegral_withDensity_eq_lintegral_mul₀ (by fun_prop) (by fun_prop)]
   congr 1
-  simp only [ENNReal.toReal_inv, Pi.smul_apply, smul_eq_mul, enorm_eq_self]
+  simp only [ENNReal.toReal_inv, Pi.smul_apply, smul_eq_mul, eNorm_eq_self]
   conv =>
     lhs
     congr
@@ -254,14 +254,14 @@ lemma eLorentzNorm'_eq' (p_nonzero : p ≠ 0) (p_ne_top : p ≠ ⊤) {f : α →
   · rw [q_top, ENNReal.toReal_inv, ENNReal.inv_top, ENNReal.toReal_zero, sub_zero,
       eLpNorm_exponent_top (by fun_prop), eLpNorm_exponent_top (by fun_prop),
       eLpNormEssSup_withDensity (by fun_prop) (by simp)]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal q_zero q_top (by fun_prop),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal q_zero q_top (by fun_prop),
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal q_zero q_top (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal q_zero q_top (by fun_prop),
     lintegral_withDensity_eq_lintegral_mul₀ (by fun_prop) (by fun_prop)]
   congr 1
   apply lintegral_congr_ae
   filter_upwards [Measure.ae_ne volume 0]
   intro t ht
-  simp only [ENNReal.toReal_inv, enorm_eq_self, Pi.mul_apply]
+  simp only [ENNReal.toReal_inv, eNorm_eq_self, Pi.mul_apply]
   rw [ENNReal.mul_rpow_of_nonneg _ _ (by simp), ENNReal.mul_rpow_of_nonneg _ _ (by simp),
       ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, ← mul_assoc, sub_mul,
       inv_mul_cancel₀ (ENNReal.toReal_ne_zero.mpr ⟨q_zero, q_top⟩)]

@@ -271,8 +271,8 @@ lemma modulated_averaged_projection {g : ℝ → ℂ} {n : ℕ} (hmg : AEMeasura
   rw [funext (indicator_const_mul _ _ _)]
   change eLpNorm ((n : ℂ)⁻¹ • _) _ _ ≤ _
   rw [eLpNorm_const_smul _ _ _ _, ← Finset.sum_fn, Finset.indicator_sum,
-    enorm_inv (Nat.cast_ne_zero.mpr hn), ← one_mul (eLpNorm (indicator _ _) _ _),
-    ← ENNReal.inv_mul_cancel (by simp [hn]) (enorm_ne_top (x := (n : ℂ))), mul_assoc]
+    eNorm_inv (Nat.cast_ne_zero.mpr hn), ← one_mul (eLpNorm (indicator _ _) _ _),
+    ← ENNReal.inv_mul_cancel (by simp [hn]) (eNorm_ne_top (x := (n : ℂ))), mul_assoc]
   refine mul_le_mul_right (le_trans (eLpNorm_sum_le one_le_two) ?_) _
   trans ∑ i ∈ Finset.Ico n (2 * n), eLpNorm ((Ioc 0 (2 * π)).indicator g) 2 volume; swap
   · simp [← ofReal_norm, Nat.sub_eq_of_eq_add (two_mul n)]
@@ -337,8 +337,8 @@ lemma integrable_bump_convolution {f g : ℝ → ℝ}
   rw [← ENNReal.toReal_le_toReal this (by norm_num)]
   calc
     _ ≤ ∫ x in (0)..2 * π, niceKernel r x := by
-      rw [eLpNorm_one_eq_lintegral_enorm hg.aestronglyMeasurable.restrict,
-        ← ofReal_integral_norm_eq_lintegral_enorm hg_integrable,
+      rw [eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable.restrict,
+        ← ofReal_integral_norm_eq_lintegral_eNorm hg_integrable,
         ENNReal.toReal_ofReal (by positivity), intervalIntegral.integral_of_le (by positivity)]
       apply setIntegral_mono_on hg_integrable.norm ?_ measurableSet_Ioc (fun x _ ↦ hle x)
       exact intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith) |>.mp h_integrable
@@ -484,7 +484,7 @@ lemma eLpNorm_convolution_dirichletApprox {g : ℝ → ℂ} {n : ℕ} (hg : MemL
   ]
   gcongr
   · have A : ‖2 * π‖ₑ = ENNReal.ofReal (2 * π) := by
-      refine Real.enorm_of_nonneg ?_
+      refine Real.eNorm_of_nonneg ?_
       simp [Real.pi_nonneg]
     rw [A]
     apply ENNReal.ofReal_le_of_le_toReal
@@ -525,7 +525,7 @@ lemma norm_dirichletApproxAux_le_of_re_nonneg {n : ℕ} {x r : ℝ} (hx : exp (I
     (h'x : 0 ≤ re (exp (I * x))) (hn : r⁻¹ ≤ n) (hr : 0 < r) :
     ‖dirichletApproxAux n x‖ ≤ 2 * (1 + r / ‖1 - exp (I * x)‖ ^ 2) := by
   have A (k : ℕ) : exp (I * 2 * k * x) = (exp (I * (2 * x : ℝ))) ^ k := by
-    rw [← exp_nat_mul]
+    rw [← exp_natCast_mul]
     simp [mul_assoc]
     ring_nf
   have B : ‖1 - exp (I * x)‖ ≤ ‖exp (I * (2 * x : ℝ)) - 1‖ := by
@@ -938,7 +938,7 @@ lemma eLpNorm_czOperator_sq {g : ℝ → ℂ} {r : ℝ} (hr : r ∈ Ioo 0 1) (hg
     rw [Ioc_union_Ioc_eq_Ioc] <;> linarith
   _ = 2 ^ 16 * ((∑' n : ℤ, ∫⁻ x in Ioc (n - 1 : ℝ) n, ‖g x‖ₑ ^ 2) +
         (∑' n : ℤ, ∫⁻ x in Ioc (n : ℝ) (n + 1), ‖g x‖ₑ ^ 2) +
-        (∑' n : ℤ, ∫⁻ x in Ioc (n + 1 : ℝ) (n + 2), ‖g x‖ₑ ^ 2)) := by simp [ENNReal.tsum_add]
+        (∑' n : ℤ, ∫⁻ x in Ioc (n + 1 : ℝ) (n + 2), ‖g x‖ₑ ^ 2)) := by simp [tsum_add]
   _ = 2 ^ 16 * ((∑' n : ℤ, ∫⁻ x in Ioc (n : ℝ) (n + 1), ‖g x‖ₑ ^ 2) +
         (∑' n : ℤ, ∫⁻ x in Ioc (n : ℝ) (n + 1), ‖g x‖ₑ ^ 2) +
         (∑' n : ℤ, ∫⁻ x in Ioc (n : ℝ) (n + 1), ‖g x‖ₑ ^ 2)) := by

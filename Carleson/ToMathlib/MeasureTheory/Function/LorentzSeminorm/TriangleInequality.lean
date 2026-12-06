@@ -56,9 +56,9 @@ theorem eLorentzNorm_add_le'' [ContinuousAdd ε] :
   calc _
     _ ≤ eLpNorm (fun (t : ℝ≥0) ↦ ↑t ^ p⁻¹.toReal * (rearrangement f (t / 2) μ + rearrangement g (t / 2) μ))
           q (volume.withDensity (fun (t : ℝ≥0) ↦ t⁻¹)) := by
-      apply eLpNorm_mono_enorm (by fun_prop)
+      apply eLpNorm_mono_eNorm (by fun_prop)
       intro t
-      simp only [ENNReal.toReal_inv, enorm_eq_self]
+      simp only [ENNReal.toReal_inv, eNorm_eq_self]
       gcongr
       convert! rearrangement_add_le
       simp
@@ -122,9 +122,9 @@ lemma eLpNorm_lorentz_helper (p_ne_zero : p ≠ 0) (p_ne_top : p ≠ ⊤)
   have q'_ne_top : q.conjExponent ≠ ⊤ := (ENNReal.HolderConjugate.conjExponent one_le_q).symm.ne_top_iff_ne_one.mpr q_ne_one
   unfold lorentz_helper
   rw [eLpNorm_const_smul''' (by fun_prop)]
-  rw [eLorentzNorm'_eq' p_ne_zero p_ne_top, eLpNorm_eq_lintegral_rpow_enorm_toReal q_ne_zero q_ne_top (by fun_prop),
-      eLpNorm_eq_lintegral_rpow_enorm_toReal q'_ne_zero q'_ne_top (by fun_prop)] at *
-  simp only [ENNReal.toReal_inv, enorm_eq_self, one_div] at *
+  rw [eLorentzNorm'_eq' p_ne_zero p_ne_top, eLpNorm_eq_lintegral_rpow_eNorm_toReal q_ne_zero q_ne_top (by fun_prop),
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal q'_ne_zero q'_ne_top (by fun_prop)] at *
+  simp only [ENNReal.toReal_inv, eNorm_eq_self, one_div] at *
   rw [← ENNReal.rpow_mul]
   simp_rw [← ENNReal.rpow_mul]
   have : ((q.toReal - 1) * q.conjExponent.toReal) = q.toReal := by
@@ -222,8 +222,8 @@ lemma eLorentzNorm'_eq_lintegral_lorentz_helper_mul (p_ne_zero : p ≠ 0) (p_ne_
     congr
     intro t
     congr
-    rw [← enorm_eq_self (_ * _)]
-  rw [eLpNorm_enorm_rpow _ (by fun_prop) (ENNReal.toReal_pos (by aesop) q_ne_top)]
+    rw [← eNorm_eq_self (_ * _)]
+  rw [eLpNorm_eNorm_rpow _ (by fun_prop) (ENNReal.toReal_pos (by aesop) q_ne_top)]
   rw [one_mul, ENNReal.ofReal_toReal q_ne_top]
   rw [← eLorentzNorm'_eq' p_ne_zero p_ne_top, ← ENNReal.rpow_add_of_add_pos f_ne_top _ _ (by simp)]
   simp
@@ -259,8 +259,8 @@ theorem eLorentzNorm_add_le [SigmaFinite μ] [ContinuousAdd ε] (one_le_q : 1 �
   rw [eLorentzNorm'_eq_lintegral_lorentz_helper_mul p_zero p_top one_le_q q_top hfg']
   calc _
     _ ≤ eLpNorm (lorentz_helper (f + g) p q μ * fun (t : ℝ≥0) ↦ t ^ (p⁻¹.toReal - q⁻¹.toReal) * (rearrangement f t μ + rearrangement g t μ)) 1 := by
-      rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop), eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
-      simp only [toReal_inv, Pi.mul_apply, enorm_eq_self]
+      rw [eLpNorm_one_eq_lintegral_eNorm (by fun_prop), eLpNorm_one_eq_lintegral_eNorm (by fun_prop)]
+      simp only [toReal_inv, Pi.mul_apply, eNorm_eq_self]
       simp_rw [← mul_assoc]
       apply lintegral_antitone_mul_le (by fun_prop) (by fun_prop)
       · intro t
@@ -364,9 +364,9 @@ theorem eLorentzNorm_add_le_of_disjoint_support [ContinuousAdd ε]
         ← eLpNorm_const_smul'' (LpAddConst_lt_top _).ne,
         ← eLpNorm_const_smul'' (LpAddConst_lt_top _).ne]
     apply (eLpNorm_add_le' _).trans'
-    apply eLpNorm_mono_enorm (by fun_prop)
+    apply eLpNorm_mono_eNorm (by fun_prop)
     intro t
-    simp only [toReal_inv, enorm_eq_self, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [toReal_inv, eNorm_eq_self, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     rw [← mul_add, ← mul_add, ← mul_assoc, mul_comm (LpAddConst _), mul_assoc]
     gcongr
     apply (ENNReal.rpow_add_le_mul_rpow_add_rpow'' _ _ ).trans_eq'

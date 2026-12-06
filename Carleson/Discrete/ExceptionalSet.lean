@@ -35,7 +35,7 @@ lemma third_exception_rearrangement :
       rw [sub_eq_add_neg, ENNReal.zpow_add two_ne_zero (by simp)]; congr 1; norm_cast
     _ = ∑' k, ∑' n, if k ≤ n then
         C5_2_9 X n * 2 ^ (9 * a) * 2 ^ (n + k + 3) * volume G * 2 else 0 := by
-      rw [ENNReal.tsum_comm]; congr!; exact ENNReal.sum_geometric_two_pow_neg_one
+      rw [tsum_comm]; congr!; exact ENNReal.sum_geometric_two_pow_neg_one
     _ = ∑' k, 2 ^ (9 * a + 4 + 2 * k) * D ^ (1 - κ * Z * (k + 1)) * volume G *
         ∑' n, if k ≤ n then (2 : ℝ≥0∞) ^ (n - k : ℝ) * D ^ (-κ * Z * (n - k)) else 0 := by
       congr! 2 with k; rw [← ENNReal.tsum_mul_left]
@@ -364,7 +364,7 @@ lemma second_exception : volume (G₂ (X := X)) ≤ 2 ^ (-2 : ℤ) * volume G :=
     _ ≤ ∑' (n : ℕ) (k : ℕ), volume (if k ≤ n then setA (X := X) (2 * n + 6) k n else ∅) := by
       gcongr; exact measure_iUnion_le _
     _ = ∑' (k : ℕ) (n : ℕ), if k ≤ n then volume (setA (X := X) (2 * n + 6) k n) else 0 := by
-      rw [ENNReal.tsum_comm]; congr!; split_ifs <;> simp
+      rw [tsum_comm]; congr!; split_ifs <;> simp
     _ ≤ ∑' (k : ℕ) (n : ℕ), if k ≤ n then 2 ^ (k - 5 - 2 * n : ℤ) * volume G else 0 := by
       gcongr; split_ifs
       · convert! john_nirenberg using 3; lia
@@ -502,7 +502,7 @@ lemma top_tiles : ∑ m with m ∈ 𝔐 (X := X) k n, volume (𝓘 m : Set X) �
     _ ≤ 2 ^ (n + 1) * ∑ l ∈ Finset.range Mc, 2 ^ (k + 1 - l : ℤ) * volume G :=
       mul_le_mul_right (Finset.sum_le_sum fun _ _ ↦ john_nirenberg) _
     _ ≤ 2 ^ (n + 1) * ∑' (l : ℕ), 2 ^ (k + 1 - l : ℤ) * volume G :=
-      mul_le_mul_right (ENNReal.sum_le_tsum _) _
+      mul_le_mul_right (sum_le_tsum _) _
     _ = 2 ^ (n + 1) * (volume G * 2 ^ (k + 1) * 2) := by
       conv_lhs =>
         enter [2, 1, l]
@@ -846,7 +846,7 @@ lemma third_exception_aux :
     _ ≤ ∑' u : 𝔘₁ (X := X) k n j, volume (⋃ i ∈ 𝓛 (X := X) n u, (i : Set X)) :=
       measure_biUnion_le _ (𝔘₁ k n j).to_countable _
     _ ≤ ∑' u : 𝔘₁ (X := X) k n j, C5_2_9 X n * volume (𝓘 u.val : Set X) :=
-      ENNReal.tsum_le_tsum fun x ↦ boundary_exception
+      tsum_le_tsum fun x ↦ boundary_exception
     _ = C5_2_9 X n * ∑ u with u ∈ 𝔘₁ (X := X) k n j, volume (𝓘 u : Set X) := by
       rw [filter_mem_univ_eq_toFinset, ENNReal.tsum_mul_left]; congr
       rw [tsum_fintype]; convert (Finset.sum_subtype _ (fun u ↦ mem_toFinset) _).symm; rfl

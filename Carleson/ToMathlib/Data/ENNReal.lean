@@ -97,15 +97,15 @@ lemma enorm_sum_eq_sum_enorm {f : α → ℝ} (hf : ∀ i ∈ t, 0 ≤ f i) :
     simp only [Finset.mem_cons, forall_eq_or_imp] at hf
     have n₁ := hf.1
     have n₂ := Finset.sum_nonneg hf.2
-    rw [Real.enorm_of_nonneg (add_nonneg n₁ n₂), ENNReal.ofReal_add n₁ n₂,
-      ← Real.enorm_of_nonneg n₁, ← Real.enorm_of_nonneg n₂, ihs hf.2]
+    rw [Real.eNorm_of_nonneg (add_nonneg n₁ n₂), ENNReal.ofReal_add n₁ n₂,
+      ← Real.eNorm_of_nonneg n₁, ← Real.eNorm_of_nonneg n₂, ihs hf.2]
 
 /-- The reverse triangle inequality for `enorm`. -/
 -- TODO: does a seminormed abelian additive group also have an ENormedAddMonoid structure?
 lemma enorm_enorm_sub_enorm_le {E} [NormedAddCommGroup E] {x y : E} : ‖‖x‖ₑ - ‖y‖ₑ‖ₑ ≤ ‖x - y‖ₑ := by
-  rw [enorm_eq_self, tsub_le_iff_right]
+  rw [eNorm_eq_self, tsub_le_iff_right]
   nth_rw 1 [← sub_add_cancel x y]
-  exact enorm_add_le (x - y) y
+  exact eNorm_add_le (x - y) y
 
 lemma exists_biSup_le_enorm_add_eps
     {f : ι → E} {ε : ℝ≥0} (εpos : 0 < ε) (hs : s.Nonempty) (hf : IsBounded (f '' s)) :
@@ -147,7 +147,7 @@ lemma biInf_enorm_sub_le {f g : ι → E} :
   obtain ⟨x, mx, hx⟩ := exists_enorm_sub_eps_le_biInf (f := f) εpos hs
   calc
     _ ≤ ‖f x - g x‖ₑ := biInf_le (fun i ↦ ‖f i - g i‖ₑ) mx
-    _ ≤ ‖f x‖ₑ + ‖g x‖ₑ := enorm_sub_le
+    _ ≤ ‖f x‖ₑ + ‖g x‖ₑ := eNorm_sub_le
     _ ≤ ε + (⨅ x ∈ s, ‖f x‖ₑ) + ⨆ x ∈ s, ‖g x‖ₑ :=
       add_le_add (by rwa [← tsub_le_iff_left]) (le_biSup (‖g ·‖ₑ) mx)
     _ = _ := by rw [add_rotate]
@@ -157,5 +157,5 @@ end ENNReal
 
 /-- Transfer an inequality over `ℝ` to one of `ENorm`s over `ℝ≥0∞`. -/
 lemma Real.enorm_le_enorm {x y : ℝ} (hx : 0 ≤ x) (hy : x ≤ y) : ‖x‖ₑ ≤ ‖y‖ₑ := by
-  rw [Real.enorm_of_nonneg hx, Real.enorm_of_nonneg (hx.trans hy)]
+  rw [Real.eNorm_of_nonneg hx, Real.eNorm_of_nonneg (hx.trans hy)]
   exact ENNReal.ofReal_le_ofReal hy

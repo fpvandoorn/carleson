@@ -130,17 +130,17 @@ lemma continuous_bounded {f : ℝ → ℂ} (hf : ContinuousOn f (Set.Icc 0 (2 * 
 
 /-TODO: might be generalized assumptions might be weakened, and constant given explicitely -/
 lemma fourierCoeffOn_bound {f : ℝ → ℂ} (f_continuous : Continuous f) :
-    ∃ C, ∀ n, ‖fourierCoeffOn Real.two_pi_pos f n‖ ≤ C := by
+    ∃ C, ∀ n, ‖AddCircle.fourierCoeffOn Real.two_pi_pos f n‖ ≤ C := by
   obtain ⟨C, f_bounded⟩ := continuous_bounded f_continuous.continuousOn
   refine ⟨C, fun n ↦ ?_⟩
-  rw [fourierCoeffOn_eq_integral, norm_smul, sub_zero, Real.norm_of_nonneg (by positivity),
+  rw [AddCircle.fourierCoeffOn_eq_integral, norm_smul, sub_zero, Real.norm_of_nonneg (by positivity),
       one_div, inv_mul_le_iff₀ Real.two_pi_pos]
-  calc ‖∫ (x : ℝ) in (0 : ℝ)..2 * π, fourier (-n) (↑x : AddCircle (2 * π)) • f x‖
-      ≤ ∫ (x : ℝ) in (0 : ℝ)..2 * π, ‖fourier (-n) (↑x : AddCircle (2 * π)) • f x‖ :=
+  calc ‖∫ (x : ℝ) in (0 : ℝ)..2 * π, AddCircle.fourier (-n) (↑x : AddCircle (2 * π)) • f x‖
+      ≤ ∫ (x : ℝ) in (0 : ℝ)..2 * π, ‖AddCircle.fourier (-n) (↑x : AddCircle (2 * π)) • f x‖ :=
         intervalIntegral.norm_integral_le_integral_norm Real.two_pi_pos.le
     _ = ∫ (x : ℝ) in (0 : ℝ)..2 * π, ‖f x‖ := by
         apply intervalIntegral.integral_congr (fun x _ ↦ ?_)
-        simp only [norm_smul, fourier_apply, Circle.norm_coe, one_mul]
+        simp only [norm_smul, AddCircle.fourier_apply, Circle.norm_coe, one_mul]
     _ ≤ ∫ (_ : ℝ) in (0 : ℝ)..2 * π, C :=
         intervalIntegral.integral_mono_on Real.two_pi_pos.le
           (f_continuous.norm.intervalIntegrable 0 (2 * π))
@@ -168,7 +168,7 @@ lemma periodic_deriv {𝕜 : Type} [NontriviallyNormedField 𝕜] {F : Type} [No
 /-TODO: might be generalized. -/
 /-TODO: The assumption periodicf is probably not needed actually. -/
 lemma fourierCoeffOn_ContDiff_two_bound {f : ℝ → ℂ} (periodicf : f.Periodic (2 * π)) (fdiff : ContDiff ℝ 2 f) :
-    ∃ C, ∀ n ≠ 0, ‖fourierCoeffOn Real.two_pi_pos f n‖ ≤ C / n ^ 2 := by
+    ∃ C, ∀ n ≠ 0, ‖AddCircle.fourierCoeffOn Real.two_pi_pos f n‖ ≤ C / n ^ 2 := by
   have h : ∀ x ∈ Set.uIcc 0 (2 * π), HasDerivAt f (deriv f x) x := by
     intro x _
     rw [hasDerivAt_deriv_iff]
@@ -178,8 +178,8 @@ lemma fourierCoeffOn_ContDiff_two_bound {f : ℝ → ℂ} (periodicf : f.Periodi
     rw [hasDerivAt_deriv_iff]
     exact ((contDiff_succ_iff_deriv (n := 1)).mp fdiff).2.2.differentiable (by norm_num) _
   /-Get better representation for the fourier coefficients of f. -/
-  have fourierCoeffOn_eq {n : ℤ} (hn : n ≠ 0): (fourierCoeffOn Real.two_pi_pos f n) = - 1 / (n^2) * fourierCoeffOn Real.two_pi_pos (fun x ↦ deriv (deriv f) x) n := by
-    rw [fourierCoeffOn_of_hasDerivAt Real.two_pi_pos hn h, fourierCoeffOn_of_hasDerivAt Real.two_pi_pos hn h']
+  have fourierCoeffOn_eq {n : ℤ} (hn : n ≠ 0): (AddCircle.fourierCoeffOn Real.two_pi_pos f n) = - 1 / (n^2) * AddCircle.fourierCoeffOn Real.two_pi_pos (fun x ↦ deriv (deriv f) x) n := by
+    rw [AddCircle.fourierCoeffOn_of_hasDerivAt Real.two_pi_pos hn h, AddCircle.fourierCoeffOn_of_hasDerivAt Real.two_pi_pos hn h']
     · have h1 := periodicf 0
       have periodic_deriv_f : (deriv f).Periodic (2 * π) := periodic_deriv (fdiff.of_le one_le_two) periodicf
       have h2 := periodic_deriv_f 0
@@ -213,7 +213,7 @@ lemma int_sum_nat {β : Type*} [AddCommGroup β] [TopologicalSpace β] [Continuo
   | zero => simp
   | succ N ih =>
     have : Icc (- Int.ofNat (N.succ)) (N.succ) = insert (↑(N.succ)) (insert (-Int.ofNat (N.succ)) (Icc (-Int.ofNat N) N)) := by
-      rw [←Ico_insert_right, ←Ioo_insert_left]
+      rw [←insert_right_Ico, ←insert_left_Ioo]
       · congr 2 with n
         simp only [Int.ofNat_eq_natCast, mem_Ioo, mem_Icc]
         push_cast
@@ -242,10 +242,10 @@ lemma fourierConv_ofTwiceDifferentiable {f : ℝ → ℂ} (periodicf : f.Periodi
   set g : C(AddCircle (2 * π), ℂ) := ⟨AddCircle.liftIco (2 * π) 0 f,
     AddCircle.liftIco_continuous ((periodicf 0).symm) fdiff.continuous.continuousOn⟩ with g_def
   have two_pi_pos' : 0 < 0 + 2 * π := by linarith [Real.two_pi_pos]
-  have fourierCoeff_correspondence {i : ℤ} : fourierCoeff g i = fourierCoeffOn two_pi_pos' f i := fourierCoeff_liftIco_eq f i
+  have fourierCoeff_correspondence {i : ℤ} : AddCircle.fourierCoeff g i = AddCircle.fourierCoeffOn two_pi_pos' f i := AddCircle.fourierCoeff_liftIco_eq f i
   simp only [zero_add] at fourierCoeff_correspondence
-  have function_sum : HasSum (fun (i : ℤ) => fourierCoeff g i • fourier i) g := by
-    apply hasSum_fourier_series_of_summable
+  have function_sum : HasSum (fun (i : ℤ) => AddCircle.fourierCoeff g i • AddCircle.fourier i) g := by
+    apply AddCircle.hasSum_fourier_series_of_summable
     obtain ⟨C, hC⟩ := fourierCoeffOn_ContDiff_two_bound periodicf fdiff
     set maj : ℤ → ℝ := fun i ↦ 1 / (i ^ 2) * C with maj_def
     have summable_maj : Summable maj := by
@@ -265,7 +265,7 @@ lemma fourierConv_ofTwiceDifferentiable {f : ℝ → ℂ} (periodicf : f.Periodi
   obtain ⟨N₀, hN₀⟩ := this
   refine ⟨N₀, fun N hN x hx ↦ ?_⟩
   have := hN₀ N hN.le x
-  simp only [Complex.dist_eq, ContinuousMap.coe_sum, Finset.sum_apply] at this
+  simp only [Complex.dist_eq, FunLike.coe_sum, Finset.sum_apply] at this
   convert! this.le using 2
   congr 1
   · rw [g_def, ContinuousMap.coe_mk]

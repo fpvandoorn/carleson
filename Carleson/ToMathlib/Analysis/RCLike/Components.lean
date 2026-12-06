@@ -81,7 +81,7 @@ theorem enorm_ofReal
   {𝕂 : Type*} [RCLike 𝕂] {a : ℝ≥0} :
     ‖a‖ₑ = ‖(@RCLike.ofReal 𝕂 _) (NNReal.toReal a)‖ₑ := by
   simp only [enorm_NNReal]
-  rw [enorm_eq_nnnorm]
+  rw [eNorm_eq_nnNorm]
   simp
 
 

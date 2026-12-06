@@ -261,7 +261,7 @@ lemma HasStrongType.const_smul [ContinuousConstSMul ℝ≥0 ε']
     HasStrongType (k • T) p p' μ ν (‖k‖ₑ * c) := by
   intro f hf
   refine ⟨(h f hf).1.const_smul k, ?_⟩
-  apply (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul' ((h f hf).1.const_smul k) (.of_forall fun _ ↦ (enorm_smul ..).le) p').trans
+  apply (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul' ((h f hf).1.const_smul k) (.of_forall fun _ ↦ (eNorm_smul ..).le) p').trans
   grw [(h f hf).2, mul_assoc]; rfl
 
 -- TODO: do we want to unify this lemma with its unprimed version, perhaps using an

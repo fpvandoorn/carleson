@@ -73,10 +73,10 @@ lemma counting_balls {k : ℤ} (hk_lower : -S ≤ k) {Y : Set X}
     (Y.encard).toENNReal * volume (ball o (4 * D ^ S))
       = ∑' (y : Y), volume (ball o (4 * D ^ S)) := by rw [ENNReal.tsum_const_eq']
     _ ≤ ∑' (y : Y), volume (ball (y : X) (8 * D ^ (2 * S) * D ^ k)) :=
-      ENNReal.summable.tsum_le_tsum (fun ⟨y, hy⟩ ↦ volume.mono (ball_bound k hk_lower hY y hy))
-        ENNReal.summable
+      CompleteLattice.summable.tsum_le_tsum (fun ⟨y, hy⟩ ↦ volume.mono (ball_bound k hk_lower hY y hy))
+        CompleteLattice.summable
     _ ≤ ∑' (y : Y), (As (2 ^ a) (2 ^ J' X)) * volume (ball (y : X) (D ^ k)) := by
-      apply ENNReal.summable.tsum_le_tsum _ ENNReal.summable
+      apply CompleteLattice.summable.tsum_le_tsum _ CompleteLattice.summable
       intro y
       rw_mod_cast [← twopow_J]
       apply measure_ball_le_same _ (by positivity) (le_refl _)
@@ -1030,7 +1030,7 @@ lemma small_boundary' (k : ℤ) (hk : -S ≤ k) (hk_mK : -S ≤ k - K') (y : Yk 
       apply Finset.sum_le_sum
       intro k'
       simp only [Finset.mem_univ, true_implies]
-      apply ENNReal.summable.tsum_le_tsum _ (ENNReal.summable)
+      apply CompleteLattice.summable.tsum_le_tsum _ (CompleteLattice.summable)
       intro z
       simp_rw [iUnion_eq_if,apply_ite volume,measure_empty, mul_ite, mul_zero]
       by_cases h : clProp(le_s hk_mK k',z|hk,y)
@@ -1077,7 +1077,7 @@ lemma small_boundary' (k : ℤ) (hk : -S ≤ k) (hk_mK : -S ≤ k - K') (y : Yk 
           volume (⋃ (z : Yk X k'), ⋃ (_:clProp((le_s hk_mK k'),z|hk,y)),
             ball (z : X) (4⁻¹ * D ^ (k' : ℤ))) := by
       gcongr
-      exact ENNReal.sum_le_tsum Finset.univ
+      exact sum_le_tsum Finset.univ
     _ = C4_1_7 X * volume (⋃ (k' : Ioc (k - K') k), ⋃ (z:Yk X k'),
           ⋃ (_ : clProp((le_s hk_mK k'),z|hk,y)), ball (z : X) (4⁻¹ * D ^ (k' : ℤ))) := by
       congr
@@ -1262,7 +1262,7 @@ lemma smaller_boundary (n : ℕ) :
       congr! 8
     _ ≤ ∑' (y' : Yk X (k - K')), ∑ᶠ (_ : clProp(le_s_2' n hk_mnK,y'|hk,y)),
           2⁻¹ ^ n * volume (I3 (le_s_2' n hk_mnK) y') := by
-      apply ENNReal.summable.tsum_le_tsum _ (ENNReal.summable)
+      apply CompleteLattice.summable.tsum_le_tsum _ (CompleteLattice.summable)
       intro y'
       classical
       by_cases h : clProp(le_s_2' n hk_mnK , y' | hk, y)

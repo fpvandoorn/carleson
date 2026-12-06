@@ -105,7 +105,7 @@ lemma lintegral_rpow_Ioi_top {γ : ℝ} :
   _ = ∫⁻ (a : ℝ) in Set.Ioi 0, .ofReal (a ^ γ) ∂volume := by
     apply lintegral_congr_ae
     filter_upwards [self_mem_ae_restrict measurableSet_Ioi]
-    exact fun _ ha ↦ Real.enorm_of_nonneg (Real.rpow_nonneg ha.le γ)
+    exact fun _ ha ↦ Real.eNorm_of_nonneg (Real.rpow_nonneg ha.le γ)
   _ < ⊤ := Ne.lt_top' fun a ↦ h (Eq.symm a)
 
 end MeasureTheory

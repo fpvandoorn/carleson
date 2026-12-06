@@ -27,6 +27,6 @@ theorem enorm_integral_eq_enorm_integral_uIoc (f : ℝ → E) :
 theorem enorm_integral_le_lintegral_enorm_uIoc : ‖∫ x in a..b, f x ∂μ‖ₑ ≤ ∫⁻ x in Ι a b, ‖f x‖ₑ ∂μ :=
   calc
     ‖∫ x in a..b, f x ∂μ‖ₑ = ‖∫ x in Ι a b, f x ∂μ‖ₑ := enorm_integral_eq_enorm_integral_uIoc f
-    _ ≤ ∫⁻ x in Ι a b, ‖f x‖ₑ ∂μ := enorm_integral_le_lintegral_enorm f
+    _ ≤ ∫⁻ x in Ι a b, ‖f x‖ₑ ∂μ := eNorm_integral_le_lintegral_eNorm f
 
 end intervalIntegral

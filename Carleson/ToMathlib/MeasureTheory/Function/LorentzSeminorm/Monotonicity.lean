@@ -83,10 +83,10 @@ lemma MemLorentz_of_MemLorentz_ge [TopologicalSpace ε]
         use ENNReal.rpow_lt_top_of_nonneg (by simp) h₁
         exact memLp_of_memLp_le_of_memLp_ge r₁_pos ⟨r₁_le_r₂, le_top⟩ norm_lt_top memLp_top
       /- Hardest part -/
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal r₁_pos.ne' r₁_top (by fun_prop),
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal r₁_pos.ne' r₁_top (by fun_prop),
           lintegral_withDensity_eq_lintegral_mul₀ (by measurability) (by fun_prop),
           lintegral_nnreal_eq_lintegral_toNNReal_Ioi] at norm_lt_top
-      simp only [ENNReal.toReal_inv, enorm_eq_self, Pi.mul_apply, one_div] at norm_lt_top
+      simp only [ENNReal.toReal_inv, eNorm_eq_self, Pi.mul_apply, one_div] at norm_lt_top
       rw [r₂_top, eLorentzNorm'_exponent_top]
       rw [iSup_lt_iff]
       have toReal_r₁_pos := ENNReal.toReal_pos r₁_pos.ne' r₁_top

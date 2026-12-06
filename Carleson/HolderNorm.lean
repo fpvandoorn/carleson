@@ -58,7 +58,7 @@ lemma HolderOnWith.of_iHolENorm_ne_top (ht : 0 ≤ t) (hφ : iHolENorm φ z R t 
       simp only [ne_eq, le_iSup_iff, iSup_le_iff]
       tauto
     _ ≤ _ := le_add_self
-  rw [edist_eq_enorm_sub, ENNReal.coe_div (by simp [hR]), iHolNNNorm, coe_toNNReal hφ,
+  rw [eDist_eq_eNorm_sub, ENNReal.coe_div (by simp [hR]), iHolNNNorm, coe_toNNReal hφ,
     ← ENNReal.div_le_iff_le_mul (by simp [hne]) (by simp [edist_ne_top]),
     ENNReal.le_div_iff_mul_le (by simp [hR]) (by simp)]
   apply this.trans_eq'
