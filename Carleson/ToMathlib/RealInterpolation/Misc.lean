@@ -481,14 +481,14 @@ alias trnc_true_add_trnc_false := trunc_add_truncCompl
 @[fun_prop]
 protected lemma StronglyMeasurable.trunc (hf : StronglyMeasurable f) :
     StronglyMeasurable (trunc f t) :=
-  StronglyMeasurable.ite (measurableSet_le hf.enorm.stronglyMeasurable stronglyMeasurable_const) hf
+  StronglyMeasurable.ite (measurableSet_le hf.eNorm.stronglyMeasurable stronglyMeasurable_const) hf
     stronglyMeasurable_const
 
 @[fun_prop]
 protected lemma StronglyMeasurable.truncCompl (hf : StronglyMeasurable f) :
     StronglyMeasurable (truncCompl f t) := by
   rw [truncCompl_eq]
-  exact hf.ite (measurableSet_lt stronglyMeasurable_const hf.enorm.stronglyMeasurable) stronglyMeasurable_const
+  exact hf.ite (measurableSet_lt stronglyMeasurable_const hf.eNorm.stronglyMeasurable) stronglyMeasurable_const
 
 -- @[measurability, fun_prop]
 -- lemma AEMeasurable.trunc [MeasurableSpace E₁] [NormedAddCommGroup E₁] [BorelSpace E₁]
@@ -528,7 +528,7 @@ nonrec lemma AEStronglyMeasurable.trunc (hf : AEStronglyMeasurable f μ) :
   exists (trunc g t)
   constructor
   · rw [trunc_eq_indicator]
-    exact wg1.indicator (s := {x | ‖g x‖ₑ ≤ t}) (measurableSet_le wg1.enorm (by fun_prop))
+    exact wg1.indicator (s := {x | ‖g x‖ₑ ≤ t}) (measurableSet_le wg1.eNorm (by fun_prop))
   · exact measure_mono_null (fun x ↦ by contrapose!; simp_all [trunc]) wg2
 
 @[fun_prop]
@@ -540,7 +540,7 @@ nonrec lemma AEStronglyMeasurable.truncCompl
   · rw [truncCompl_eq_indicator]
     apply wg1.indicator
     simp only [MeasurableSet.compl_iff]
-    exact measurableSet_le wg1.enorm measurable_const
+    exact measurableSet_le wg1.eNorm measurable_const
   · exact measure_mono_null (fun x ↦ by contrapose!; simp_all [truncCompl]) wg2
 
 @[fun_prop]
@@ -568,7 +568,7 @@ lemma trunc_mono {f : α → ε} {a b : ℝ≥0∞} (hab : a ≤ b) {x : α} : �
   split_ifs
   · rfl
   · order
-  · rw [enorm_zero]; positivity
+  · rw [eNorm_zero]; positivity
   · exact le_rfl
 
 lemma trunc_buildup_enorm {x : α} :
@@ -580,7 +580,7 @@ lemma trunc_le_func {x : α} : ‖trunc f t x‖ₑ ≤ ‖f x‖ₑ := by
 
 lemma eLpNorm_trunc_le_self : eLpNorm (trunc f t) p μ ≤ eLpNorm f p μ := by
   by_cases hf : AEStronglyMeasurable f μ
-  · exact eLpNorm_mono_enorm hf.trunc fun _ ↦ trunc_le_func
+  · exact eLpNorm_mono_eNorm hf.trunc fun _ ↦ trunc_le_func
   · simp_rw [eLpNorm_of_not_aestronglyMeasurable hf, le_top]
 
 lemma trunc_trunc {a b : ℝ≥0∞} : trunc (trunc f b) a = trunc f (min a b) := by
@@ -606,7 +606,7 @@ lemma truncCompl_anti {x : α} (hab : t ≤ s) :
 
 lemma eLpNorm_truncCompl_le_self : eLpNorm (truncCompl f t) p μ ≤ eLpNorm f p μ := by
   by_cases hf : AEStronglyMeasurable f μ
-  · exact eLpNorm_mono_enorm hf.truncCompl fun _ ↦ truncCompl_le_func
+  · exact eLpNorm_mono_eNorm hf.truncCompl fun _ ↦ truncCompl_le_func
   · simp_rw [eLpNorm_of_not_aestronglyMeasurable hf, le_top]
 
 @[simp]
@@ -664,7 +664,7 @@ lemma MemLp.trunc {p : ℝ≥0∞} (hf : MemLp f p μ) : MemLp (trunc f t) p μ 
 
 lemma MemLp.truncCompl {p : ℝ≥0∞} (hf : MemLp f p μ) :
     MemLp (truncCompl f t) p μ := by
-  refine lt_of_le_of_lt (eLpNorm_mono_enorm_ae hf.aestronglyMeasurable.truncCompl (ae_of_all _ ?_)) hf
+  refine lt_of_le_of_lt (eLpNorm_mono_eNorm_ae hf.aestronglyMeasurable.truncCompl (ae_of_all _ ?_)) hf
   intro x
   unfold MeasureTheory.truncCompl
   split_ifs with is_fx_le_a <;> simp
@@ -676,7 +676,7 @@ lemma eLpNorm_truncCompl_le {q : ℝ≥0∞}
   have q_toReal_pos : 0 < q.toReal := toReal_pos q_ne_zero q_ne_top
   calc
   _ = ∫⁻ x : α in {x | t < ‖f x‖ₑ}, ‖(truncCompl f t) x‖ₑ ^ q.toReal ∂μ := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal q_ne_zero q_ne_top hf.truncCompl,
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal q_ne_zero q_ne_top hf.truncCompl,
       one_div, ENNReal.rpow_inv_rpow]
     · apply (setLIntegral_eq_of_support_subset _).symm
       unfold Function.support
@@ -685,7 +685,7 @@ lemma eLpNorm_truncCompl_le {q : ℝ≥0∞}
       dsimp only [Pi.sub_apply]
       split_ifs with is_a_lt_fx
       · exact fun _ ↦ is_a_lt_fx
-      · contrapose; intro _; simpa [enorm_eq_nnnorm]
+      · contrapose; intro _; simpa [eNorm_eq_nnNorm]
     · exact q_toReal_pos.ne'
   _ ≤ ∫⁻ x : α in {x | t < ‖f x‖ₑ}, ‖f x‖ₑ ^ q.toReal ∂μ := by
     gcongr with x
@@ -722,7 +722,7 @@ lemma rpow_eLpNorm_truncCompl_le {p q : ℝ≥0∞}
       exact Measure.restrict_le_self
     _ = _ := by
       congr
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p_ne_zero p_ne_top hf, one_div,
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p_ne_zero p_ne_top hf, one_div,
         ENNReal.rpow_inv_rpow (toReal_pos p_ne_zero p_ne_top).ne']
 
 -- TODO: better name!
@@ -735,12 +735,12 @@ lemma estimate_eLpNorm_trunc {p q : ℝ≥0∞}
   by_cases ht : t = ⊤
   · by_cases hf' : eLpNorm f p μ ^ p.toReal = 0
     · have : (fun x ↦ ‖f x‖ₑ) =ᵐ[μ] 0 := by
-        rw [← eLpNorm_enorm _ hf] at hf'
+        rw [← eLpNorm_eNorm _ hf] at hf'
         rwa [← eLpNorm_eq_zero_iff hpq.1.ne',
           ← ENNReal.rpow_eq_zero_iff_of_pos (toReal_pos hpq.1.ne' p_ne_top)]
       refine le_of_eq_of_le ?_ zero_le
       rw [rpow_eq_zero_iff_of_pos]
-      · rw [← MeasureTheory.eLpNorm_enorm _ hf.trunc, eLpNorm_eq_zero_iff hq'.ne']
+      · rw [← MeasureTheory.eLpNorm_eNorm _ hf.trunc, eLpNorm_eq_zero_iff hq'.ne']
         filter_upwards [this] with x h₀
         exact nonpos_iff_eq_zero.mp (le_of_le_of_eq trunc_le_func h₀)
       · rw [toReal_pos_iff]
@@ -753,8 +753,8 @@ lemma estimate_eLpNorm_trunc {p q : ℝ≥0∞}
       · apply le_top
       rw [sub_pos, toReal_lt_toReal p_ne_top hq]
       exact lt_of_le_of_ne hpq.2 p_eq_q
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hq'.ne' hq hf.trunc,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal  hpq.1.ne' p_ne_top hf]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq'.ne' hq hf.trunc,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal  hpq.1.ne' p_ne_top hf]
   calc
     _ = ∫⁻ (x : α) in {x | 0 < ‖f x‖ₑ ∧ ‖f x‖ₑ ≤ t}, ‖trunc f t x‖ₑ ^ q.toReal ∂μ := by
       rw [one_div, ENNReal.rpow_inv_rpow]
@@ -819,7 +819,7 @@ lemma memLp_truncCompl_of_memLp_top (hf : MemLp f ⊤ μ) (h : μ {x | t < ‖f 
     simp only [bot_eq_false, trnc_false]
     exact hf.truncCompl
   by_cases hp0 : p = 0
-  · rw [hp0, memLp_zero_iff_aestronglyMeasurable]
+  · rw [hp0, memLp_zero_iff]
     exact aestronglyMeasurable_trnc hf.aestronglyMeasurable
   /- TODO: We currently need this annoying extra step because
     we do not have `MeasurableSet {a | t < ‖f a‖ₑ}` in general

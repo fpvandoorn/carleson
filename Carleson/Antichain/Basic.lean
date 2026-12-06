@@ -186,27 +186,27 @@ lemma maximal_bound_antichain {𝔄 : Set (𝔓 X)} (h𝔄 : IsAntichain (· ≤
         rw [carlesonSum, Finset.sum_eq_single_of_mem p.val hp hne_p]
     _ ≤ ∫⁻ y, ‖exp (I * (Q x y - Q x x)) * Ks (𝔰 p.val) x y * f y‖ₑ := by
         rw [carlesonOn, indicator, ite_eq_left hxE]
-        exact le_trans (enorm_integral_le_lintegral_enorm _) (lintegral_mono fun z ↦ le_rfl)
+        exact le_trans (eNorm_integral_le_lintegral_eNorm _) (lintegral_mono fun z ↦ le_rfl)
     _ ≤ ∫⁻ y, ‖Ks (𝔰 p.val) x y * f y‖ₑ := by
-      simp only [enorm_mul]
+      simp only [eNorm_mul]
       exact lintegral_mono fun y ↦ (by simp [← Complex.ofReal_sub])
     _ = ∫⁻ y in ball (𝔠 p) (8 * D ^ 𝔰 p.val), ‖Ks (𝔰 p.val) x y * f y‖ₑ := by
         rw [setLIntegral_eq_of_support_subset]
         intro y hy
-        simp only [enorm_mul, Function.support_mul, mem_inter_iff, Function.mem_support, ne_eq,
-          enorm_eq_zero] at hy
+        simp only [eNorm_mul, Function.support_mul, mem_inter_iff, Function.mem_support, ne_eq,
+          eNorm_eq_zero] at hy
         rw [mem_ball, dist_comm]
         exact hdist_cpy y hy.1
     _ ≤ ∫⁻ y in ball (𝔠 p) (8 * D ^ 𝔰 p.val),
         2 ^ (6 * a + (𝕔 + 1) * a ^ 3) / volume (ball (𝔠 p.val) (8 * D ^ 𝔰 p.val)) * ‖f y‖ₑ := by
       refine lintegral_mono fun y ↦ ?_
-      rw [enorm_mul]; gcongr
+      rw [eNorm_mul]; gcongr
       by_cases hy : Ks (𝔰 p.val) x y = 0
-      · simp only [hy, enorm_zero, zero_le]
+      · simp only [hy, eNorm_zero, zero_le]
       · exact norm_Ks_le' _ hxE hy -- Composition of ineq. 6.1.6, 6.1.7, 6.1.8
     _ = 2 ^ (5 * a + (𝕔 + 1) * a ^ 3 + a) *
         ⨍⁻ y in ball (𝔠 p.val) (8 * D ^ 𝔰 p.val), ‖f y‖ₑ ∂volume := by
-      rw [lintegral_const_mul _ hfm.enorm, ENNReal.mul_comm_div, setLAverage_eq]
+      rw [lintegral_const_mul _ hfm.eNorm, ENNReal.mul_comm_div, setLAverage_eq]
       congr 2; ring
     _ ≤ C6_1_2 a * (ball (𝔠 p.val) (8 * D ^ 𝔰 p.val)).indicator (x := x)
         (fun _ ↦ ⨍⁻ y in ball (𝔠 p.val) (8 * D ^ 𝔰 p.val), ‖f y‖ₑ ∂volume) := by
@@ -299,11 +299,11 @@ lemma eLpNorm_𝓜_le_eLpNorm_𝓜p_mul (hf : Measurable f) (hfF : ∀ x, ‖f x
   conv_lhs => rw [eq_indicator_one_mul_of_norm_le hfF]
   refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul'' _
     measurable_maximalFunction.aestronglyMeasurable (ae_of_all _ <| fun x ↦ ?_)
-  simp only [enorm_eq_self, 𝓜, maximalFunction, ENNReal.rpow_one, inv_one]
+  simp only [eNorm_eq_self, 𝓜, maximalFunction, ENNReal.rpow_one, inv_one]
   apply iSup_le_iff.mpr <| fun 𝔭 ↦ iSup_le_iff.mpr <| fun h𝔭 ↦ ?_
   apply indicator_le <| fun x hx ↦ ?_
   rw [laverage_eq]
-  conv_lhs => enter [1, 2, x]; rw [Pi.mul_apply, enorm_mul, mul_comm]
+  conv_lhs => enter [1, 2, x]; rw [Pi.mul_apply, eNorm_mul, mul_comm]
   set B := ball (𝔠 𝔭) (8 * ↑D ^ 𝔰 𝔭)
   set dB := volume.restrict B
   set mB := volume.restrict B univ
@@ -313,7 +313,7 @@ lemma eLpNorm_𝓜_le_eLpNorm_𝓜p_mul (hf : Measurable f) (hfF : ∀ x, ‖f x
   have mB_ne_top : mB ≠ ⊤ := by
     simpa [Measure.restrict_apply_univ B, mB] using measure_ball_ne_top
   have hmeas : AEMeasurable (fun x ↦ ‖(F.indicator 1 x : ℂ)‖ₑ) (volume.restrict B) :=
-    aemeasurable_const.indicator measurableSet_F |>.enorm
+    aemeasurable_const.indicator measurableSet_F |>.eNorm
   calc
     _ ≤  eLpNorm (fun x ↦ ‖f x‖ₑ) (ENNReal.ofReal p) dB *
           eLpNorm (fun x ↦ ‖(F.indicator 1 x : ℂ)‖ₑ) (ENNReal.ofReal p') dB / mB := by
@@ -331,28 +331,28 @@ lemma eLpNorm_𝓜_le_eLpNorm_𝓜p_mul (hf : Measurable f) (hfF : ∀ x, ‖f x
       ring
     _ ≤ _ := by
       gcongr
-      · rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by assumption) (by assumption)
+      · rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by assumption) (by assumption)
           hmeas.aestronglyMeasurable, toReal_ofReal <| le_of_lt p'_pos, one_div,
           ← div_rpow_of_nonneg _ _ (le_of_lt inv_p'_pos), dens₂]
         gcongr
         refine le_trans ?_ <| le_iSup₂ 𝔭 h𝔭
         refine le_trans ?_ <| le_iSup _ (8 * (D : ℝ) ^ 𝔰 𝔭)
         refine le_trans (le_of_eq ?_) <| le_iSup _ (by gcongr; norm_num)
-        simp_rw [enorm_enorm]
+        simp_rw [eNorm_eNorm]
         congr
         · rw [← lintegral_indicator_one <| measurableSet_F.inter measurableSet_ball,
             inter_indicator_one]
           conv_rhs => enter [2, x]; rw [Pi.mul_apply, ← indicator_mul_right]
           rw [lintegral_indicator measurableSet_ball]
           refine lintegral_congr (fun x ↦ ?_)
-          rw [Pi.one_apply, mul_one, enorm_indicator_eq_indicator_enorm, indicator, indicator]
+          rw [Pi.one_apply, mul_one, eNorm_indicator_eq_indicator_eNorm, indicator, indicator]
           split_ifs <;> simp [p'_pos]
         · exact Measure.restrict_apply_univ B
-      · rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by assumption) (by assumption)
-          hf.enorm.aestronglyMeasurable, toReal_ofReal <| le_of_lt p_pos, 𝓜p, maximalFunction,
+      · rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by assumption) (by assumption)
+          hf.eNorm.aestronglyMeasurable, toReal_ofReal <| le_of_lt p_pos, 𝓜p, maximalFunction,
           one_div, ← div_rpow_of_nonneg _ _ (le_of_lt inv_p_pos), ← laverage_eq, hp_coe]
         refine le_trans (le_of_eq ?_) <| le_iSup₂ 𝔭 h𝔭
-        simp_rw [enorm_enorm]
+        simp_rw [eNorm_eNorm]
         rw [indicator_of_mem hx]
 
 omit [TileStructure Q D κ S o] in
@@ -430,8 +430,8 @@ lemma dens2_antichain {𝔄 : Set (𝔓 X)} (h𝔄 : IsAntichain (· ≤ ·) �
         eLpNorm f 2 * eLpNorm g 2 := by
   have bf := bcs_of_measurable_of_le_indicator_f hf hfF
   have bg := bcs_of_measurable_of_le_indicator_g hg hgG
-  apply le_trans <| enorm_integral_le_lintegral_enorm _
-  simp_rw [enorm_mul]
+  apply le_trans <| eNorm_integral_le_lintegral_eNorm _
+  simp_rw [eNorm_mul]
   let p' := ((qt X)⁻¹ - 2⁻¹)⁻¹
   have hp'_inv : p'⁻¹ = 2⁻¹ * q⁻¹ := by simp only [p', inv_inv, qt, inv_nnqt_eq]; simp
   have hpp : (p X).HolderConjugate p' := by
@@ -443,8 +443,8 @@ lemma dens2_antichain {𝔄 : Set (𝔓 X)} (h𝔄 : IsAntichain (· ≤ ·) �
   have := eLpNorm_𝓜p_le 𝔄 <| bf.memLp 2
   calc
     _ ≤ eLpNorm g 2 * eLpNorm (carlesonSum 𝔄 f) 2 := by
-      simpa [RCLike.enorm_conj, eLpNorm_enorm _ bg.aestronglyMeasurable,
-        eLpNorm_enorm _ bf.carlesonSum.aestronglyMeasurable] using
+      simpa [RCLike.eNorm_conj, eLpNorm_eNorm _ bg.aestronglyMeasurable,
+        eLpNorm_eNorm _ bf.carlesonSum.aestronglyMeasurable] using
         lintegral_mul_le_eLpNorm_mul_eLqNorm inferInstance
           bg.enorm.aestronglyMeasurable.aemeasurable
           bf.carlesonSum.enorm.aestronglyMeasurable.aemeasurable

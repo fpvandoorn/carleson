@@ -1010,7 +1010,7 @@ lemma C2_0_6_q₆_le (a4 : 4 ≤ a) : C2_0_6 (defaultA a) (q₆ a).toNNReal 2 �
         rw [le_sub_comm]; exact (q₆_le_superparticular a4).trans (by norm_num)
     _ = 2 ^ (q₆ a)⁻¹ * 2 ^ (1 + a) := by
       rw [Real.mul_rpow zero_le_two (by positivity), ← Real.rpow_mul (by positivity), inv_div,
-        ← div_eq_mul_inv, div_div_cancel_left' (q₆_pos a4).ne', pow_mul, ← Real.rpow_natCast,
+        ← div_eq_mul_inv, div_div_cancel_left₀ (q₆_pos a4).ne', pow_mul, ← Real.rpow_natCast,
         ← Real.rpow_mul (by positivity), show (2 : ℕ) * 2⁻¹ = (1 : ℝ) by norm_num, Real.rpow_one]
     _ ≤ _ := by
       rw [pow_succ', add_comm]; gcongr
@@ -1034,7 +1034,7 @@ lemma tile_count_aux {𝔄 : Set (𝔓 X)} (h𝔄 : IsAntichain (· ≤ ·) 𝔄
     _ = ∫⁻ x, ∑ p ∈ 𝔄_aux 𝔄 ϑ n,
         ((2 : ℝ≥0∞) ^ (-n * (2 * a ^ 2 + a ^ 3 : ℝ)⁻¹)) ^ (4 * a ^ 4) *
         (E p).indicator 1 x * G.indicator 1 x := by
-      congr! 2 with x; rw [← Real.enorm_rpow_of_nonneg _ p₆p.le, p₆]; swap
+      congr! 2 with x; rw [← Real.eNorm_rpow_of_nonneg _ p₆p.le, p₆]; swap
       · refine Finset.sum_nonneg fun p mp ↦ mul_nonneg ?_ (indicator_nonneg (by simp) _)
         exact mul_nonneg (Real.rpow_nonneg zero_le_two _) (indicator_nonneg (by simp) _)
       conv_lhs => enter [1, 2]; norm_cast
@@ -1049,13 +1049,13 @@ lemma tile_count_aux {𝔄 : Set (𝔓 X)} (h𝔄 : IsAntichain (· ≤ ·) 𝔄
       rw [ENNReal.enorm_sum_eq_sum_enorm]; swap
       · refine fun p mp ↦ pow_nonneg (mul_nonneg ?_ (indicator_nonneg (by simp) _)) _
         exact mul_nonneg (Real.rpow_nonneg zero_le_two _) (indicator_nonneg (by simp) _)
-      simp_rw [enorm_pow, enorm_mul, mul_pow]
+      simp_rw [eNorm_pow, eNorm_mul, mul_pow]
       have an0 : a ≠ 0 := by lia
       congr! 3 with p mp
       · rw [Real.rpow_mul zero_le_two, ENNReal.rpow_mul,
-          Real.enorm_rpow_of_nonneg (by positivity) (by positivity), Real.rpow_neg zero_le_two,
-          enorm_inv (by positivity), Real.enorm_rpow_of_nonneg zero_le_two n.cast_nonneg,
-          ENNReal.rpow_neg, Real.enorm_eq_ofReal zero_le_two, ENNReal.ofReal_ofNat]
+          Real.eNorm_rpow_of_nonneg (by positivity) (by positivity), Real.rpow_neg zero_le_two,
+          eNorm_inv (by positivity), Real.eNorm_rpow_of_nonneg zero_le_two n.cast_nonneg,
+          ENNReal.rpow_neg, Real.eNorm_eq_ofReal zero_le_two, ENNReal.ofReal_ofNat]
       · unfold indicator; split_ifs <;> simp [an0]
       · unfold indicator; split_ifs <;> simp [an0]
     _ = ((2 : ℝ≥0∞) ^ (-n * (2 * a ^ 2 + a ^ 3 : ℝ)⁻¹)) ^ (4 * a ^ 4) *
@@ -1100,7 +1100,7 @@ lemma le_C6_1_6 (a4 : 4 ≤ a) :
     _ ≤ (2 : ℝ≥0∞) ^ ((𝕔 + 1) * a ^ 3 / p₆ a) * (8 * a ^ 4) := by
       gcongr
       calc
-        _ ≤ _ := ENNReal.sum_le_tsum _
+        _ ≤ _ := sum_le_tsum _
         _ = _ := ENNReal.tsum_geometric _
         _ ≤ 2 * (ENNReal.ofReal (p₆ a)⁻¹)⁻¹ :=
           near_1_geometric_bound ⟨by grw [inv_nonneg, p₆p.le],
@@ -1140,18 +1140,18 @@ lemma tile_count {𝔄 : Set (𝔓 X)} (h𝔄 : IsAntichain (· ≤ ·) 𝔄) (�
     _ ≤ ∑ n ∈ Finset.range N, eLpNorm (fun x ↦ ∑ p ∈ 𝔄_aux 𝔄 ϑ n,
         (2 : ℝ) ^ (-n * (2 * a ^ 2 + a ^ 3 : ℝ)⁻¹) *
         (E p).indicator 1 x * G.indicator 1 x) (ENNReal.ofReal (p₆ a)) volume := by
-      refine Finset.sum_le_sum fun n mn ↦ eLpNorm_mono_enorm (by measurability) fun x ↦ ?_
-      rw [enorm_eq_self, ENNReal.enorm_sum_eq_sum_enorm]; swap
+      refine Finset.sum_le_sum fun n mn ↦ eLpNorm_mono_eNorm (by measurability) fun x ↦ ?_
+      rw [eNorm_eq_self, ENNReal.enorm_sum_eq_sum_enorm]; swap
       · refine fun p mp ↦ mul_nonneg ?_ (indicator_nonneg (by simp) _)
         exact mul_nonneg (Real.rpow_nonneg zero_le_two _) (indicator_nonneg (by simp) _)
       refine Finset.sum_le_sum fun p mp ↦ ?_
-      simp_rw [enorm_mul, enorm_indicator_eq_indicator_enorm, Pi.one_apply, enorm_one, Pi.one_def]
+      simp_rw [eNorm_mul, eNorm_indicator_eq_indicator_eNorm, Pi.one_apply, eNorm_one, Pi.one_def]
       gcongr
-      rw [Real.rpow_mul zero_le_two, Real.enorm_rpow_of_nonneg (by positivity) (by positivity),
+      rw [Real.rpow_mul zero_le_two, Real.eNorm_rpow_of_nonneg (by positivity) (by positivity),
         ENNReal.rpow_neg, ← ENNReal.inv_rpow]; gcongr
-      rw [Real.rpow_neg zero_le_two, enorm_inv (by positivity), ENNReal.inv_le_inv, edist_dist,
+      rw [Real.rpow_neg zero_le_two, eNorm_inv (by positivity), ENNReal.inv_le_inv, edist_dist,
         ← ENNReal.ofReal_one, ← ENNReal.ofReal_add zero_le_one dist_nonneg, Real.rpow_natCast,
-        Real.enorm_eq_ofReal (by positivity)]
+        Real.eNorm_eq_ofReal (by positivity)]
       apply ENNReal.ofReal_le_ofReal
       simp only [𝔄_aux, mem_toFinset] at mp
       exact mp.2.1

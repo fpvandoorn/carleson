@@ -23,7 +23,7 @@ variable {β : Type*} {mβ : MeasurableSpace β} {f : α → β} {g : β → E}
 theorem eLpNormEssSup_map_measure' [MeasurableSpace E] [OpensMeasurableSpace E]
     (hg : AEMeasurable g (Measure.map f μ)) (hf : AEMeasurable f μ) :
     eLpNormEssSup g (Measure.map f μ) = eLpNormEssSup (g ∘ f) μ :=
-  essSup_map_measure hg.enorm hf
+  essSup_map_measure hg.eNorm hf
 
 theorem aestronglyMeasurable_map_iff_of_aemeasurable [MeasurableSpace E] [OpensMeasurableSpace E]
     (hg : AEMeasurable g (Measure.map f μ)) (hf : AEMeasurable f μ) :
@@ -58,7 +58,7 @@ section Suprema
 theorem eLpNormEssSup_iSup {α : Type*} {ι : Type*} [Countable ι] [MeasurableSpace α]
     {μ : Measure α} (f : ι → α → ℝ≥0∞) :
     eLpNormEssSup (fun x => ⨆ n, f n x) μ = ⨆ n, eLpNormEssSup (f n) μ := by
-  simp_rw [eLpNormEssSup, essSup_eq_sInf, enorm_eq_self]
+  simp_rw [eLpNormEssSup, essSup_eq_sInf, eNorm_eq_self]
   apply le_antisymm
   · apply sInf_le
     simp only [mem_ofPred_eq]
@@ -98,8 +98,8 @@ theorem eLpNorm_iSup' {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : �
   by_cases hp' : p = ∞
   · simp_rw [hp', eLpNorm_exponent_top hsup, eLpNorm_exponent_top (hf' _), eLpNormEssSup_iSup f]
   · have hp0 := ENNReal.toReal_pos hp hp'
-    simp_rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp hp' hsup,
-      eLpNorm_eq_lintegral_rpow_enorm_toReal hp hp' (hf' _), enorm_eq_self, iSup_rpow hp0,
+    simp_rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp hp' hsup,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal hp hp' (hf' _), eNorm_eq_self, iSup_rpow hp0,
       lintegral_iSup' (fun n ↦ (hf n).pow_const _) (h_mono.mono fun x hx m n hmn ↦ ENNReal.rpow_le_rpow (hx hmn) hp0.le),
       iSup_rpow (one_div_pos.2 hp0)]
 
@@ -129,15 +129,15 @@ variable {𝕜 : Type*} --[NormedRing 𝕜]
 
 theorem eLpNorm'_const_smul_le'' (hq : 0 < q) : eLpNorm' (c • f) q μ ≤ ‖c‖ₑ * eLpNorm' f q μ :=
   eLpNorm'_le_nnreal_smul_eLpNorm'_of_ae_le_mul'
-    (Eventually.of_forall fun _ ↦ le_of_eq (enorm_smul ..)) hq
+    (Eventually.of_forall fun _ ↦ le_of_eq (eNorm_smul ..)) hq
 
 theorem eLpNormEssSup_const_smul_le'' : eLpNormEssSup (c • f) μ ≤ ‖c‖ₑ * eLpNormEssSup f μ :=
   eLpNormEssSup_le_nnreal_smul_eLpNormEssSup_of_ae_le_mul'
-    (Eventually.of_forall fun _ => by simp [enorm_smul])
+    (Eventually.of_forall fun _ => by simp [eNorm_smul])
 
 theorem MemLp.const_smul'' [ContinuousConstSMul NNReal ε] (hf : MemLp f p μ) :
     MemLp (c • f) p μ :=
-  hf.of_enorm_le_mul (hf.aestronglyMeasurable.const_smul c) (.of_forall fun _ ↦ (enorm_smul ..).le)
+  hf.of_eNorm_le_mul (hf.aestronglyMeasurable.const_smul c) (.of_forall fun _ ↦ (eNorm_smul ..).le)
 
 theorem MemLp.const_mul'' [ContinuousConstSMul NNReal ε] (hf : MemLp f p μ) :
     MemLp (fun x => c • f x) p μ :=

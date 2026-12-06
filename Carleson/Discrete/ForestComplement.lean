@@ -29,7 +29,7 @@ lemma exists_mem_aux𝓒 {i : Grid X} (hi : 0 < volume (G ∩ i)) : ∃ k, i ∈
     rw [ENNReal.le_div_iff_mul_le (Or.inl hi.ne') (Or.inr vlt.ne), one_mul]
     exact measure_mono inter_subset_right
   have quot_ne_top : volume (i : Set X) / volume (G ∩ i) ≠ ⊤ := by
-    rw [Ne, ENNReal.div_eq_top, not_or, not_and_or, not_and_or]
+    rw [Ne, ENNReal.div_eq_top_iff, not_or, not_and_or, not_and_or]
     exact ⟨Or.inr hi.ne', Or.inl vlt.ne⟩
   have ornz : 0 < (volume (i : Set X) / volume (G ∩ i)).toReal :=
     ENNReal.toReal_pos (zero_lt_one.trans_le one_le_quot).ne' quot_ne_top
@@ -777,23 +777,23 @@ lemma lintegral_carlesonSum_𝔓₁_compl_le_sum_lintegral {f : X → ℂ} (h'f 
   _ ≤ ∑ n ≤ maxℭ X, ∑ k ≤ n, ∫⁻ x in G \ G', ‖carlesonSum (𝔓pos ∩ 𝔓₁ᶜ ∩ ℭ k n) f x‖ₑ := by
     simp only [Finset.sum_sigma']
     rw [← lintegral_finsetSum']; swap
-    · exact fun b hb ↦ h'f.aestronglyMeasurable.carlesonSum.restrict.enorm
+    · exact fun b hb ↦ h'f.aestronglyMeasurable.carlesonSum.restrict.eNorm
     apply lintegral_mono (fun x ↦ ?_)
     simp only [Finset.sum_sigma', carlesonSum_𝔓pos_eq_sum]
-    apply enorm_sum_le
+    apply eNorm_sum_le
   _ ≤ ∑ n ≤ maxℭ X, ∑ k ≤ n, ((∫⁻ x in G \ G', ‖carlesonSum (𝔓pos ∩ 𝔓₁ᶜ ∩ 𝔏₀ k n) f x‖ₑ)
       + ∑ j ≤ 2 * n + 3, ∫⁻ x in G \ G', ‖carlesonSum (𝔓pos ∩ 𝔓₁ᶜ ∩ ℭ₁ k n j) f x‖ₑ) := by
     gcongr with n hn k hkn
     simp only [Finset.mem_Iic] at hkn
     rw [← lintegral_finsetSum']; swap
-    · exact fun b hb ↦ h'f.aestronglyMeasurable.carlesonSum.restrict.enorm
+    · exact fun b hb ↦ h'f.aestronglyMeasurable.carlesonSum.restrict.eNorm
     rw [← lintegral_add_left']; swap
-    · exact h'f.aestronglyMeasurable.carlesonSum.restrict.enorm
+    · exact h'f.aestronglyMeasurable.carlesonSum.restrict.eNorm
     apply lintegral_mono (fun x ↦ ?_)
     rw [carlesonSum_𝔓pos_inter_ℭ_eq_add_sum hkn]
-    apply (enorm_add_le _ _).trans
+    apply (eNorm_add_le _ _).trans
     gcongr
-    apply enorm_sum_le
+    apply eNorm_sum_le
   _ = (∑ n ≤ maxℭ X, ∑ k ≤ n, ∫⁻ x in G \ G', ‖carlesonSum (𝔓pos ∩ 𝔓₁ᶜ ∩ 𝔏₀ k n) f x‖ₑ)
       + ∑ n ≤ maxℭ X, ∑ k ≤ n, ∑ j ≤ 2 * n + 3,
         ∫⁻ x in G \ G', ‖carlesonSum (𝔓pos ∩ 𝔓₁ᶜ ∩ ℭ₁ k n j) f x‖ₑ := by
@@ -803,24 +803,24 @@ lemma lintegral_carlesonSum_𝔓₁_compl_le_sum_lintegral {f : X → ℂ} (h'f 
         ∫⁻ x in G \ G', ‖carlesonSum (𝔓pos ∩ 𝔓₁ᶜ ∩ ℭ₁ k n j) f x‖ₑ := by
     gcongr with n hn k hk
     rw [← lintegral_finsetSum']; swap
-    · exact fun b hb ↦ h'f.aestronglyMeasurable.carlesonSum.restrict.enorm
+    · exact fun b hb ↦ h'f.aestronglyMeasurable.carlesonSum.restrict.eNorm
     apply lintegral_mono (fun x ↦ ?_)
     rw [carlesonSum_𝔓pos_inter_𝔏₀_eq_sum]
-    apply enorm_sum_le
+    apply eNorm_sum_le
   _ ≤ (∑ n ≤ maxℭ X, ∑ k ≤ n, ∑ l < n, ∫⁻ x in G \ G', ‖carlesonSum (𝔓pos ∩ 𝔓₁ᶜ ∩ 𝔏₀' k n l) f x‖ₑ)
       + ∑ n ≤ maxℭ X, ∑ k ≤ n, ∑ j ≤ 2 * n + 3,
       ((∫⁻ x in G \ G', ‖carlesonSum (𝔓pos ∩ 𝔓₁ᶜ ∩ ℭ₂ k n j) f x‖ₑ)
         + ∑ l ≤ Z * (n + 1), ∫⁻ x in G \ G', ‖carlesonSum (𝔓pos ∩ 𝔓₁ᶜ ∩ 𝔏₁ k n j l) f x‖ₑ) := by
     gcongr with n hn k hk j hj
     rw [← lintegral_finsetSum']; swap
-    · exact fun b hb ↦ h'f.aestronglyMeasurable.carlesonSum.restrict.enorm
+    · exact fun b hb ↦ h'f.aestronglyMeasurable.carlesonSum.restrict.eNorm
     rw [← lintegral_add_left']; swap
-    · exact h'f.aestronglyMeasurable.carlesonSum.restrict.enorm
+    · exact h'f.aestronglyMeasurable.carlesonSum.restrict.eNorm
     apply lintegral_mono (fun x ↦ ?_)
     rw [carlesonSum_𝔓pos_inter_ℭ₁_eq_add_sum]
-    apply (enorm_add_le _ _).trans
+    apply (eNorm_add_le _ _).trans
     gcongr
-    apply enorm_sum_le
+    apply eNorm_sum_le
   _ = (∑ n ≤ maxℭ X, ∑ k ≤ n, ∑ l < n, ∫⁻ x in G \ G', ‖carlesonSum (𝔓pos ∩ 𝔓₁ᶜ ∩ 𝔏₀' k n l) f x‖ₑ)
       + (∑ n ≤ maxℭ X, ∑ k ≤ n, ∑ j ≤ 2 * n + 3, ∑ l ≤ Z * (n + 1),
           ∫⁻ x in G \ G', ‖carlesonSum (𝔓pos ∩ 𝔓₁ᶜ ∩ 𝔏₁ k n j l) f x‖ₑ)
@@ -837,14 +837,14 @@ lemma lintegral_carlesonSum_𝔓₁_compl_le_sum_lintegral {f : X → ℂ} (h'f 
     gcongr with n hn k hkn j hj
     simp only [Finset.mem_Iic] at hkn hj
     rw [← lintegral_finsetSum']; swap
-    · exact fun b hb ↦ h'f.aestronglyMeasurable.carlesonSum.restrict.enorm
+    · exact fun b hb ↦ h'f.aestronglyMeasurable.carlesonSum.restrict.eNorm
     rw [← lintegral_add_left']; swap
-    · exact h'f.aestronglyMeasurable.carlesonSum.restrict.enorm
+    · exact h'f.aestronglyMeasurable.carlesonSum.restrict.eNorm
     apply lintegral_mono (fun x ↦ ?_)
     rw [carlesonSum_𝔓pos_inter_ℭ₂_eq_add_sum hkn hj]
-    apply (enorm_add_le _ _).trans
+    apply (eNorm_add_le _ _).trans
     gcongr
-    apply enorm_sum_le
+    apply eNorm_sum_le
   _ = (∑ n ≤ maxℭ X, ∑ k ≤ n, ∑ l < n, ∫⁻ x in G \ G', ‖carlesonSum (𝔓pos ∩ 𝔓₁ᶜ ∩ 𝔏₀' k n l) f x‖ₑ)
       + (∑ n ≤ maxℭ X, ∑ k ≤ n, ∑ j ≤ 2 * n + 3, ∑ l ≤ Z * (n + 1),
           ∫⁻ x in G \ G', ‖carlesonSum (𝔓pos ∩ 𝔓₁ᶜ ∩ 𝔏₁ k n j l) f x‖ₑ)

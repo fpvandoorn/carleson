@@ -77,10 +77,10 @@ private lemma e625 {s₁ s₂ : ℤ} {x₁ x₂ y y' : X} (hy' : y ≠ y') (hs :
         (conj (Ks s₁ x₁ y') * Ks s₂ x₂ y - conj (Ks s₁ x₁ y') * Ks s₂ x₂ y')‖ₑ := by
       simp only [correlation, sub_add_sub_cancel]
     _ ≤ ‖conj (Ks s₁ x₁ y) * Ks s₂ x₂ y - conj (Ks s₁ x₁ y') * Ks s₂ x₂ y‖ₑ +
-        ‖conj (Ks s₁ x₁ y') * Ks s₂ x₂ y - conj (Ks s₁ x₁ y') * Ks s₂ x₂ y'‖ₑ := enorm_add_le _ _
+        ‖conj (Ks s₁ x₁ y') * Ks s₂ x₂ y - conj (Ks s₁ x₁ y') * Ks s₂ x₂ y'‖ₑ := eNorm_add_le _ _
     _ = ‖Ks s₁ x₁ y - Ks s₁ x₁ y'‖ₑ * ‖Ks s₂ x₂ y‖ₑ +
         ‖Ks s₁ x₁ y'‖ₑ * ‖Ks s₂ x₂ y - Ks s₂ x₂ y'‖ₑ := by
-      simp only [← sub_mul, ← mul_sub, enorm_mul, RCLike.enorm_conj, ← map_sub]
+      simp only [← sub_mul, ← mul_sub, eNorm_mul, RCLike.eNorm_conj, ← map_sub]
     _ ≤ 2 ^ ((2 * 𝕔 + 4 + 𝕔 / 4) * a ^ 3) / (volume (ball x₁ (D ^ s₁)) *
         volume (ball x₂ (D ^ s₂))) *
         (edist y y' ^ τ / (D ^ s₁) ^ τ + edist y y' ^ τ / (D ^ s₂) ^ τ) := by
@@ -91,7 +91,7 @@ private lemma e625 {s₁ s₂ : ℤ} {x₁ x₂ y y' : X} (hy' : y ≠ y') (hs :
       rw [mul_comm, mul_add, h2, mul_comm (volume _)]
       rw [ENNReal.mul_div_mul_comm (.inr measure_ball_ne_top) (.inl measure_ball_ne_top), mul_assoc]
       apply add_le_add (aux_6_2_3 s₁ s₂ x₁ x₂ y y')
-      rw [← neg_sub, enorm_neg]
+      rw [← neg_sub, eNorm_neg]
       convert! aux_6_2_3 s₂ s₁ x₂ x₁ y' y using 1
       simp only [← mul_assoc,
         ← ENNReal.mul_div_mul_comm (.inr measure_ball_ne_top) (.inl measure_ball_ne_top)]
@@ -134,7 +134,7 @@ lemma correlation_kernel_bound {s₁ s₂ : ℤ} {x₁ x₂ : X} (hs : s₁ ≤ 
   -- 6.2.4
   have hφ' (y : X) : ‖correlation s₁ s₂ x₁ x₂ y‖ₑ ≤
       (C2_1_3 a) ^ 2 / (volume (ball x₁ (D ^ s₁)) * volume (ball x₂ (D ^ s₂))):= by
-    simp only [correlation, enorm_mul, RCLike.enorm_conj, pow_two,
+    simp only [correlation, eNorm_mul, RCLike.eNorm_conj, pow_two,
       ENNReal.mul_div_mul_comm (.inr measure_ball_ne_top) (.inl measure_ball_ne_top)]
     exact mul_le_mul' enorm_Ks_le enorm_Ks_le
   -- Bound 6.2.6 + 6.2.7
@@ -344,7 +344,7 @@ lemma I12_le' {p p' : 𝔓 X} (hle : 𝔰 p' ≤ 𝔰 p) {g : X → ℂ} (x1 : E
       (2 ^ ((2 * 𝕔 + 6 + 𝕔 / 4) * a ^ 3 + 8 * a)) / volume (ball x2.val (D ^ 𝔰 p)) *
       (1 + edist_{x1.val, D ^ 𝔰 p'} (Q x1) (Q x2)) ^ (-(2 * a ^ 2 + a ^ 3 : ℝ)⁻¹) := by
     rw [ENNReal.mul_comm_div, mul_comm, mul_comm _ (2 ^ _), mul_div_assoc]
-  simp only [I12, enorm_mul]
+  simp only [I12, eNorm_mul]
   gcongr
   simp_rw [← sub_eq_neg_add]
   apply (holder_van_der_corput hsupp).trans
@@ -453,14 +453,14 @@ lemma bound_6_2_29 (ha : 4 ≤ a) {p p' : 𝔓 X} (x2 : E p) :
 omit [TileStructure Q D κ S o] in
 lemma enorm_eq_zero_of_notMem_closedBall {g : X → ℂ} (hg1 : ∀ x, ‖g x‖ ≤ G.indicator 1 x)
     {x : X} (hx : x ∉ closedBall o (D ^ S / 4)) : ‖g x‖ₑ = 0 := by
-  rw [enorm_eq_zero, ← norm_eq_zero]
+  rw [eNorm_eq_zero, ← norm_eq_zero]
   refine le_antisymm ((hg1 _).trans ?_) (norm_nonneg _)
   rw [indicator_of_notMem (notMem_subset G_subset (notMem_subset ball_subset_closedBall hx))]
 
 omit [TileStructure Q D κ S o] in
 lemma eq_zero_of_notMem_closedBall {g : X → ℂ} (hg1 : ∀ x, ‖g x‖ ≤ G.indicator 1 x)
     {x : X} (hx : x ∉ closedBall o (D ^ S / 4)) : g x = 0 := by
-  simpa [coe_nnnorm, norm_eq_zero] using enorm_eq_zero_of_notMem_closedBall hg1 hx
+  simpa [coe_nnNorm, norm_eq_zero] using enorm_eq_zero_of_notMem_closedBall hg1 hx
 
 lemma boundedCompactSupport_star_Ks_mul_g {p' : 𝔓 X} {g : X → ℂ}
     (hg : Measurable g) (hg1 : ∀ x, ‖g x‖ ≤ G.indicator 1 x) :
@@ -529,7 +529,7 @@ lemma boundedCompactSupport_aux_6_2_26 {p p' : 𝔓 X} {g : X → ℂ}
           (Ks (𝔰 p) z2 x * conj (g z2)) * (exp (I * (Q z1 z1 - Q z1 x)) *
             exp (I * (-Q z2 z2 + Q z2 x))) := by ext; ring
     rw [heq]
-    apply this.mul_bdd_right <| memLp_top_of_bound_enorm
+    apply this.mul_bdd_right <| memLp_top_of_bound_eNorm
       (Measurable.stronglyMeasurable (by fun_prop)).aestronglyMeasurable 1
       (.of_forall fun x ↦ by simp [← ofReal_sub, mul_comm I, ← ofReal_neg, ← ofReal_add])
   constructor
@@ -589,10 +589,10 @@ lemma bound_6_2_26_aux {p p' : 𝔓 X} {g : X → ℂ} :
     congr; ext y
     simp_rw [mul_add I, mul_sub I, sub_eq_add_neg, exp_add]
     ring_nf
-  simp only [I12, enorm_mul]
-  rw [heq, integral_mul_const, enorm_mul, enorm_mul, enorm_mul, enorm_mul, enorm_exp_I_mul_ofReal,
-    show ‖exp (_)‖ₑ = 1 from mod_cast enorm_exp_I_mul_ofReal _,
-    RCLike.enorm_conj, one_mul, one_mul, ← mul_assoc]
+  simp only [I12, eNorm_mul]
+  rw [heq, integral_mul_const, eNorm_mul, eNorm_mul, eNorm_mul, eNorm_mul, eNorm_exp_I_mul_ofReal,
+    show ‖exp (_)‖ₑ = 1 from mod_cast eNorm_exp_I_mul_ofReal _,
+    RCLike.eNorm_conj, one_mul, one_mul, ← mul_assoc]
   simp only [mul_neg, correlation]
   congr; ext y
   rw [mul_add I, exp_add]
@@ -615,7 +615,7 @@ lemma bound_6_2_26 {p p' : 𝔓 X} {g : X → ℂ}
     (boundedCompactSupport_aux_6_2_26 hg hg1).integrable.integrableOn
   erw [← setIntegral_prod _ hf, ← setIntegral_prod_swap, setIntegral_prod _ (hf.swap), restrict_univ]
   simp_rw [← bound_6_2_26_aux]
-  exact enorm_integral_le_lintegral_enorm _
+  exact eNorm_integral_le_lintegral_eNorm _
 
 -- We assume 6.2.23.
 lemma correlation_le_of_nonempty_inter (ha : 4 ≤ a) {p p' : 𝔓 X} (hle : 𝔰 p' ≤ 𝔰 p) {g : X → ℂ}
@@ -646,7 +646,7 @@ lemma correlation_le_of_empty_inter {p p' : 𝔓 X} {g : X → ℂ}
   suffices ‖∫ y, adjointCarleson p' g y * conj (adjointCarleson p g y)‖ₑ = 0 by
     rw [this]; exact zero_le
   simp only [inter_nonempty, not_exists, not_and_or] at hinter
-  rw [enorm_eq_zero]
+  rw [eNorm_eq_zero]
   apply integral_eq_zero_of_ae (Eq.eventuallyEq _)
   ext y
   rcases hinter y with hp'y | hpy
@@ -673,7 +673,7 @@ lemma correlation_le {p p' : 𝔓 X} (hle : 𝔰 p' ≤ 𝔰 p) {g : X → ℂ}
 lemma correlation_zero_of_ne_subset {p p' : 𝔓 X} (hle : 𝔰 p' ≤ 𝔰 p) {g : X → ℂ}
     (hp : ¬(𝓘 p' : Set X) ⊆ ball (𝔠 p) (14 * D ^ 𝔰 p)) :
     ‖∫ y, adjointCarleson p' g y * conj (adjointCarleson p g y)‖ₑ = 0 := by
-  contrapose! hp; rw [enorm_ne_zero] at hp
+  contrapose! hp; rw [eNorm_ne_zero] at hp
   obtain ⟨y, hy⟩ := exists_ne_zero_of_integral_ne_zero hp
   rw [mul_ne_zero_iff, map_ne_zero] at hy
   refine Grid_subset_ball.trans fun x (mx : x ∈ ball (𝔠 p') (4 * D ^ 𝔰 p')) ↦ ?_

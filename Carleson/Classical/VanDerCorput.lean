@@ -93,9 +93,9 @@ lemma van_der_Corput {a b : ℝ} (hab : a ≤ b) {n : ℤ} {φ : ℝ → ℂ} {B
         apply this
         · intro x hx y hy
           simp only [Function.comp_apply]
-          rw [edist_eq_enorm_sub, ← map_sub, starRingEnd_apply,
-            enorm_eq_nnnorm, nnnorm_star]
-          simpa [edist_eq_enorm_sub, enorm_eq_nnnorm] using h1 hx hy
+          rw [eDist_eq_eNorm_sub, ← map_sub, starRingEnd_apply,
+            eNorm_eq_nnNorm, nnNorm_star]
+          simpa [eDist_eq_eNorm_sub, eNorm_eq_nnNorm] using h1 hx hy
         · intro x hx
           rw [Function.comp_apply, RCLike.norm_conj]
           exact h2 x hx

@@ -48,9 +48,9 @@ lemma eLorentzNorm'_eq_integral_distribution_rpow {_ : MeasurableSpace α} {f : 
   unfold eLorentzNorm'
   simp only [inv_one, ENNReal.toReal_one, ENNReal.rpow_one, ENNReal.toReal_inv]
   congr
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
   rw [lintegral_withDensity_eq_lintegral_mul₀' (by fun_prop) (by fun_prop)]
-  simp only [enorm_eq_self, ENNReal.toReal_one, ENNReal.rpow_one, Pi.mul_apply, ne_eq, one_ne_zero,
+  simp only [eNorm_eq_self, ENNReal.toReal_one, ENNReal.rpow_one, Pi.mul_apply, ne_eq, one_ne_zero,
     not_false_eq_true, div_self]
   rw [lintegral_nnreal_eq_lintegral_toNNReal_Ioi, lintegral_nnreal_eq_lintegral_toNNReal_Ioi]
   apply setLIntegral_congr_fun measurableSet_Ioi
@@ -88,9 +88,9 @@ lemma eLorentzNorm'_mono_enorm_ae {f : α → ε'} {g : α → ε} {μ : Measure
     eLorentzNorm' f p q μ ≤ eLorentzNorm' g p q μ := by
   unfold eLorentzNorm'
   gcongr
-  apply eLpNorm_mono_enorm (by fun_prop)
+  apply eLpNorm_mono_eNorm (by fun_prop)
   intro x
-  simp only [ENNReal.toReal_inv, enorm_eq_self]
+  simp only [ENNReal.toReal_inv, eNorm_eq_self]
   gcongr
 
 /-- The Lorentz seminorm of a function -/

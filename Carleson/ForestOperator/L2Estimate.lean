@@ -91,11 +91,11 @@ private lemma enorm_le_enorm_K (a : ℤ) (b : ℤ) (x y : X) : ‖K' a b x y‖�
   unfold K' Ks
   by_cases hxy : 0 = dist x y
   · simp [← hxy, psi_zero]
-  rw [← mul_one ‖K x y‖ₑ, ← Finset.mul_sum, enorm_mul]
+  rw [← mul_one ‖K x y‖ₑ, ← Finset.mul_sum, eNorm_mul]
   apply mul_le_mul_right
-  rw [enorm_eq_nnnorm]
+  rw [eNorm_eq_nnNorm]
   norm_cast
-  apply le_trans <| nnnorm_sum_le _ _
+  apply le_trans <| nnNorm_sum_le _ _
   simp_rw [← norm_toNNReal, Real.norm_eq_abs, ← Real.toNNReal_sum_of_nonneg fun _ _ ↦ abs_nonneg _,
     Real.toNNReal_le_one, abs_eq_self.mpr <| zero_le_ψ _ _]
   exact sum_ψ_le (one_lt_realD X) _ <| lt_of_le_of_ne dist_nonneg hxy
@@ -117,13 +117,13 @@ private lemma annulus_integral_bound {x : X} {g : X → ℂ} {r₁ r₂ r₃ r�
         (by measurability),
         inter_union_compl] <;> exact hg.mono_set inter_subset_left
   _ ≤ ‖∫ y in Annulus.cc x r₁ r₄ ∩ Annulus.oc x r₂ r₃, g y‖ₑ +
-      ‖∫ y in Annulus.cc x r₁ r₄ ∩ (Annulus.oc x r₂ r₃)ᶜ, g y‖ₑ := enorm_add_le _ _
+      ‖∫ y in Annulus.cc x r₁ r₄ ∩ (Annulus.oc x r₂ r₃)ᶜ, g y‖ₑ := eNorm_add_le _ _
   _ ≤ ‖∫ y in Annulus.oc x r₂ r₃, g y‖ₑ + ((∫⁻ y in Annulus.cc x r₁ r₂, ‖g y‖ₑ) +
       ∫⁻ y in Annulus.oc x r₃ r₄, ‖g y‖ₑ) := by
     gcongr
     · rw [inter_eq_self_of_subset_right <| Annulus.oc_subset_cc h₁₂ h₃₄]
     · calc
-        _ ≤ _ := enorm_integral_le_lintegral_enorm _
+        _ ≤ _ := eNorm_integral_le_lintegral_eNorm _
         _ ≤ ∫⁻ y in Annulus.cc x r₁ r₂ ∪ Annulus.oc x r₃ r₄, ‖g y‖ₑ := by
           refine lintegral_mono_set (fun y ↦ ?_)
           simp only [Annulus.cc, mem_Icc, Annulus.oc, mem_Ioc, mem_inter_iff, mem_ofPred_eq,
@@ -163,7 +163,7 @@ private lemma nontangential_integral_bound₁
     ‖∫ y in Annulus.oc x' R₁ R₂, K x' y * f y‖ₑ ≤
     2 * linearizedNontangentialOperator Q θ K f x := by
   rcases le_or_gt R₂ R₁ with lR₂ | lR₂
-  · rw [Annulus.oc_eq_empty lR₂, setIntegral_empty, enorm_zero]; exact zero_le
+  · rw [Annulus.oc_eq_empty lR₂, setIntegral_empty, eNorm_zero]; exact zero_le
   have pR₁ : 0 < R₁ := dist_nonneg.trans_lt hR₁
   have pR₂ : 0 < R₂ := pR₁.trans lR₂
   choose R₃ hR₃ using exists_between hR₂
@@ -192,7 +192,7 @@ private lemma nontangential_integral_bound₁
       rw [EAnnulus.oc_union_oo ((ENNReal.ofReal_le_ofReal_iff pR₂.le).mpr lR₂.le) hR₃.1]
     _ ≤ ‖∫ y in EAnnulus.oo x' (ENNReal.ofReal R₁) R₃, K x' y * f y‖ₑ +
         ‖∫ y in EAnnulus.oo x' (ENNReal.ofReal R₂) R₃, K x' y * f y‖ₑ :=
-      enorm_sub_le
+      eNorm_sub_le
     _ ≤ _ := by
       rw [two_mul]; gcongr
       · refine le_iSup_of_le ?_ (i := R₃.toReal)
@@ -212,16 +212,16 @@ private lemma nontangential_integral_bound₂ (hf : BoundedCompactSupport f) {x 
   apply (lintegral_mono_set (Annulus.cc_subset_cc (le_refl _) h)).trans
   have ineq : ∀ y ∈ Annulus.cc x' ((D : ℝ) ^ (s I - 1) / 4) (8 * D ^ s I), ‖K x' y * f y‖ₑ ≤
       2 ^ (7 * a + (𝕔 + 1) * a ^ 3) / volume (ball (c I) (16 * D ^ s I)) * ‖f y‖ₑ := by
-    intro y hy; rw [Annulus.cc] at hy; rw [enorm_mul]
+    intro y hy; rw [Annulus.cc] at hy; rw [eNorm_mul]
     refine mul_le_mul_left ((enorm_K_le 5 hy.1).trans ?_) ‖f y‖ₑ; gcongr
     suffices dist (c I) x' < 16 * D ^ s I from ball_subset_ball' (by linarith)
     rw [← mem_ball', s]
     refine ball_subset_ball ?_ (Grid_subset_ball hx')
     linarith [defaultD_pow_pos a (GridStructure.s I)]
-  apply le_trans <| setLIntegral_mono_ae (hf.aestronglyMeasurable.enorm.const_mul _).restrict
+  apply le_trans <| setLIntegral_mono_ae (hf.aestronglyMeasurable.eNorm.const_mul _).restrict
     (.of_forall ineq)
   simp_rw [ENNReal.mul_comm_div, div_eq_mul_inv]
-  have := hf.aestronglyMeasurable.enorm
+  have := hf.aestronglyMeasurable.eNorm
   rw [lintegral_const_mul'' _ (this.mul_const _).restrict, lintegral_mul_const'' _ this.restrict,
     ← div_eq_mul_inv]
   apply mul_right_mono
@@ -248,7 +248,7 @@ private lemma nontangential_integral_bound₂ (hf : BoundedCompactSupport f) {x 
         refine (ball_subset_ball ?_) (Grid_subset_ball hx)
         unfold s
         linarith [defaultD_pow_pos a (GridStructure.s I)]
-      simp_rw [c𝓑, r𝓑, Nat.cast_zero, add_zero, indicator_of_mem this, enorm_eq_nnnorm]
+      simp_rw [c𝓑, r𝓑, Nat.cast_zero, add_zero, indicator_of_mem this, eNorm_eq_nnNorm]
       norm_num
 
 -- Pointwise bound needed for Lemma 7.2.2
@@ -292,7 +292,7 @@ private lemma nontangential_pointwise_bound (hf : BoundedCompactSupport f) (θ :
         ((∫⁻ y in Annulus.cc x' (D ^ (s I - 1) / 4) (8 * D ^ s I), ‖K x' y * f y‖ₑ) +
         ∫⁻ y in Annulus.cc x' (D ^ (s₂ - 1) / 4) (D ^ s₂ / 2), ‖K x' y * f y‖ₑ) := by
       have norm_K'_f_le : ∀ (y : X), ‖K' (s I) s₂ x' y * f y‖ₑ ≤ ‖K x' y * f y‖ₑ := by
-        simp_rw [enorm_mul]
+        simp_rw [eNorm_mul]
         exact fun y ↦ mul_le_mul_of_nonneg_right (K'.enorm_le_enorm_K _ _ _ _) zero_le
       gcongr
       · refine (congrArg (‖·‖ₑ) <| setIntegral_congr_fun Annulus.measurableSet_oc fun y hy ↦ ?_).le
@@ -363,9 +363,9 @@ lemma nontangential_operator_bound (hf : BoundedCompactSupport f) (θ : Θ X) :
   calc
     _ ≤ eLpNorm (fun x ↦ 2 * linearizedNontangentialOperator Q θ K f x +
         2 ^ (7 * a + (𝕔 + 1) * a ^ 3 + 1) * maximalFunction volume 𝓑 c𝓑 r𝓑 1 f x) 2 volume := by
-      refine eLpNorm_mono_enorm
+      refine eLpNorm_mono_eNorm
         (MeasureTheory.Measurable.nontangentialMaximalFunction).aestronglyMeasurable fun x ↦ ?_
-      simp_rw [enorm_eq_self]
+      simp_rw [eNorm_eq_self]
       exact nontangential_pointwise_bound hf θ x
     _ ≤ eLpNorm (fun x ↦ 2 * linearizedNontangentialOperator Q θ K f x) 2 volume +
         eLpNorm (2 ^ (7 * a + (𝕔 + 1) * a ^ 3 + 1) *
@@ -382,7 +382,7 @@ lemma nontangential_operator_bound (hf : BoundedCompactSupport f) (θ : Θ X) :
         2 ^ (7 * a + (𝕔 + 1) * a ^ 3 + 1) * eLpNorm (maximalFunction volume 𝓑 c𝓑 r𝓑 1 f) 2 volume := by
       gcongr
       refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul'' 2 (by measurability) (.of_forall fun x ↦ ?_)
-      rw [enorm_eq_self, enorm_eq_self]
+      rw [eNorm_eq_self, eNorm_eq_self]
     _ ≤ (2 * C_Ts a + 2 ^ (7 * a + (𝕔 + 1) * a ^ 3 + 1) * CMB (defaultA a) 2)
         * eLpNorm f 2 volume := by
       simp only [add_mul, one_mul, Nat.cast_pow, Nat.cast_ofNat, mul_assoc]
@@ -534,27 +534,27 @@ lemma e728 (hf : BoundedCompactSupport f) (hg : BoundedCompactSupport g) :
     ∑ J ∈ 𝓙 (t u), ∫⁻ y in J, ‖f y‖ₑ * maximalFunction volume 𝓑 c𝓑 r𝓑 1 g y *
       ∑ I : Grid X, if (J : Set X) ⊆ ball (c I) (16 * D ^ s I) ∧ s J ≤ s I then
         (D : ℝ≥0∞) ^ ((s J - s I) / (a : ℝ)) else 0 := by
-  have nfs := hf.aestronglyMeasurable.enorm
+  have nfs := hf.aestronglyMeasurable.eNorm
   calc
     _ = ‖∑ I : Grid X, ((volume (ball (c I) (16 * D ^ s I)))⁻¹.toReal * ∫ x in I, conj (g x)) *
         ∑ J ∈ 𝓙' t u (c I) (s I), (D ^ ((s J - s I) / (a : ℝ)) * ∫⁻ y in J, ‖f y‖ₑ).toReal‖ₑ := by
       rw [e728_rearrange hf hg]
     _ ≤ ∑ I : Grid X, ‖((volume (ball (c I) (16 * D ^ s I)))⁻¹.toReal * ∫ x in I, conj (g x)) *
         ∑ J ∈ 𝓙' t u (c I) (s I), (D ^ ((s J - s I) / (a : ℝ)) * ∫⁻ y in J, ‖f y‖ₑ).toReal‖ₑ := by
-      simp_rw [enorm_eq_nnnorm, ← ENNReal.ofNNReal_finsetSum, ENNReal.coe_le_coe]
-      apply nnnorm_sum_le
+      simp_rw [eNorm_eq_nnNorm, ← ENNReal.ofNNReal_finsetSum, ENNReal.coe_le_coe]
+      apply nnNorm_sum_le
     _ ≤ ∑ I : Grid X, (volume (ball (c I) (16 * D ^ s I)))⁻¹ * ‖∫ x in I, conj (g x)‖ₑ *
         ∑ J ∈ 𝓙' t u (c I) (s I), ‖(D ^ ((s J - s I) / (a : ℝ)) * ∫⁻ y in J, ‖f y‖ₑ).toReal‖ₑ := by
-      simp_rw [enorm_mul]; gcongr <;> rw [← ofReal_norm, norm_real, ofReal_norm]
+      simp_rw [eNorm_mul]; gcongr <;> rw [← ofReal_norm, norm_real, ofReal_norm]
       · exact enorm_toReal_le
-      · simp_rw [enorm_eq_nnnorm, ← ENNReal.ofNNReal_finsetSum, ENNReal.coe_le_coe]
-        apply nnnorm_sum_le
+      · simp_rw [eNorm_eq_nnNorm, ← ENNReal.ofNNReal_finsetSum, ENNReal.coe_le_coe]
+        apply nnNorm_sum_le
     _ ≤ ∑ I : Grid X, ((volume (ball (c I) (16 * D ^ s I)))⁻¹ * ∫⁻ x in I, ‖g x‖ₑ) *
         ∑ J ∈ 𝓙' t u (c I) (s I), D ^ ((s J - s I) / (a : ℝ)) * ∫⁻ y in J, ‖f y‖ₑ := by
       gcongr with I
       · calc
-          _ ≤ _ := enorm_integral_le_lintegral_enorm _
-          _ = _ := by congr! 2 with x; exact RCLike.enorm_conj _
+          _ ≤ _ := eNorm_integral_le_lintegral_eNorm _
+          _ = _ := by congr! 2 with x; exact RCLike.eNorm_conj _
       · exact enorm_toReal_le
     _ ≤ ∑ I : Grid X,
         ((volume (ball (c I) (16 * D ^ s I)))⁻¹ * ∫⁻ x in ball (c I) (16 * D ^ s I), ‖g x‖ₑ) *
@@ -684,7 +684,7 @@ lemma boundary_geometric_series :
         gcongr
         · linarith [seven_le_c]
         · linarith [four_le_a X]
-    _ ≤ 2 ^ (9 * a) * ∑' k : ℕ, 2 ^ (-k : ℤ) := mul_le_mul_right (ENNReal.sum_le_tsum _) _
+    _ ≤ 2 ^ (9 * a) * ∑' k : ℕ, 2 ^ (-k : ℤ) := mul_le_mul_right (sum_le_tsum _) _
     _ ≤ 2 ^ (9 * a) * 2 := by rw [ENNReal.sum_geometric_two_pow_neg_one]
     _ = _ := by rw [← pow_succ]
 
@@ -711,9 +711,9 @@ lemma boundary_operator_bound_aux (hf : BoundedCompactSupport f) (hg : BoundedCo
     _ ≤ 2 ^ (9 * a + 1) * ∫⁻ y, ‖f y‖ₑ * maximalFunction volume 𝓑 c𝓑 r𝓑 1 g y := by
       gcongr; exact Measure.restrict_le_self
     _ ≤ 2 ^ (9 * a + 1) * eLpNorm f 2 volume * eLpNorm (maximalFunction volume 𝓑 c𝓑 r𝓑 1 g) 2 volume := by
-      rw [mul_assoc, ← eLpNorm_enorm f hf.aestronglyMeasurable]; gcongr
+      rw [mul_assoc, ← eLpNorm_eNorm f hf.aestronglyMeasurable]; gcongr
       exact ENNReal.lintegral_mul_le_eLpNorm_mul_eLqNorm ⟨by simpa using ENNReal.inv_two_add_inv_two⟩
-        hf.aestronglyMeasurable.enorm measurable_maximalFunction.aemeasurable
+        hf.aestronglyMeasurable.eNorm measurable_maximalFunction.aemeasurable
     _ ≤ 2 ^ (9 * a + 1) * eLpNorm f 2 volume * (2 ^ (a + (3 / 2 : ℝ)) * eLpNorm g 2 volume) := by
       have ST : HasStrongType (α := X) (α' := X) (ε₁ := ℂ) (maximalFunction volume 𝓑 c𝓑 r𝓑 1) 2 2 volume volume
           (CMB (defaultA a) 2) := hasStrongType_maximalFunction_one (by norm_num)
@@ -751,18 +751,18 @@ lemma boundary_operator_bound (hf : BoundedCompactSupport f) :
     eLpNorm_nnreal_pow_eq_lintegral two_ne_zero measurable_boundaryOperator.aestronglyMeasurable]
   convert boundary_operator_bound_aux (t := t) (u := u) hf bcs.toComplex using 2
   · simp_rw [RCLike.conj_mul]; norm_cast
-    simp_rw [← norm_pow, integral_norm_eq_lintegral_enorm
-      (bcs.aestronglyMeasurable.aemeasurable.pow_const 2).aestronglyMeasurable, enorm_pow,
-      Real.enorm_toReal (boundaryOperator_lt_top hf).ne, enorm_eq_self]
-    simp_rw [enorm_eq_nnnorm, coe_algebraMap, nnnorm_real, ← enorm_eq_nnnorm,
+    simp_rw [← norm_pow, integral_norm_eq_lintegral_eNorm
+      (bcs.aestronglyMeasurable.aemeasurable.pow_const 2).aestronglyMeasurable, eNorm_pow,
+      Real.eNorm_toReal (boundaryOperator_lt_top hf).ne, eNorm_eq_self]
+    simp_rw [eNorm_eq_nnNorm, coe_algebraMap, nnNorm_real, ← eNorm_eq_nnNorm,
       ← ENNReal.rpow_natCast, Nat.cast_ofNat]
-    refine (Real.enorm_toReal ?_).symm
+    refine (Real.eNorm_toReal ?_).symm
     replace hv' := ENNReal.pow_lt_top (n := 2) hv'
     rw [← ENNReal.rpow_natCast, show ((2 : ℕ) : ℝ) = (2 : ℝ≥0) by rfl,
       show (2 : ℝ≥0∞) = (2 : ℝ≥0) by rfl,
       eLpNorm_nnreal_pow_eq_lintegral two_ne_zero measurable_boundaryOperator.aestronglyMeasurable,
       show ((2 : ℝ≥0) : ℝ) = (2 : ℕ) by rfl] at hv'
-    simp_rw [enorm_eq_self] at hv'; exact hv'.ne
+    simp_rw [eNorm_eq_self] at hv'; exact hv'.ne
   · rw [← elpn_eq]
     exact eLpNorm_congr_norm_ae bcs.aestronglyMeasurable bcs.toComplex.aestronglyMeasurable
       (.of_forall fun x ↦ by simp)
@@ -881,15 +881,15 @@ lemma tree_projection_estimate
   let eaOC (x : X) := ENNReal.ofReal (aOC x)
   have aOC_nonneg {x : X} : 0 ≤ aOC x := approxOnCube_nonneg (fun _ ↦ norm_nonneg _)
   calc ‖∫ x, conj (g x) * carlesonSum (t u) f x‖ₑ
-    _ ≤ ∫⁻ x, ‖conj (g x) * carlesonSum (t u) f x‖ₑ := enorm_integral_le_lintegral_enorm _
+    _ ≤ ∫⁻ x, ‖conj (g x) * carlesonSum (t u) f x‖ₑ := eNorm_integral_le_lintegral_eNorm _
     _ = ∫⁻ x in (⋃ p ∈ t u, 𝓘 p), ‖g x‖ₑ * ‖carlesonSum (t u) f x‖ₑ := by
       rw [← lintegral_indicator]; swap
       · exact MeasurableSet.biUnion (t u).to_countable (fun _ _ ↦ coeGrid_measurable)
-      simp_rw [enorm_mul, RCLike.enorm_conj]
+      simp_rw [eNorm_mul, RCLike.eNorm_conj]
       refine lintegral_congr (fun x ↦ ?_)
       by_cases hx : x ∈ ⋃ p ∈ t u, 𝓘 p
       · rw [indicator_of_mem hx]
-      · simp only [notMem_support.mp (hx <| support_carlesonSum_subset ·), enorm_zero, mul_zero, indicator_of_notMem hx]
+      · simp only [notMem_support.mp (hx <| support_carlesonSum_subset ·), eNorm_zero, mul_zero, indicator_of_notMem hx]
     _ ≤ ∫⁻ x in (⋃ L ∈ 𝓛 (t u), (L : Set X)), ‖g x‖ₑ * ‖carlesonSum (t u) f x‖ₑ := by
       rw [biUnion_𝓛]
       refine lintegral_mono_set (fun x hx ↦ ?_)
@@ -902,7 +902,7 @@ lemma tree_projection_estimate
       exact pairwiseDisjoint_𝓛
     _ ≤ ∑ L ∈ 𝓛 (t u), ∫⁻ x in L, ‖g x‖ₑ * (⨅ x' ∈ L, ‖cS_bound t u f x'‖ₑ) := by
       gcongr ∑ L ∈ 𝓛 (t u), ?_ with L hL
-      refine setLIntegral_mono_ae (hg.restrict.aestronglyMeasurable.enorm.mul_const _)
+      refine setLIntegral_mono_ae (hg.restrict.aestronglyMeasurable.eNorm.mul_const _)
         (.of_forall fun x hx ↦ ?_)
       gcongr
       refine le_iInf₂ fun x' hx' ↦ ?_
@@ -910,14 +910,14 @@ lemma tree_projection_estimate
       convert! pointwise_tree_estimate hu hL hx hx' (boundedCompactSupport_eI𝒬u_mul u hf) using 1
       · congr
         simp_rw [mul_neg, eI𝒬u_mul, ← mul_assoc, ← exp_add, neg_add_cancel, exp_zero, one_mul]
-      · simp only [cS_bound, enorm_eq_self, norm_eI𝒬u_mul_eq u f]
+      · simp only [cS_bound, eNorm_eq_self, norm_eI𝒬u_mul_eq u f]
     _ = ∑ L ∈ 𝓛 (t u), ∫⁻ x in L, eaOC x * (⨅ x' ∈ L, ‖cS_bound t u f x'‖ₑ) := by
       refine Finset.sum_congr rfl (fun L hL ↦ ?_)
       rw [lintegral_mul_const'', lintegral_mul_const]; rotate_left
       · exact ENNReal.measurable_ofReal.comp (stronglyMeasurable_approxOnCube _ _).measurable
-      · exact hg.restrict.aestronglyMeasurable.enorm
+      · exact hg.restrict.aestronglyMeasurable.eNorm
       rw [lintegral_eq_lintegral_approxOnCube pairwiseDisjoint_𝓛 (mem_toFinset.mp hL) hg]
-      simp_rw [eaOC, ← Real.enorm_eq_ofReal aOC_nonneg, approxOnCube_ofReal, aOC,
+      simp_rw [eaOC, ← Real.eNorm_eq_ofReal aOC_nonneg, approxOnCube_ofReal, aOC,
         Complex.enorm_real]
     _ ≤ ∑ L ∈ 𝓛 (t u), ∫⁻ x in L, eaOC x * ‖cS_bound t u f x‖ₑ :=
       Finset.sum_le_sum fun L hL ↦

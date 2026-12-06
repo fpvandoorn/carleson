@@ -19,4 +19,4 @@ end NNReal
 -- MR wonders: should one study the corresponding `ENorm` inequality instead?
 /-- Transfer an inequality over `ℝ` to one of `NNNorm`s over `ℝ≥0`. -/
 lemma Real.nnnorm_le_nnnorm {x y : ℝ} (hx : 0 ≤ x) (hy : x ≤ y) : ‖x‖₊ ≤ ‖y‖₊ := by
-  rwa [Real.nnnorm_of_nonneg hx, Real.nnnorm_of_nonneg (hx.trans hy)]
+  rwa [Real.nnNorm_of_nonneg hx, Real.nnNorm_of_nonneg (hx.trans hy)]

@@ -52,11 +52,11 @@ theorem two_sided_metric_carleson (ha : 4 ≤ a) (hq : q ∈ Ioc 1 2) (hqq' : q.
       coe_pow, coe_ofNat, ← rpow_natCast, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_pow,
       ofReal_ofNat 2, smul_eq_mul, ← rpow_add _ _ (NeZero.ne 2) ENNReal.ofNat_ne_top]
     ring_nf
-  rw [← ENNReal.mul_le_mul_iff_right (enorm_ne_zero.mpr c_pos.ne') enorm_ne_top,
-    ← lintegral_const_mul' _ _ enorm_ne_top, mul_assoc, ← mul_assoc, ← mul_assoc]
+  rw [← ENNReal.mul_le_mul_iff_right (eNorm_ne_zero.mpr c_pos.ne') eNorm_ne_top,
+    ← lintegral_const_mul' _ _ eNorm_ne_top, mul_assoc, ← mul_assoc, ← mul_assoc]
   convert metric_carleson hq hqq' hF hG hmf hf HBST
   · convert! congrFun (carlesonOperator_const_smul K f (c : ℂ)) _ |>.symm; simp
-  rw [C10_0_1, C_K, coe_mul, ← mul_assoc, ← ofReal_coe_nnreal, Real.enorm_eq_ofReal c_pos.le,
+  rw [C10_0_1, C_K, coe_mul, ← mul_assoc, ← ofReal_coe_nnreal, Real.eNorm_eq_ofReal c_pos.le,
     ← ofReal_mul c_pos.le, NNReal.coe_pow, NNReal.coe_rpow, NNReal.coe_ofNat,
     ← Real.rpow_mul_natCast two_pos.le, ← Real.rpow_add two_pos,
     ofReal_eq_one.mpr (by ring_nf; exact Real.rpow_zero 2), one_mul]

@@ -437,7 +437,7 @@ lemma Real.vol_real_eq {x y : ℝ} : Real.vol x y = 2 * |x - y| := by
 
 -- proof can be simplified with enorm lemma
 lemma Real.vol_eq {x y : ℝ} : vol x y = 2 * ‖x - y‖ₑ := by
-  rw [vol, Real.volume_ball, ofReal_mul (by positivity), ← edist_dist, edist_eq_enorm_sub,
+  rw [vol, Real.volume_ball, ofReal_mul (by positivity), ← edist_dist, eDist_eq_eNorm_sub,
     ofReal_ofNat]
 
 -- remove?

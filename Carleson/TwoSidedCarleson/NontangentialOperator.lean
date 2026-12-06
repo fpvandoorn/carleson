@@ -37,14 +37,14 @@ lemma _laverage_mul_measure_ball {g : X → ℂ} {x₀ : X} {n : ℝ} :
 lemma estimate_10_1_2 {g : X → ℂ} (hg : BoundedFiniteSupport g) (hr : 0 < r) :
     (∫⁻ (y : X) in (ball x r)ᶜ ∩ ball x (2*r), ‖K x y * g y‖ₑ) ≤
     2 ^ (a ^ 3 + a) * globalMaximalFunction volume 1 g x := by
-  simp only [enorm_mul]
+  simp only [eNorm_mul]
   trans ∫⁻ (y : X) in (ball x r)ᶜ ∩ ball x (2*r), C_K ↑a / volume (ball x r) * ‖g y‖ₑ
   · apply setLIntegral_mono_ae (by fun_prop) (.of_forall _)
     intro y
     trans y ∈ (ball x r)ᶜ
     · exact fun a ↦ mem_of_mem_inter_left a
     exact fun h ↦ mul_le_mul' (enorm_K_le_ball_complement h) (by rfl)
-  rw [lintegral_const_mul'' _ hg.aemeasurable.restrict.enorm] -- LHS = 10.1.5
+  rw [lintegral_const_mul'' _ hg.aemeasurable.restrict.eNorm] -- LHS = 10.1.5
   trans C_K a / volume (ball x r) * (globalMaximalFunction volume 1 g x * volume (ball x (2 * r)))
   · gcongr
     trans ∫⁻ (a : X) in ball x (2*r), ‖g a‖ₑ
@@ -74,8 +74,8 @@ lemma estimate_10_1_3 (ha : 4 ≤ a) {g : X → ℂ} (hg : BoundedFiniteSupport 
     2 ^ (a ^ 3 + 2 * a) * globalMaximalFunction volume 1 g x := by
   simp_rw [← mul_sub_right_distrib]
   trans ∫⁻ (y : X) in (ball x (2*r))ᶜ, ‖(K x y - K x' y) * g y‖ₑ
-  · apply enorm_integral_le_lintegral_enorm
-  simp only [enorm_mul]
+  · apply eNorm_integral_le_lintegral_eNorm
+  simp only [eNorm_mul]
   trans ∫⁻ (y : X) in (ball x (2*r))ᶜ, ((edist x x' / edist x y) ^ (a : ℝ)⁻¹ * (C_K a / vol x y)) * ‖g y‖ₑ
   · apply setLIntegral_mono_ae (by fun_prop) (.of_forall _)
     intro y h
@@ -111,7 +111,7 @@ lemma estimate_10_1_3 (ha : 4 ≤ a) {g : X → ℂ} (hg : BoundedFiniteSupport 
   -- Writing negative powers as positive powers of 1/2 to enable working with i : ℕ instead of -i : ℤ
   trans ∑' (i : ℕ), 2 ^ (a ^ 3 + a) * (1 / (2 : ℝ≥0) ) ^ ((i + 1) * (a : ℝ)⁻¹) * globalMaximalFunction volume 1 g x
   · apply Summable.tsum_le_tsum
-    case hf | hg => apply ENNReal.summable
+    case hf | hg => apply CompleteLattice.summable
     intro i
     have est_edist : ∀y ∈ dom_i i, (edist x x' / edist x y) ≤ (1 / (2 : ℝ≥0)) ^ (i + 1) := by
       unfold dom_i Annulus.co
@@ -130,7 +130,7 @@ lemma estimate_10_1_3 (ha : 4 ≤ a) {g : X → ℂ} (hg : BoundedFiniteSupport 
       case a =>
         simp only [coe_ofNat, one_div]
         apply ENNReal.inv_mul_cancel <;> simp
-      simp only [one_mul, edist_le_coe, nndist_dist]
+      simp only [one_mul, edist_le_coe, nnDist_dist]
       exact Real.toNNReal_le_toNNReal hx
     have est_vol : ∀y ∈ dom_i i, vol x y ≥ volume (ball x (2 ^ (i + 1) * r)) := by
       unfold dom_i Annulus.co
@@ -145,7 +145,7 @@ lemma estimate_10_1_3 (ha : 4 ≤ a) {g : X → ℂ} (hg : BoundedFiniteSupport 
         · apply (est_edist y hy).trans_eq
           simp [rpow_add, rpow_natCast, pow_succ]
       · exact est_vol y hy
-    rw [lintegral_const_mul'' _ hg.aemeasurable.restrict.enorm]
+    rw [lintegral_const_mul'' _ hg.aemeasurable.restrict.eNorm]
     trans (1 / (2 : ℝ≥0)) ^ ((i + 1) * (a : ℝ)⁻¹) * (C_K ↑a / volume (ball x (2 ^ (i + 1) * r))) *
         ∫⁻ (y : X) in ball x (2 ^ (i + 2) * r), ‖g y‖ₑ
     · gcongr _ * ?_
@@ -186,7 +186,7 @@ lemma estimate_10_1_3 (ha : 4 ≤ a) {g : X → ℂ} (hg : BoundedFiniteSupport 
   simp_rw [coe_ofNat, one_div, inv_rpow, ← rpow_neg, ← div_eq_mul_inv]
   trans ∑' (i : ℕ), 2 ^ (-i / (a : ℝ))
   · apply Summable.tsum_le_tsum
-    case hf | hg => apply ENNReal.summable
+    case hf | hg => apply CompleteLattice.summable
     intro i
     apply rpow_le_rpow_of_exponent_le Nat.one_le_ofNat
     rw [neg_div, neg_le_neg_iff, div_le_div_iff_of_pos_right (by positivity)]
@@ -197,14 +197,14 @@ lemma estimate_10_1_3 (ha : 4 ≤ a) {g : X → ℂ} (hg : BoundedFiniteSupport 
 lemma estimate_10_1_4 {g : X → ℂ} (hg : BoundedFiniteSupport g) (hr : 0 < r) (hx : dist x x' ≤ r) :
     (∫⁻ (y : X) in (ball x' r)ᶜ ∩ ball x (2*r), ‖K x' y * g y‖ₑ) ≤
     2 ^ (a ^ 3 + 2 * a) * globalMaximalFunction volume 1 g x := by
-  simp only [enorm_mul]
+  simp only [eNorm_mul]
   trans ∫⁻ (y : X) in (ball x' r)ᶜ ∩ ball x (2 * r), C_K a / volume (ball x' r) * ‖g y‖ₑ
   · apply setLIntegral_mono_ae (by fun_prop) (.of_forall _)
     intro x
     trans x ∈ (ball x' r)ᶜ
     · exact fun a ↦ mem_of_mem_inter_left a
     exact fun h ↦ mul_le_mul' (enorm_K_le_ball_complement h) (by rfl)
-  rw [lintegral_const_mul'' _ hg.aemeasurable.restrict.enorm] -- LHS = 10.1.5 but for x'
+  rw [lintegral_const_mul'' _ hg.aemeasurable.restrict.eNorm] -- LHS = 10.1.5 but for x'
   trans C_K ↑a / volume (ball x' r) * (globalMaximalFunction volume 1 g x * volume (ball x' (4 * r)))
   · apply mul_le_mul' le_rfl
     trans ∫⁻ (a : X) in ball x' (4 * r), ‖g a‖ₑ
@@ -277,7 +277,7 @@ theorem estimate_x_shift (ha : 4 ≤ a)
     refine setIntegral_union ?_ measurableSet_ball.compl hint.left_of_union hint.right_of_union
     rw [disjoint_compl_right_iff_subset]
     exact inter_subset_right
-  rw [edist_eq_enorm_sub, integral_x, integral_x_prime]
+  rw [eDist_eq_eNorm_sub, integral_x, integral_x_prime]
   -- Rewrite lhs according to 10.1.234 split
   conv =>
     lhs; arg 1
@@ -292,14 +292,14 @@ theorem estimate_x_shift (ha : 4 ≤ a)
           · apply czOperator_welldefined hg (mul_pos zero_lt_two hr)
           · apply IntegrableOn.mono_set (hst := ball2_sub_ballprime)
             apply czOperator_welldefined hg hr
-  apply enorm_sub_le.trans
+  apply eNorm_sub_le.trans
   trans ‖∫ (y : X) in bxrc ∩ bx2r, K x y * g y‖ₑ + ‖∫ (y : X) in bx2rᶜ, K x y * g y - K x' y * g y‖ₑ +
       ‖∫ (y : X) in bxprc ∩ bx2r, K x' y * g y‖ₑ
   · gcongr
-    apply enorm_add_le
+    apply eNorm_add_le
   trans (∫⁻ (y : X) in bxrc ∩ bx2r, ‖K x y * g y‖ₑ) + ‖∫ (y : X) in bx2rᶜ, K x y * g y - K x' y * g y‖ₑ +
       ∫⁻ (y : X) in bxprc ∩ bx2r, ‖K x' y * g y‖ₑ
-  · refine add_le_add_three ?_ (by rfl) ?_ <;> apply enorm_integral_le_lintegral_enorm
+  · refine add_le_add_three ?_ (by rfl) ?_ <;> apply eNorm_integral_le_lintegral_eNorm
   -- LHS is now 10.1.234, apply respective estimates
   trans (2 ^ (a ^ 3 + a) * globalMaximalFunction volume 1 g x) + (2 ^ (a ^ 3 + 2 * a) * globalMaximalFunction volume 1 g x) +
       (2 ^ (a ^ 3 + 2 * a) * globalMaximalFunction volume 1 g x)
@@ -373,13 +373,13 @@ lemma radius_change {g : X → ℂ} (hg : BoundedFiniteSupport g volume) (hr : r
         linarith
       · ring
     _ ≤ ∫⁻ (y : X), ‖((ball x' R) \ (ball x' r ∪ ball x (R / 2))).indicator (fun y ↦ K x' y * g y) y‖ₑ := by
-      apply enorm_integral_le_lintegral_enorm
+      apply eNorm_integral_le_lintegral_eNorm
     _ = ∫⁻ (y : X) in ((ball x' R) \ (ball x' r ∪ ball x (R / 2))), ‖K x' y‖ₑ * ‖g y‖ₑ := by
       rw [← lintegral_indicator]
       · congr with y
-        rw[enorm_indicator_eq_indicator_enorm]
+        rw[eNorm_indicator_eq_indicator_eNorm]
         congr with y
-        apply enorm_mul
+        apply eNorm_mul
       measurability
     _ ≤ ∫⁻ (y : X) in ((ball x (2 * R)) \ (ball x' (R / 4))), ‖K x' y‖ₑ * ‖g y‖ₑ := by
       apply lintegral_mono_set
@@ -478,16 +478,16 @@ theorem cotlar_control (ha : 4 ≤ a) {g : X → ℂ} (hg : BoundedFiniteSupport
       congr
       ring
     _ ≤ ‖czOperator K R g x - czOperator K R g x'‖ₑ + ‖czOperator K R g x'‖ₑ := by
-      apply enorm_add_le
-    _ = nndist (czOperator K R g x) (czOperator K R g x') + ‖czOperator K R ((ball x (R / 2))ᶜ.indicator g) x'‖ₑ := by
-      rw [enorm_eq_nnnorm, ← nndist_eq_nnnorm, cut_out_ball hr hx]
+      apply eNorm_add_le
+    _ = nnDist (czOperator K R g x) (czOperator K R g x') + ‖czOperator K R ((ball x (R / 2))ᶜ.indicator g) x'‖ₑ := by
+      rw [eNorm_eq_nnNorm, ← nnDist_eq_nnNorm, cut_out_ball hr hx]
     _ ≤ C10_1_2 a * globalMaximalFunction volume 1 g x + (‖czOperator K r ((ball x (R / 2))ᶜ.indicator g) x' - czOperator K R ((ball x (R / 2))ᶜ.indicator g) x'‖ₑ + ‖czOperator K r ((ball x (R / 2))ᶜ.indicator g) x'‖ₑ) := by
       gcongr
       · apply estimate_x_shift ha hg R_pos
         linarith
       · --triangle inequality as above
-        rw [← edist_eq_enorm_sub, edist_comm, edist_eq_enorm_sub]
-        apply le_trans _ (enorm_add_le _ _)
+        rw [← eDist_eq_eNorm_sub, edist_comm, eDist_eq_eNorm_sub]
+        apply le_trans _ (eNorm_add_le _ _)
         apply le_of_eq
         congr
         ring
@@ -580,14 +580,14 @@ theorem cotlar_set_F₂ (ha : 4 ≤ a) (hr : 0 < r) (hR : r ≤ R)
         (by simp [lt_of_lt_of_le hr hR]) hg.aestronglyMeasurable hMzero
     have czzero : ∀ᵐ x' ∂(volume.restrict (ball x (R / 4))), ‖czOperator K r ((ball x (R / 2)).indicator g) x'‖ₑ = 0 := by
       simp_rw [← bot_eq_zero, ← le_bot_iff]
-      apply Filter.Eventually.mono (.of_forall _) (fun x ↦ (enorm_integral_le_lintegral_enorm _).trans)
+      apply Filter.Eventually.mono (.of_forall _) (fun x ↦ (eNorm_integral_le_lintegral_eNorm _).trans)
       intro x'
       rw [le_bot_iff, bot_eq_zero, lintegral_eq_zero_iff' ?hf_ae]
       case hf_ae =>
         have : AEMeasurable (K x') volume := (measurable_K_right x').aemeasurable
-        apply (AEMeasurable.enorm _).restrict
+        apply (AEMeasurable.eNorm _).restrict
         exact this.mul (hg.aestronglyMeasurable.aemeasurable.indicator measurableSet_ball)
-      simp_rw [← indicator_mul_right, enorm_indicator_eq_indicator_enorm]
+      simp_rw [← indicator_mul_right, eNorm_indicator_eq_indicator_eNorm]
       rw [indicator_ae_eq_zero, inter_comm, ← Measure.restrict_apply' measurableSet_ball,
         Measure.restrict_restrict measurableSet_ball, ← ENNReal.bot_eq_zero, ← le_bot_iff]
       apply le_trans (Measure.restrict_mono_set (t := ball x (R / 2)) volume inter_subset_left _)
@@ -622,8 +622,8 @@ theorem cotlar_set_F₂ (ha : 4 ≤ a) (hr : 0 < r) (hR : r ≤ R)
   case ne_z => left; exact mul_ne_zero (by simp) hMzero --defaultA behaviour
   case ne_t => left; exact mul_ne_top coe_ne_top hMinfty
   unfold g1
-  simp_rw [eLpNorm_one_eq_lintegral_enorm (hg.indicator measurableSet_ball).aestronglyMeasurable,
-    enorm_indicator_eq_indicator_enorm, lintegral_indicator measurableSet_ball]
+  simp_rw [eLpNorm_one_eq_lintegral_eNorm (hg.indicator measurableSet_ball).aestronglyMeasurable,
+    eNorm_indicator_eq_indicator_eNorm, lintegral_indicator measurableSet_ball]
   apply (lintegral_ball_le_volume_mul_globalMaximalFunction (z := x) (x := x)
     (by simp [lt_of_lt_of_le hr hR])).trans
   rw [← mul_assoc]
@@ -689,7 +689,7 @@ theorem cotlar_estimate (ha : 4 ≤ a)
       rw [notMem_ofPred_iff, not_lt] at this
       exact this
     exact notMem_subset subset_union_right ((mem_compl_iff _ _).mp hx'.1)
-  apply add_le_add (add_le_add h1x' h2x' |> enorm_sub_le.trans) (by rfl) |> le_trans
+  apply add_le_add (add_le_add h1x' h2x' |> eNorm_sub_le.trans) (by rfl) |> le_trans
   rw [add_assoc, C10_1_3_def, C10_1_4_def, C10_1_5_def, ← add_mul]
   conv_rhs => rw [pow_succ, mul_two]
   push_cast
@@ -733,16 +733,16 @@ theorem simple_nontangential_operator (ha : 4 ≤ a)
     4 * globalMaximalFunction volume 1 (czOperator K r g) + C10_1_5 a • globalMaximalFunction volume 1 g +
     C10_1_2 a • globalMaximalFunction volume 1 g
   trans eLpNorm pointwise 2 volume
-  · apply eLpNorm_mono_enorm aestronglyMeasurable_simpleNontangentialOperator
-    simp_rw [enorm_eq_self, simpleNontangentialOperator, iSup_le_iff]
+  · apply eLpNorm_mono_eNorm aestronglyMeasurable_simpleNontangentialOperator
+    simp_rw [eNorm_eq_self, simpleNontangentialOperator, iSup_le_iff]
     intro x R hR x' hx'
     rw [mem_ball, dist_comm] at hx'
     trans ‖czOperator K R g x‖ₑ + C10_1_2 a * globalMaximalFunction volume 1 g x
     · calc ‖czOperator K R g x'‖ₑ
         _ = ‖czOperator K R g x + (czOperator K R g x' - czOperator K R g x)‖ₑ := by congr; ring
-      apply le_trans <| enorm_add_le _ _
+      apply le_trans <| eNorm_add_le _ _
       gcongr
-      rw [← edist_eq_enorm_sub, edist_comm]
+      rw [← eDist_eq_eNorm_sub, edist_comm]
       exact estimate_x_shift ha hg (hr.trans hR.lt) hx'.le
     apply add_le_add (cotlar_estimate ha hT hg ?hrR) (by rfl)
     case hrR => rw [mem_Ioc]; exact ⟨hr, hR.le⟩
@@ -968,7 +968,7 @@ theorem nontangential_operator_boundary {f : X → ℂ} (hf : BoundedFiniteSuppo
           (hx2 : x ∈ Annulus.co x' R' R₂) ↦ not_lt.mpr hx2.1 hx.2)
           Annulus.measurableSet_co (hint.mono_set (Annulus.oo_subset_ci le_rfl))
           (hint.mono_set (Annulus.co_subset_ci hR'.1.le))]
-      apply le_trans <| enorm_add_le _ _
+      apply le_trans <| eNorm_add_le _ _
       gcongr
       rw [Annulus.co_eq, inter_comm, ← sdiff_eq_compl_inter]
       refine le_iSup_of_le ?_ (i := R₂)
@@ -982,7 +982,7 @@ theorem nontangential_operator_boundary {f : X → ℂ} (hf : BoundedFiniteSuppo
       · simp [closure_Ioo hR₁.2.ne, hR₁.2.le]
       · apply continuousWithinAt_const
       · apply ContinuousWithinAt.fun_add ?_ continuousWithinAt_const
-        exact small_annulus_right hf hR₁.1 |>.enorm
+        exact small_annulus_right hf hR₁.1 |>.eNorm
     simpa using! le_R1
   · have (R' : ℝ) (hR' : R' ∈ Ioo (dist x' x) R₁) : ‖∫ (y : X) in ball x' R₂ \ ball x' R₁, K x' y * f y‖ₑ ≤
         ‖∫ (y : X) in Annulus.oo x' R' R₁, K x' y * f y‖ₑ + nontangentialOperator K f x := by
@@ -993,7 +993,7 @@ theorem nontangential_operator_boundary {f : X → ℂ} (hf : BoundedFiniteSuppo
         (czOperator_welldefined hf hR'pos x').mono_set Annulus.ci_eq.subset
       rw [this, setIntegral_sdiff Annulus.measurableSet_oo
         (hint.mono_set (Annulus.oo_subset_ci le_rfl)) (Annulus.oo_subset_oo le_rfl hR₁.2.le)]
-      apply le_trans enorm_sub_le
+      apply le_trans eNorm_sub_le
       rw [add_comm]
       gcongr
       refine le_iSup₂_of_le ?_ (i := R₂) (j := R')
@@ -1007,7 +1007,7 @@ theorem nontangential_operator_boundary {f : X → ℂ} (hf : BoundedFiniteSuppo
       · simp [closure_Ioo (mem_ball.mp hx').ne, (mem_ball.mp hx').le]
       · apply continuousWithinAt_const
       · apply ContinuousWithinAt.fun_add ?_ continuousWithinAt_const
-        exact small_annulus_left hf (dist_nonneg) |>.enorm
+        exact small_annulus_left hf (dist_nonneg) |>.eNorm
     simpa using! le_R1
 
 omit [IsTwoSidedKernel a K] in
@@ -1046,14 +1046,14 @@ theorem nontangential_from_simple (ha : 4 ≤ a)
     apply le_trans _ <| add_le_add eLpNorm_sno_le eLpNorm_sno_le
     rw [← two_mul]
     apply eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul' aestronglyMeasurable_nontangentialOperator
-    simp_rw [nontangential_operator_boundary hg, enorm_eq_self]
+    simp_rw [nontangential_operator_boundary hg, eNorm_eq_self]
     filter_upwards with x
     have {R₁ R₂ : ℝ} (hR1 : 0 < R₁) (hR1R2 : R₁ < R₂) {x' : X} : ‖∫ (y : X) in ball x' R₂ \ ball x' R₁, K x' y * g y‖ₑ ≤
         ‖∫ (y : X) in (ball x' R₁)ᶜ, K x' y * g y‖ₑ +
         ‖∫ (y : X) in (ball x' R₂)ᶜ, K x' y * g y‖ₑ := by
       rw [← compl_sdiff_compl, setIntegral_sdiff measurableSet_ball.compl
         (czOperator_welldefined hg hR1 x') (compl_subset_compl.mpr (ball_subset_ball hR1R2.le))]
-      exact enorm_sub_le
+      exact eNorm_sub_le
     trans ⨆ (R₂ : ℝ) (R₁ ∈ Ioo 0 R₂) (x' ∈ ball x R₁),
         ‖∫ (y : X) in (ball x' R₁)ᶜ, K x' y * g y‖ₑ + ‖∫ (y : X) in (ball x' R₂)ᶜ, K x' y * g y‖ₑ
     · gcongr with R₂ R₁ hR₁

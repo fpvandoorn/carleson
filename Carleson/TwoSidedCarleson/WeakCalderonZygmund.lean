@@ -171,7 +171,7 @@ lemma le_depth_iff_subset {d : ℝ} : ENNReal.ofReal d ≤ depth O x ↔ ball x 
 lemma depth_pos_iff_mem (hO : IsOpen O) : 0 < depth O x ↔ x ∈ O := by
   constructor <;> intro h
   · contrapose! h; simp_rw [nonpos_iff_eq_zero, depth, iSup_eq_zero]; intro d hd
-    by_contra! dpos; apply absurd _ h; rw [coe_ne_zero, ← zero_lt_iff] at dpos
+    by_contra! dpos; apply absurd _ h; rw [coe_ne_zero, ← pos_iff_ne_zero] at dpos
     exact hd (mem_ball_self dpos)
   · obtain ⟨ε, εpos, hε⟩ := Metric.mem_nhds_iff.mp (hO.mem_nhds h)
     lift ε to ℝ≥0 using εpos.le
@@ -294,10 +294,10 @@ lemma ball_covering_bounded_intersection
   calc
     _ = ∑' c : V, volume (ball x ((depth O x).toReal / 6)) := (ENNReal.tsum_set_const _ _).symm
     _ ≤ ∑' c : V, volume (ball c.val (8 * (depth O c.val).toReal / 6)) :=
-      ENNReal.tsum_le_tsum fun ⟨u, mu, xu⟩ ↦
+      tsum_le_tsum fun ⟨u, mu, xu⟩ ↦
         measure_mono (ball_subset_ball' (depth_bound_2 hO.2 xu))
     _ ≤ 2 ^ (3 * a) * ∑' v : V, volume (ball v.val ((depth O v.val).toReal / 6)) := by
-      rw [← ENNReal.tsum_mul_left]; refine ENNReal.tsum_le_tsum fun ⟨u, mu, xu⟩ ↦ ?_
+      rw [← ENNReal.tsum_mul_left]; refine tsum_le_tsum fun ⟨u, mu, xu⟩ ↦ ?_
       rw [mul_div_assoc, show (8 : ℝ) = 2 ^ 3 by norm_num, Aeq]
       apply measure_ball_two_le_same_iterate
     _ = 2 ^ (3 * a) * volume (⋃ v : V, ball v.val ((depth O v.val).toReal / 6)) := by
@@ -655,7 +655,7 @@ private lemma globalMaximalFunction_preimage_finite
       · exact measurable_maximalFunction.aemeasurable.pow_const 2 |>.restrict
       · exact Eventually.of_forall fun x hx ↦ pow_le_pow_left' (le_of_lt <| by simpa [s] using hx) 2
     _ = eLpNorm (globalMaximalFunction volume 1 f) 2 volume := by
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ofNat_ne_top (by exact measurable_maximalFunction.aestronglyMeasurable)];
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ofNat_ne_top (by exact measurable_maximalFunction.aestronglyMeasurable)];
       simp
 
 private lemma volume_czPartition_lt_top (hX : GeneralCase f α) (i : ℕ) :
@@ -719,7 +719,7 @@ private lemma lintegral_czPartition_le {hX : GeneralCase f α} (i : ℕ) :
     exact Eventually.of_forall fun x hx ↦ by rw [czApproximation_def_of_mem hx]
   _ = ‖⨍ y in czPartition hX i, f y‖ₑ * volume (czPartition hX i) := setLIntegral_const _ _
   _ ≤ (⨍⁻ y in czPartition hX i, ‖f y‖ₑ ∂volume) * volume (czPartition hX i) :=
-    mul_le_mul_left (enorm_integral_le_lintegral_enorm f) _
+    mul_le_mul_left (eNorm_integral_le_lintegral_eNorm f) _
   _ = _ := by rw [mul_comm, measure_mul_setLAverage _ (volume_czPartition_lt_top hX i).ne]
 
 /-- The function `b_i` in Lemma 10.2.5 (general case). -/
@@ -844,7 +844,7 @@ private lemma enorm_czApproximation_le_finite
     ∀ᵐ x, ‖czApproximation f α x‖ₑ ≤ 2 ^ (3 * a) * α := by
   simp only [czApproximation, hX, reduceDIte]
   by_cases h : Nonempty X
-  · exact eventually_const.mpr <| (enorm_integral_le_lintegral_enorm f).trans (hα.trans α_le_mul_α)
+  · exact eventually_const.mpr <| (eNorm_integral_le_lintegral_eNorm f).trans (hα.trans α_le_mul_α)
   · exact eventually_of_mem univ_mem (by tauto)
 
 /-- Equation (10.2.17) specialized to the general case. -/
@@ -854,7 +854,7 @@ lemma enorm_czApproximation_le_infinite {hf : BoundedFiniteSupport f} (hX : Gene
     have ⟨i, hi⟩ := hx
     calc ‖czApproximation f α x‖ₑ
       _ = ‖⨍ x in czPartition hX i, f x‖ₑ := by rw [czApproximation_def_of_mem hi]
-      _ ≤ ⨍⁻ x in czPartition hX i, ‖f x‖ₑ ∂volume := enorm_integral_le_lintegral_enorm _
+      _ ≤ ⨍⁻ x in czPartition hX i, ‖f x‖ₑ ∂volume := eNorm_integral_le_lintegral_eNorm _
       _ ≤ (volume (czPartition hX i))⁻¹ * ∫⁻ x in czPartition hX i, ‖f x‖ₑ := by
         simp [laverage]
       _ ≤ 2 ^ (3 * a) * (volume (czBall7 hX i))⁻¹ * ∫⁻ x in czPartition hX i, ‖f x‖ₑ := by
@@ -870,8 +870,8 @@ lemma enorm_czApproximation_le_infinite {hf : BoundedFiniteSupport f} (hX : Gene
       have le_α := hx
       rw [← mem_iUnion, iUnion_czPartition, mem_preimage, mem_Ioi, not_lt] at le_α
       simp only [czApproximation, hX, reduceDIte, hx]
-      refine le_of_tendsto lim.enorm <| Eventually.of_forall fun i ↦ ?_
-      apply le_trans (enorm_integral_le_lintegral_enorm f)
+      refine le_of_tendsto lim.eNorm <| Eventually.of_forall fun i ↦ ?_
+      apply le_trans (eNorm_integral_le_lintegral_eNorm f)
       exact le_trans (laverage_le_globalMaximalFunction (x_mem_ball i)) <| le_α.trans α_le_mul_α
   simpa only [← or_imp, em, forall_const] using eventually_and.mpr ⟨Eventually.of_forall h₁, h₂⟩
 
@@ -891,9 +891,9 @@ private lemma eLpNorm_czApproximation_le_finite
     _ = ‖⨍ x, f x‖ₑ * volume univ := by
       unfold czApproximation; simp [hX, eLpNorm_const _ one_pos.ne' (NeZero.ne volume)]
     _ ≤ (⨍⁻ x, ‖f x‖ₑ ∂volume) * volume (univ : Set X) :=
-      mul_le_mul_left (enorm_integral_le_lintegral_enorm f) _
+      mul_le_mul_left (eNorm_integral_le_lintegral_eNorm f) _
     _ = eLpNorm f 1 volume := by
-      simp [mul_comm _ (volume univ), eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable,
+      simp [mul_comm _ (volume univ), eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable,
         laverage, ← mul_assoc,
         ENNReal.mul_inv_cancel (NeZero.ne (volume univ)) (volume_lt_of_not_GeneralCase hf hX hα).ne]
 
@@ -902,14 +902,14 @@ private lemma eLpNorm_czApproximation_le_infinite (hX : GeneralCase f α) :
     eLpNorm (czApproximation f α) 1 volume ≤ eLpNorm f 1 volume := by
   by_cases! hf : ¬AEStronglyMeasurable f
   · rw [eLpNorm_of_not_aestronglyMeasurable hf]; exact le_top
-  rw [eLpNorm_one_eq_lintegral_enorm (aemeasurable_czApproximation (hf := hf.aemeasurable)).aestronglyMeasurable, eLpNorm_one_eq_lintegral_enorm hf]
+  rw [eLpNorm_one_eq_lintegral_eNorm (aemeasurable_czApproximation (hf := hf.aemeasurable)).aestronglyMeasurable, eLpNorm_one_eq_lintegral_eNorm hf]
   have hmeas : MeasurableSet (univ \ ⋃ i, czPartition hX i) := by measurability
   have := union_univ _ ▸ @union_sdiff_self X (⋃ i, czPartition hX i) univ
   repeat rw [← setLIntegral_univ (μ := volume), ← this, lintegral_union hmeas disjoint_sdiff_right,
     lintegral_iUnion (MeasurableSet.czPartition hX) <| czPartition_pairwise_disjoint_on]
   -- gcongr tsum ?_ + ?_
   apply add_le_add
-  · apply ENNReal.tsum_le_tsum
+  · apply tsum_le_tsum
     intro _
     apply lintegral_czPartition_le
   · simp only [union_sdiff_self, union_univ]
@@ -951,12 +951,12 @@ private lemma ineq_10_2_32 (hf : BoundedFiniteSupport f) {hX : GeneralCase f α}
     eLpNorm (czRemainder' hX i) 1 volume ≤ 2 * (∫⁻ x in czPartition hX i, ‖f x‖ₑ) := calc
   _ = ∫⁻ x in czPartition hX i, ‖f x - czApproximation f α x‖ₑ := by
     simp [czRemainder',
-      eLpNorm_one_eq_lintegral_enorm (hf.aemeasurable.czRemainder' hX i).aestronglyMeasurable,
-      enorm_indicator_eq_indicator_enorm,
+      eLpNorm_one_eq_lintegral_eNorm (hf.aemeasurable.czRemainder' hX i).aestronglyMeasurable,
+      eNorm_indicator_eq_indicator_eNorm,
       lintegral_indicator <| MeasurableSet.czPartition hX i]
   _ ≤ ∫⁻ x in czPartition hX i, ‖f x‖ₑ + ‖czApproximation f α x‖ₑ :=
-    lintegral_mono (fun x ↦ enorm_sub_le)
-  _ = (∫⁻ x in _, ‖f x‖ₑ) + ∫⁻ x in _, ‖_‖ₑ := lintegral_add_left' hf.aemeasurable.enorm.restrict _
+    lintegral_mono (fun x ↦ eNorm_sub_le)
+  _ = (∫⁻ x in _, ‖f x‖ₑ) + ∫⁻ x in _, ‖_‖ₑ := lintegral_add_left' hf.aemeasurable.eNorm.restrict _
   _ ≤ 2 * (∫⁻ x in czPartition hX i, ‖f x‖ₑ) := by
     rw [two_mul]; exact add_le_add_right (lintegral_czPartition_le i) _
 
@@ -985,7 +985,7 @@ private lemma eLpNorm_restrict_czRemainder'_le {hf : BoundedFiniteSupport f} {hX
     {i : ℕ} :
     ∫⁻ y in czBall3 hX i, ‖czRemainder' hX i y‖ₑ ≤ 2 ^ (2 * a + 1) * α * volume (czBall3 hX i) := by
   apply le_trans (setLIntegral_le_lintegral _ _)
-  rw [← eLpNorm_one_eq_lintegral_enorm (hf.aemeasurable.czRemainder' hX i).aestronglyMeasurable]
+  rw [← eLpNorm_one_eq_lintegral_eNorm (hf.aemeasurable.czRemainder' hX i).aestronglyMeasurable]
   exact eLpNorm_czRemainder'_le (hf := hf)
 
 -- Used to prove `eLpNorm_czRemainder_le` and `tsum_eLpNorm_czRemainder_le`
@@ -995,13 +995,13 @@ private lemma eLpNorm_czRemainder_le'
   have := isFiniteMeasure_of_not_generalCase hf hX (lt_of_le_of_lt zero_le hα)
   calc
     _ = ∫⁻ x, ‖f x - ⨍ y, f y‖ₑ := by
-      rw [eLpNorm_one_eq_lintegral_enorm
+      rw [eLpNorm_one_eq_lintegral_eNorm
         (AEMeasurable.czRemainder (lt_of_le_of_lt zero_le hα) (hf := hf)).aestronglyMeasurable]
       simp [czRemainder, czApproximation, hX]
-    _ ≤ ∫⁻ x, (‖f x‖ₑ + ‖⨍ y, f y‖ₑ) := lintegral_mono (fun x ↦ enorm_sub_le)
+    _ ≤ ∫⁻ x, (‖f x‖ₑ + ‖⨍ y, f y‖ₑ) := lintegral_mono (fun x ↦ eNorm_sub_le)
     _ = (∫⁻ x, ‖f x‖ₑ) + ∫⁻ (x : X), ‖⨍ y, f y‖ₑ := lintegral_add_right' _ aemeasurable_const
     _ ≤ (∫⁻ x, ‖f x‖ₑ) + ∫⁻ (x : X), ⨍⁻ y, ‖f y‖ₑ := by
-      gcongr; apply enorm_integral_le_lintegral_enorm
+      gcongr; apply eNorm_integral_le_lintegral_eNorm
     _ = 2 * ∫⁻ x, ‖f x‖ₑ := by rw [two_mul, lintegral_laverage]
 
 /-- Part of Lemma 10.2.5, equation (10.2.21) (finite case). -/
@@ -1024,7 +1024,7 @@ lemma eLpNorm_czRemainder_le {hf : BoundedFiniteSupport f}
 lemma tsum_volume_czBall3_le (hf : BoundedFiniteSupport f)
     (hX : GeneralCase f α) (hα : 0 < α) :
     ∑' i, volume (czBall3 hX i) ≤ 2 ^ (4 * a) / α * eLpNorm f 1 volume := calc
-  _ ≤ ∑' i, 2 ^ (2 * a) * volume (czBall hX i) := ENNReal.tsum_le_tsum (volume_czBall3_le hX)
+  _ ≤ ∑' i, 2 ^ (2 * a) * volume (czBall hX i) := tsum_le_tsum (volume_czBall3_le hX)
   _ ≤ 2 ^ (2 * a) * volume (globalMaximalFunction volume 1 f ⁻¹' Ioi α) := by
     simp_rw [← smul_eq_mul, ENNReal.tsum_const_smul]
     gcongr
@@ -1047,18 +1047,18 @@ lemma volume_univ_le (hf : BoundedFiniteSupport f) (hX : ¬GeneralCase f α) (h�
 /-- Part of Lemma 10.2.5, equation (10.2.23) (general case). -/
 lemma tsum_eLpNorm_czRemainder'_le {hf : BoundedFiniteSupport f} (hX : GeneralCase f α) :
     ∑' i, eLpNorm (czRemainder' hX i) 1 volume ≤ 2 * eLpNorm f 1 volume := by
-  apply le_trans <| ENNReal.tsum_le_tsum (fun i ↦ ineq_10_2_32 hf)
+  apply le_trans <| tsum_le_tsum (fun i ↦ ineq_10_2_32 hf)
   simp_rw [← smul_eq_mul, ENNReal.tsum_const_smul]
   gcongr
   rw [← lintegral_iUnion (MeasurableSet.czPartition hX) czPartition_pairwise_disjoint_on]
-  simpa [eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable] using
+  simpa [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable] using
     (lintegral_mono_set (subset_univ _))
 
 /-- Part of Lemma 10.2.5, equation (10.2.23) (finite case). -/
 lemma tsum_eLpNorm_czRemainder_le
     {hf : BoundedFiniteSupport f} (hX : ¬ GeneralCase f α) (hα : ⨍⁻ x, ‖f x‖ₑ < α) :
     eLpNorm (czRemainder f α) 1 volume ≤ 2 * eLpNorm f 1 volume := by
-  rw [eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable]
+  rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
   exact eLpNorm_czRemainder_le' hf hX hα
 
 /- ### Lemmas 10.2.6 - 10.2.9 -/
@@ -1149,7 +1149,7 @@ lemma estimate_good (hf : BoundedFiniteSupport f) (hα : ⨍⁻ x, ‖f x‖ₑ 
       rw [lintegral_const_mul' _ _ (by finiteness)]
     _ ≤ 2 ^ 2 / α ^ 2 * ((C_Ts a) ^ 2 * (2 ^ (3 * a) * c10_0_3 a * α * eLpNorm f 1 volume)) := by
       gcongr
-      rw [← eLpNorm_one_eq_lintegral_enorm (hf.czApproximation hα').aestronglyMeasurable]
+      rw [← eLpNorm_one_eq_lintegral_eNorm (hf.czApproximation hα').aestronglyMeasurable]
       exact eLpNorm_czApproximation_le (hf := hf) hα'
     _ = 2 ^ 2 / α^2 * ((C_Ts a) ^ 2 * (2 ^ (3 * a) * c10_0_3 a * α)) * eLpNorm f 1 volume := by ring
     _ = (2 ^ 2 * (C_Ts a) ^ 2 * 2 ^ (3 * a) * c10_0_3 a * α) / α ^ 2 * eLpNorm f 1 volume := by
@@ -1162,12 +1162,12 @@ lemma estimate_good (hf : BoundedFiniteSupport f) (hα : ⨍⁻ x, ‖f x‖ₑ 
 irreducible_def C10_2_7 (a : ℕ) : ℝ≥0 := 2 ^ (a ^ 3 + 2 * a + 1) * c10_0_3 a
 
 private abbrev czOperatorBoundSummand (hX : GeneralCase f (α' a α)) (i : ℕ) (x : X) : ℝ≥0∞ :=
-  C10_2_7 a * α * (((3 * czRadius hX i).toNNReal / nndist x (czCenter hX i)) ^ (a : ℝ)⁻¹ *
+  C10_2_7 a * α * (((3 * czRadius hX i).toNNReal / nnDist x (czCenter hX i)) ^ (a : ℝ)⁻¹ *
     volume (czBall3 hX i)) / volume (ball x (dist x (czCenter hX i)))
 
 /-- The function `F` defined in Lemma 10.2.7. -/
 def czOperatorBound (hX : GeneralCase f (α' a α)) (x : X) : ℝ≥0∞ :=
-  C10_2_7 a * α * ∑' i, ((3 * czRadius hX i).toNNReal / nndist x (czCenter hX i)) ^ (a : ℝ)⁻¹ *
+  C10_2_7 a * α * ∑' i, ((3 * czRadius hX i).toNNReal / nnDist x (czCenter hX i)) ^ (a : ℝ)⁻¹ *
     volume (czBall3 hX i) / volume (ball x (dist x (czCenter hX i)))
 
 private lemma czOperatorBound_eq (hX : GeneralCase f (α' a α)) (x : X) :
@@ -1201,7 +1201,7 @@ private lemma lemma_10_2_7_bound' (hx : x ∈ (Ω f (α' a α))ᶜ) (hX : Genera
   _ ≤ ∫⁻ y in czBall3 hX j, (edist (czCenter hX j) y / edist x (czCenter hX j)) ^ (a : ℝ)⁻¹ *
         (C_K a / vol x (czCenter hX j)) * ‖g y‖ₑ := by
     refine setLIntegral_mono' measurableSet_ball fun y hy ↦ mul_le_mul_left ?_ _
-    rw [enorm_sub_rev]
+    rw [eNorm_sub_rev]
     exact enorm_K_sub_le <| calc 2 * dist (czCenter hX j) y
       _ ≤ 2 * (3 * czRadius hX j) := (mul_le_mul_iff_of_pos_left two_pos).mpr (mem_ball'.mp hy).le
       _ ≤ dist x (czCenter hX j)  := le_of_eq_of_le (by ring) (six_mul_czRadius_le_of_mem_Ω hx hX j)
@@ -1210,7 +1210,7 @@ private lemma lemma_10_2_7_bound' (hx : x ∈ (Ω f (α' a α))ᶜ) (hX : Genera
     refine setLIntegral_mono' measurableSet_ball fun y hy ↦ mul_le_mul_left ?_ _
     gcongr
     exact edist_dist (czCenter hX j) y ▸ ENNReal.ofReal_le_ofReal (mem_ball'.mp hy).le
-  _ = _ := lintegral_const_mul'' _ g_aemeas.enorm
+  _ = _ := lintegral_const_mul'' _ g_aemeas.eNorm
   _ ≤ (.ofReal (3 * czRadius hX j) / edist x (czCenter hX j)) ^ (a : ℝ)⁻¹ *
         (C_K a / vol x (czCenter hX j)) * (2 ^ (2 * a + 1) * (α' a α) * volume (czBall3 hX j)) :=
     mul_right_mono hg
@@ -1236,7 +1236,7 @@ private lemma lemma_10_2_7_bound (hx : x ∈ (Ω f (α' a α))ᶜ) (hX : General
       simp_rw [sub_mul]
       rw [integral_sub ?_ (g_int.const_mul _)]
       exact integrableOn_K_mul g_int x hj (czBall3_subset_of_mem_Ω hX hx j)
-    _ ≤ _ := enorm_integral_le_lintegral_enorm _
+    _ ≤ _ := eNorm_integral_le_lintegral_eNorm _
     _ ≤ ∫⁻ y in czBall3 hX j, ‖K x y - K x (czCenter hX j)‖ₑ * ‖g y‖ₑ := by simp
     _ ≤ _ := lemma_10_2_7_bound' hx hX j g_int.aemeasurable hg
 
@@ -1261,8 +1261,8 @@ private lemma 𝒥₁_bound (hf : BoundedFiniteSupport f) (hα : 0 < α) (hx : x
 private lemma tsum_𝒥₁ (hf : BoundedFiniteSupport f) (hα : 0 < α)
     (hX : GeneralCase f (α' a α)) (hx : x ∈ (Ω f (α' a α))ᶜ) :
     ∑' (j : ↑(𝒥₁ r x hX)), ‖czOperator K r (czRemainder' hX ↑j) x‖ₑ ≤ czOperatorBound hX x := by
-  apply le_trans <| ENNReal.tsum_le_tsum (𝒥₁_bound hf hα hx hX <| Subtype.coe_prop ·)
-  apply le_of_le_of_eq <| ENNReal.tsum_mono_subtype (czOperatorBoundSummand hX · x) (subset_univ _)
+  apply le_trans <| tsum_le_tsum (𝒥₁_bound hf hα hx hX <| Subtype.coe_prop ·)
+  apply le_of_le_of_eq <| tsum_mono_subtype (czOperatorBoundSummand hX · x) (subset_univ _)
   rw [czOperatorBound_eq, tsum_univ (czOperatorBoundSummand hX · x)]
 
 -- The value dⱼ defined below inequality (10.2.48)
@@ -1280,12 +1280,12 @@ private lemma enorm_d_le (hf : BoundedFiniteSupport f) (hX : GeneralCase f (α' 
   by_cases! hr : czRadius hX j ≤ 0
   · simp [d, Metric.ball_eq_empty.mpr <| mul_nonpos_of_nonneg_of_nonpos three_pos.le hr]
   calc
-    _ ≤ _ := enorm_integral_le_lintegral_enorm _
+    _ ≤ _ := eNorm_integral_le_lintegral_eNorm _
     _ ≤ (volume (czBall3 hX j))⁻¹ * ∫⁻ y in czBall3 hX j,
           (ball x r)ᶜ.indicator (‖czRemainder' hX j ·‖ₑ) y := by
-      simp [enorm_indicator_eq_indicator_enorm]
+      simp [eNorm_indicator_eq_indicator_eNorm]
     _ ≤ (volume (czBall3 hX j))⁻¹ * ∫⁻ y in czBall3 hX j, ‖czRemainder' hX j y‖ₑ := by
-      gcongr; exact indicator_enorm_le_enorm_self _ _
+      gcongr; exact indicator_eNorm_le_eNorm_self _ _
     _ ≤ (volume (czBall3 hX j))⁻¹ * (2 ^ (2 * a + 1) * (α' a α) * volume (czBall3 hX j)) :=
       mul_le_mul_right (eLpNorm_restrict_czRemainder'_le (hf := hf) ) _
     _ ≤ _ := by
@@ -1310,8 +1310,8 @@ private lemma integrableOn_g₀ (hf : BoundedFiniteSupport f) (hα : 0 < α)
 private lemma lintegral_enorm_g₀_le (hf : BoundedFiniteSupport f)
     (hX : GeneralCase f (α' a α)) (j : ℕ) :
     ∫⁻ y in czBall3 hX j, ‖g₀ r x hX j y‖ₑ ≤ 2 ^ (2*a + 1) * α' a α * volume (czBall3 hX j) := by
-  simp_rw [g₀, enorm_indicator_eq_indicator_enorm]
-  apply le_trans (lintegral_mono (fun y ↦ indicator_enorm_le_enorm_self _ _))
+  simp_rw [g₀, eNorm_indicator_eq_indicator_eNorm]
+  apply le_trans (lintegral_mono (fun y ↦ indicator_eNorm_le_eNorm_self _ _))
   exact eLpNorm_restrict_czRemainder'_le (hf := hf)
 
 variable (r) (x) in
@@ -1335,11 +1335,11 @@ private lemma lintegral_enorm_half_g (hf : BoundedFiniteSupport f) (hα : 0 < α
     ∫⁻ y in czBall3 hX j, ‖2⁻¹ * g r x hX j y‖ₑ ≤
     2 ^ (2 * a + 1) * α' a α * volume (czBall3 hX j) := calc
   _ = 2⁻¹ * ∫⁻ y in czBall3 hX j, ‖g r x hX j y‖ₑ := by
-    simp_rw [enorm_mul]
-    rw [lintegral_const_mul' _ _ enorm_ne_top, enorm_inv (NeZero.ne 2), ← ofReal_norm]
+    simp_rw [eNorm_mul]
+    rw [lintegral_const_mul' _ _ eNorm_ne_top, eNorm_inv (NeZero.ne 2), ← ofReal_norm]
     simp
-  _ ≤ 2⁻¹ * ∫⁻ y in czBall3 hX j, ‖g₀ r x hX j y‖ₑ + ‖d r x hX j‖ₑ := by gcongr; exact enorm_sub_le
-  _ = _ := by rw [lintegral_add_left' (integrableOn_g₀ hf hα hX j).aemeasurable.enorm]
+  _ ≤ 2⁻¹ * ∫⁻ y in czBall3 hX j, ‖g₀ r x hX j y‖ₑ + ‖d r x hX j‖ₑ := by gcongr; exact eNorm_sub_le
+  _ = _ := by rw [lintegral_add_left' (integrableOn_g₀ hf hα hX j).aemeasurable.eNorm]
   _ ≤ 2 ^ (2 * a + 1) * α' a α * volume (czBall3 hX j) := by
     rw [← one_mul (_ * _ * _), ← ENNReal.inv_mul_cancel two_pos.ne' ENNReal.ofNat_ne_top,
       mul_assoc, two_mul, lintegral_const, Measure.restrict_apply MeasurableSet.univ, univ_inter]
@@ -1376,7 +1376,7 @@ private lemma 𝒥₂_bound (hf : BoundedFiniteSupport f) (hα : 0 < α) (hx : x
     · apply integrableOn_K_mul (integrableOn_g r x hα hf hX j) x hj
       exact subset.trans (fun y ↦ by simp [dist_comm y]; tauto)
     · exact (integrableOn_K_Icc hj).mono_set subset |>.mul_const _
-  _ ≤ ‖_‖ₑ + ‖_‖ₑ := enorm_add_le _ _
+  _ ≤ ‖_‖ₑ + ‖_‖ₑ := eNorm_add_le _ _
   _ = ‖2 * (2⁻¹ * ∫ y in czBall3 hX j, K x y * g r x hX j y)‖ₑ + ‖_‖ₑ := by
     congr
     ring
@@ -1388,7 +1388,7 @@ private lemma 𝒥₂_bound (hf : BoundedFiniteSupport f) (hα : 0 < α) (hx : x
     simp_rw [h]
     exact (integral_const_mul ..).symm
   _ = ‖(2 : ℂ)‖ₑ * ‖∫ y in czBall3 hX j, K x y * (2⁻¹ * g r x hX j y)‖ₑ + ‖_‖ₑ := by
-    rw [← enorm_mul]
+    rw [← eNorm_mul]
   _ ≤ _ := by
     gcongr
     · simp [← ofReal_norm]
@@ -1399,8 +1399,8 @@ private lemma 𝒥₂_bound (hf : BoundedFiniteSupport f) (hα : 0 < α) (hx : x
           integral_const_mul ..
         simp_rw [h, integral_g hf hα hX, mul_zero]
       · apply lintegral_enorm_half_g hf hα hX
-    · apply le_trans (enorm_integral_le_lintegral_enorm _)
-      simp_rw [enorm_mul, lintegral_mul_const _ (measurable_K_right x).enorm, ← mul_comm ‖_‖ₑ]
+    · apply le_trans (eNorm_integral_le_lintegral_eNorm _)
+      simp_rw [eNorm_mul, lintegral_mul_const _ (measurable_K_right x).eNorm, ← mul_comm ‖_‖ₑ]
       exact mul_le_mul_left (enorm_d_le hf hX j) _
 
 -- The set `A` defined between (10.2.51) and (10.2.52)
@@ -1464,13 +1464,13 @@ private lemma tsum_𝒥₂ (hf : BoundedFiniteSupport f) (hα : 0 < α) (hx : x 
     2 * czOperatorBound hX x + α / 8 := calc
   _ ≤ ∑' (j : 𝒥₂ r x hX), (2 * (czOperatorBoundSummand hX j x) +
         2 ^ (2 * a + 1) * (α' a α) * ∫⁻ y in czBall3 hX j, ‖K x y‖ₑ) :=
-    ENNReal.tsum_le_tsum (fun j ↦ 𝒥₂_bound hf hα hx hX)
-  _ = ∑' (j : 𝒥₂ r x hX), _ + ∑' (j : 𝒥₂ r x hX), _ := ENNReal.tsum_add
+    tsum_le_tsum (fun j ↦ 𝒥₂_bound hf hα hx hX)
+  _ = ∑' (j : 𝒥₂ r x hX), _ + ∑' (j : 𝒥₂ r x hX), _ := tsum_add
   _ ≤ _ := by
     refine add_le_add ?_ ?_
     · rw [ENNReal.tsum_mul_left, czOperatorBound_eq, ← tsum_univ (β := ℕ)]
       apply mul_le_mul_right
-      exact ENNReal.tsum_mono_subtype (czOperatorBoundSummand hX · x) (subset_univ _)
+      exact tsum_mono_subtype (czOperatorBoundSummand hX · x) (subset_univ _)
     · calc
         _ = _ * ∑' (j : 𝒥₂ r x hX), _ := by rw [ENNReal.tsum_mul_left]
         _ ≤ _ * 2 ^ (a^3 + 10*a) := mul_le_mul_right (tsum_integral_K_le hx hX) _
@@ -1486,7 +1486,7 @@ private lemma tsum_𝒥₂ (hf : BoundedFiniteSupport f) (hα : 0 < α) (hx : x 
 omit [IsTwoSidedKernel a K] in
 private lemma tsum_𝒥₃ (hX : GeneralCase f (α' a α)) :
     ∑' (j : 𝒥₃ r x hX), ‖czOperator K r (czRemainder' hX j) x‖ₑ = 0 := by
-  refine ENNReal.tsum_eq_zero.mpr (fun j ↦ enorm_eq_zero.mpr ?_)
+  refine tsum_eq_zero_iff.mpr (fun j ↦ eNorm_eq_zero.mpr ?_)
   have hj := Subtype.coe_prop j
   simp_rw [𝒥₃, dist_comm x, lt_sub_iff_add_lt'] at hj
   refine setIntegral_eq_zero_of_forall_eq_zero (fun y hy ↦ ?_)
@@ -1520,11 +1520,11 @@ lemma estimate_bad_partial (hf : BoundedFiniteSupport f) (hr : 0 < r)
     (hx : x ∈ (Ω f (α' a α))ᶜ) (hX : GeneralCase f (α' a α)) :
     ‖czOperator K r (czRemainder f (α' a α)) x‖ₑ ≤ 3 * czOperatorBound hX x + α / 8 := calc
   _ = ‖∑' j, czOperator K r _ x‖ₑ := by rw [czOperator_czRemainder hf hr (α'_pos (pos_of_gt hα)) hX]
-  _ ≤ ∑' j, ‖czOperator K r (czRemainder' hX j) x‖ₑ := enorm_tsum_le_tsum_enorm
+  _ ≤ ∑' j, ‖czOperator K r (czRemainder' hX j) x‖ₑ := eNorm_tsum_le_tsum_eNorm
   _ = ∑' (j : ↑(𝒥₁ r x hX ∪ 𝒥₂ r x hX ∪ 𝒥₃ r x hX)), _ := by rw [← tsum_univ, ← union_𝒥 r x hX]
-  _ ≤ _ + _ := ENNReal.tsum_union_le (fun i ↦ ‖czOperator K r (czRemainder' hX i) x‖ₑ) _ _
+  _ ≤ _ + _ := tsum_union_le (fun i ↦ ‖czOperator K r (czRemainder' hX i) x‖ₑ) _ _
   _ = ∑' (j : ↑(𝒥₁ r x hX ∪ 𝒥₂ r x hX)), _ := by rw [tsum_𝒥₃, add_zero]
-  _ ≤ _ + _ := (ENNReal.tsum_union_le (fun i ↦ ‖czOperator K r (czRemainder' hX i) x‖ₑ) _ _)
+  _ ≤ _ + _ := (tsum_union_le (fun i ↦ ‖czOperator K r (czRemainder' hX i) x‖ₑ) _ _)
   _ ≤ _ + _ := add_le_add (tsum_𝒥₁ hf (pos_of_gt hα) hX hx) (tsum_𝒥₂ hf (pos_of_gt hα) hx hX)
   _ = 3 * czOperatorBound hX x + α / 8 := by ring
 
@@ -1631,7 +1631,7 @@ lemma distribution_czOperatorBound (ha : 4 ≤ a) (hf : BoundedFiniteSupport f)
       · refine ((AEMeasurable.tsum fun i ↦ ?_).const_mul _).restrict
         refine AEMeasurable.div ?_ measurable_vol₁.aemeasurable
         refine ((AEMeasurable.const_div ?_ _).pow_const _).mul_const _
-        simp only [coe_nnreal_ennreal_nndist]
+        simp only [coe_nnreal_ennreal_nnDist]
         exact aemeasurable_id'.edist aemeasurable_const
       · simp [αpos.ne']
       · finiteness
@@ -1642,7 +1642,7 @@ lemma distribution_czOperatorBound (ha : 4 ≤ a) (hf : BoundedFiniteSupport f)
       rw [lintegral_const_mul' _ _ (by finiteness), ENNReal.div_eq_inv_mul,
         ENNReal.inv_div (.inr αlt.ne) (.inr αpos.ne'), ← mul_assoc, ← mul_assoc,
         ← ENNReal.mul_div_right_comm, ENNReal.div_mul_cancel αpos.ne' αlt.ne]
-      simp only [coe_nnreal_ennreal_nndist]
+      simp only [coe_nnreal_ennreal_nnDist]
       rw [lintegral_tsum]; swap
       · refine fun i ↦ (AEMeasurable.div ?_ measurable_vol₁.aemeasurable).restrict
         refine ((AEMeasurable.const_div ?_ _).pow_const _).mul_const _
@@ -1737,7 +1737,7 @@ lemma estimate_czOperator (ha : 4 ≤ a) (hr : 0 < r) (hf : BoundedFiniteSupport
     conv_rhs at hα =>
       enter [1, 2, x]; rw [div_eq_mul_inv, c10_0_3, coe_inv (by positivity), inv_inv]
     rw [lintegral_mul_const' _ _ (by finiteness),
-      ← eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable] at hα
+      ← eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable] at hα
     replace hα := mul_le_of_le_div' hα
     rw [← ENNReal.le_div_iff_mul_le] at hα; rotate_left
     · right; positivity
@@ -1759,7 +1759,7 @@ lemma estimate_czOperator (ha : 4 ≤ a) (hr : 0 < r) (hf : BoundedFiniteSupport
           congr 1; rw [← sub_eq_iff_eq_add']
           have key := congrFun (czOperator_sub (K := K) hf (hf.czApproximation α'pos) hr) x
           rw [Pi.sub_apply] at key; exact key.symm
-        _ ≤ _ := enorm_add_le _ _
+        _ ≤ _ := eNorm_add_le _ _
         _ ≤ _ := add_le_add mx.1 mx.2
         _ = _ := ENNReal.add_halves α
     _ ≤ C10_2_6 a / α * eLpNorm f 1 volume + C10_2_9 a / α * eLpNorm f 1 volume :=

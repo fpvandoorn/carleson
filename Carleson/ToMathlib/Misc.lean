@@ -229,7 +229,7 @@ variable {α : Type*} {m : MeasurableSpace α} {μ : Measure α} {s : Set α}
 attribute [fun_prop] Continuous.comp_aestronglyMeasurable
   AEStronglyMeasurable.mul AEStronglyMeasurable.prodMk
   AEMeasurable.restrict AEStronglyMeasurable.restrict
-  AEStronglyMeasurable.const_smul AEStronglyMeasurable.const_smul'
+  AEStronglyMeasurable.const_smul AEStronglyMeasurable.fun_const_smul
   AEStronglyMeasurable.smul_const
   AEStronglyMeasurable.mul AEStronglyMeasurable.add
   AEStronglyMeasurable.mul_const AEStronglyMeasurable.const_mul
@@ -239,7 +239,7 @@ attribute [fun_prop] AEStronglyMeasurable.comp_measurable
 attribute [fun_prop] StronglyMeasurable.measurable
 
 lemma measure_mono_ae' {A B : Set α} (h : μ (B \ A) = 0) : μ B ≤ μ A :=
-  measure_mono_ae (ae_le_set.mpr h)
+  measure_mono_ae (ae_subset.mpr h)
 
 @[fun_prop]
 theorem AEStronglyMeasurable.ennreal_toReal {u : α → ℝ≥0∞} (hu : AEStronglyMeasurable u μ) :
@@ -294,26 +294,26 @@ open NNReal ENNReal NormedSpace MeasureTheory Set Filter Topology Function
 
 lemma eLpNormEssSup_toReal_le {f : α → ℝ≥0∞} :
     eLpNormEssSup (ENNReal.toReal ∘ f) μ ≤ eLpNormEssSup f μ := by
-  simp_rw [eLpNormEssSup, enorm_eq_self]
+  simp_rw [eLpNormEssSup, eNorm_eq_self]
   apply essSup_mono_ae _
   apply Eventually.of_forall (by simp)
 
 lemma eLpNormEssSup_toReal_eq {f : α → ℝ≥0∞} (hf : ∀ᵐ x ∂μ, f x ≠ ∞) :
     eLpNormEssSup (ENNReal.toReal ∘ f) μ = eLpNormEssSup f μ := by
-  simp_rw [eLpNormEssSup, enorm_eq_self]
+  simp_rw [eLpNormEssSup, eNorm_eq_self]
   apply essSup_congr_ae
   filter_upwards [hf] with x hx
   simp [hx]
 
 lemma eLpNorm'_toReal_le {f : α → ℝ≥0∞} {p : ℝ} (hp : 0 ≤ p) :
     eLpNorm' (ENNReal.toReal ∘ f) p μ ≤ eLpNorm' f p μ := by
-  simp_rw [eLpNorm', enorm_eq_self]
+  simp_rw [eLpNorm', eNorm_eq_self]
   gcongr
   simp
 
 lemma eLpNorm'_toReal_eq {f : α → ℝ≥0∞} {p : ℝ} (hf : ∀ᵐ x ∂μ, f x ≠ ∞) :
     eLpNorm' (ENNReal.toReal ∘ f) p μ = eLpNorm' f p μ := by
-  simp_rw [eLpNorm', enorm_eq_self]
+  simp_rw [eLpNorm', eNorm_eq_self]
   congr 1
   apply lintegral_congr_ae
   filter_upwards [hf] with x hx
@@ -322,7 +322,7 @@ lemma eLpNorm'_toReal_eq {f : α → ℝ≥0∞} {p : ℝ} (hf : ∀ᵐ x ∂μ,
 lemma eLpNorm_toReal_le {f : α → ℝ≥0∞} :
     eLpNorm (ENNReal.toReal ∘ f) p μ ≤ eLpNorm f p μ := by
   by_cases hfm : AEStronglyMeasurable f μ
-  · exact eLpNorm_mono_enorm (by fun_prop) (by simp)
+  · exact eLpNorm_mono_eNorm (by fun_prop) (by simp)
   · simp [eLpNorm_of_not_aestronglyMeasurable hfm]
 
 lemma eLpNorm_toReal_eq {f : α → ℝ≥0∞} (hf : ∀ᵐ x ∂μ, f x ≠ ∞) :
@@ -343,9 +343,9 @@ lemma eLpNorm_two_eq_enorm_integral_mul_conj {f : α → ℂ} (lpf : MemLp f 2 �
   rw [integral_eq_lintegral_of_nonneg_ae (.of_forall fun _ ↦ by simp)]; swap
   · exact lpf.aestronglyMeasurable.norm.pow 2
   conv_rhs => enter [1, 1, 1, 2, x]; rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
-  rw [← sq_eLpNorm_two lpf.aestronglyMeasurable, ← enorm_norm]
-  simp_rw [Complex.coe_algebraMap, Complex.norm_real, enorm_norm]
-  rw [toReal_pow, enorm_pow, Real.enorm_toReal lpf.eLpNorm_ne_top]
+  rw [← sq_eLpNorm_two lpf.aestronglyMeasurable, ← eNorm_norm]
+  simp_rw [Complex.coe_algebraMap, Complex.norm_real, eNorm_norm]
+  rw [toReal_pow, eNorm_pow, Real.eNorm_toReal lpf.eLpNorm_ne_top]
 
 end eLpNorm
 
@@ -693,12 +693,12 @@ theorem setIntegral_biUnion_le_sum_setIntegral {X : Type*} {ι : Type*} [Measura
   set μ₀ : ι → Measure X := fun i ↦ ite (i ∈ s) (μ.restrict (S i)) 0
   refine integral_mono_measure ?_ ?_ (integrable_finsetSum_measure.mpr int_g)
   · refine Measure.le_iff.mpr (fun T hT ↦ ?_)
-    simp_rw [μ.restrict_apply hT, Measure.coe_finsetSum, s.sum_apply, inter_iUnion]
+    simp_rw [μ.restrict_apply hT, FunLike.coe_sum, s.sum_apply, inter_iUnion]
     apply le_trans <| measure_biUnion_finset_le s (T ∩ S ·)
     exact s.sum_le_sum (fun _ _ ↦ ge_of_eq (μ.restrict_apply hT))
   · have : ∑ i ∈ s, μ.restrict (S i) = Measure.sum μ₀ := by
       ext T hT
-      simp only [Measure.sum_apply (hs := hT), Measure.coe_finsetSum, s.sum_apply, μ₀]
+      simp only [Measure.sum_apply (hs := hT), FunLike.coe_sum, s.sum_apply, μ₀]
       rw [tsum_eq_sum (s := s) (fun b hb ↦ by simp [hb])]
       exact Finset.sum_congr rfl (fun i hi ↦ by simp [hi])
     rw [Filter.EventuallyLE, this, Measure.ae_sum_iff' (by exact meas)]
@@ -792,7 +792,7 @@ lemma sum_sq_eLpNorm_indicator_le_of_pairwiseDisjoint
   rw [Finset.sum_congr rfl fun i _ ↦ sq_eLpNorm_two (hf.indicator (meast i)), sq_eLpNorm_two hf]
   conv_lhs =>
     enter [2, i, 2, x]
-    rw [enorm_indicator_eq_indicator_enorm, sq, ← inter_indicator_mul, inter_self]
+    rw [eNorm_indicator_eq_indicator_eNorm, sq, ← inter_indicator_mul, inter_self]
     enter [2, y]; rw [← sq]
   conv_lhs => enter [2, i]; rw [lintegral_indicator (meast i)]
   rw [← lintegral_biUnion_finset hpd fun _ _ ↦ meast _]

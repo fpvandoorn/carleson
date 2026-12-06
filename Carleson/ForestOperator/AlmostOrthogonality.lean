@@ -84,10 +84,10 @@ lemma enorm_adjointCarleson_le {x : X} :
     C2_1_3 a * 2 ^ (4 * a) * (volume (ball (𝔠 p) (8 * D ^ 𝔰 p)))⁻¹ * ∫⁻ y in E p, ‖f y‖ₑ := by
   calc
     _ ≤ ∫⁻ y in E p, ‖conj (Ks (𝔰 p) y x) * exp (.I * (Q y y - Q y x)) * f y‖ₑ := by
-      apply enorm_integral_le_lintegral_enorm
+      apply eNorm_integral_le_lintegral_eNorm
     _ = ∫⁻ y in E p, ‖Ks (𝔰 p) y x‖ₑ * ‖f y‖ₑ := by
       congr! with y
-      rw [enorm_mul, enorm_mul, ← ofReal_sub, enorm_exp_I_mul_ofReal, RCLike.enorm_conj, mul_one]
+      rw [eNorm_mul, eNorm_mul, ← ofReal_sub, eNorm_exp_I_mul_ofReal, RCLike.eNorm_conj, mul_one]
     _ ≤ C2_1_3 a * ∫⁻ y in E p, (volume (ball y (D ^ 𝔰 p)))⁻¹ * ‖f y‖ₑ := by
       rw [← lintegral_const_mul' _ _ (by simp)]
       refine lintegral_mono fun y ↦ ?_
@@ -107,7 +107,7 @@ lemma enorm_adjointCarleson_le_mul_indicator {x : X} :
     ‖adjointCarleson p f x‖ₑ ≤
     C2_1_3 a * 2 ^ (4 * a) * (volume (ball (𝔠 p) (8 * D ^ 𝔰 p)))⁻¹ * (∫⁻ y in E p, ‖f y‖ₑ) *
       (ball (𝔠 p) (8 * D ^ 𝔰 p)).indicator 1 x := by
-  rw [adjoint_tile_support1, enorm_indicator_eq_indicator_enorm]
+  rw [adjoint_tile_support1, eNorm_indicator_eq_indicator_eNorm]
   calc
     _ ≤ (ball (𝔠 p) (5 * D ^ 𝔰 p)).indicator (fun _ ↦
         C2_1_3 a * 2 ^ (4 * a) * (volume (ball (𝔠 p) (8 * D ^ 𝔰 p)))⁻¹ *
@@ -224,10 +224,10 @@ lemma adjoint_tree_control
     _ ≤ C7_3_1_1 a * dens₁ (t u) ^ (2 : ℝ)⁻¹ * eLpNorm f 2 volume +
         CMB (defaultA a) 2 * eLpNorm f 2 volume + eLpNorm f 2 volume := by
       gcongr
-      · rw [eLpNorm_enorm _ hf.aestronglyMeasurable.adjointCarlesonSum]
+      · rw [eLpNorm_eNorm _ hf.aestronglyMeasurable.adjointCarlesonSum]
         exact adjoint_tree_estimate hf h2f hu
       · exact (hasStrongType_maximalFunction_one one_lt_two) _ (hf.memLp _) |>.2
-      · exact (eLpNorm_enorm _ hf.aestronglyMeasurable).le
+      · exact (eLpNorm_eNorm _ hf.aestronglyMeasurable).le
     _ ≤ (C7_3_1_1 a * 1 ^ (2 : ℝ)⁻¹ + CMB (defaultA a) 2 + 1) * eLpNorm f 2 volume := by
       simp_rw [add_mul, one_mul]; gcongr; exact dens₁_le_one
     _ ≤ _ := by

@@ -70,7 +70,7 @@ lemma wnorm_toReal_le {f : α → ℝ≥0∞} {p : ℝ≥0∞} :
     wnorm (ENNReal.toReal ∘ f) p μ ≤ wnorm f p μ := by
   by_cases hf : AEStronglyMeasurable f μ
   · exact eLorentzNorm_mono_enorm_ae hf.ennreal_toReal <| .of_forall fun x ↦ by
-      simpa [Real.enorm_eq_ofReal_abs] using ofReal_toReal_le
+      simpa [Real.eNorm_eq_ofReal_abs] using ofReal_toReal_le
   · simp [wnorm_of_not_aestronglyMeasurable hf]
 
 lemma wnorm_toReal_eq {f : α → ℝ≥0∞} {p : ℝ≥0∞} (hf : ∀ᵐ x ∂μ, f x ≠ ∞) :
@@ -82,7 +82,7 @@ lemma wnorm_toReal_eq {f : α → ℝ≥0∞} {p : ℝ≥0∞} (hf : ∀ᵐ x �
       (by rwa [aestronglyMeasurable_ennreal_toReal_iff hfin])]
   refine eLorentzNorm_congr_enorm_ae hm.ennreal_toReal hm ?_
   filter_upwards [hf] with x hx
-  simp [Real.enorm_eq_ofReal_abs, ofReal_toReal hx]
+  simp [Real.eNorm_eq_ofReal_abs, ofReal_toReal hx]
 
 theorem wnorm_eq_iSup_rpow_mul_rearrangement {p : ℝ≥0∞} (p_nonzero : p ≠ 0) (p_ne_top : p ≠ ⊤)
   {f : α → ε} {μ : Measure α} (hf : AEStronglyMeasurable f μ) :
@@ -120,7 +120,7 @@ lemma wnorm_iSup_of_monotone {α : Type*} [MeasurableSpace α] {p : ℝ≥0∞} 
     rw [iSup_comm]; congr with t
     rw [←ENNReal.mul_iSup]; congr
     rw [←(iSup_rpow (toReal_pos hp hp' |> inv_pos_of_pos))]; congr
-    simp only [enorm_eq_self]
+    simp only [eNorm_eq_self]
     rw [←Monotone.measure_iUnion, iUnion_ofPred]
     · congr with x
       exact lt_iSup_iff
@@ -210,7 +210,7 @@ lemma iSup_mul_distribution_rpow_le_eLpNorm' (hf : AEStronglyMeasurable f μ) {p
   have : ofNNReal t = (ofNNReal t ^ p) ^ (1 / p) := by simp [p0.ne']
   nth_rewrite 1 [inv_eq_one_div p, this, ← mul_rpow_of_nonneg _ _ p0', set_eq]
   refine rpow_le_rpow ?_ p0'
-  refine le_trans ?_ <| mul_meas_ge_le_lintegral₀ (hf.enorm.pow_const p) (ofNNReal t ^ p)
+  refine le_trans ?_ <| mul_meas_ge_le_lintegral₀ (hf.eNorm.pow_const p) (ofNNReal t ^ p)
   gcongr
   exact fun x ↦ le_of_lt x
 
@@ -271,7 +271,7 @@ lemma wnorm_const_smul_le' [IsBoundedSMul 𝕜 E] (hp : p ≠ 0) {f : α → E}
   simp only [distribution_smul_left' k_zero]
   intro t
   rw [ENNReal.mul_iSup]
-  have knorm_ne_zero : ‖k‖₊ ≠ 0 := nnnorm_ne_zero_iff.mpr k_zero
+  have knorm_ne_zero : ‖k‖₊ ≠ 0 := nnNorm_ne_zero_iff.mpr k_zero
   have : t * distribution f (t / ‖k‖ₑ) μ ^ p.toReal⁻¹ =
       ‖k‖ₑ * ((t / ‖k‖ₑ) * distribution f (t / ‖k‖ₑ) μ ^ p.toReal⁻¹) := by
     nth_rewrite 1 [← mul_div_cancel₀ t knorm_ne_zero]

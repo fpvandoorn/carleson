@@ -410,19 +410,19 @@ lemma edist_carlesonOperatorIntegrand_le
     rw [edist_self]; exact zero_le
   calc
     _ = ‖∫ y in Annulus.oo x R₁ R₂, K x y * f y * (exp (I * θ y) - exp (I * ϑ y))‖ₑ := by
-      rw [edist_eq_enorm_sub, carlesonOperatorIntegrand, carlesonOperatorIntegrand, ← integral_sub]
+      rw [eDist_eq_eNorm_sub, carlesonOperatorIntegrand, carlesonOperatorIntegrand, ← integral_sub]
       rotate_left
       · exact integrableOn_coi_inner_annulus mf nf hR₁
       · exact integrableOn_coi_inner_annulus mf nf hR₁
       congr! 3 with y; rw [mul_sub]
     _ ≤ ∫⁻ y in Annulus.oo x R₁ R₂, ‖K x y‖ₑ * ‖f y‖ₑ * ‖exp (I * θ y) - exp (I * ϑ y)‖ₑ := by
-      simp_rw [← enorm_mul]; exact enorm_integral_le_lintegral_enorm _
+      simp_rw [← eNorm_mul]; exact eNorm_integral_le_lintegral_eNorm _
     _ ≤ ∫⁻ y in Annulus.oo x R₁ R₂, C_K a / vol x y * edist_{x, dist o x + R₂} θ ϑ := by
       refine setLIntegral_mono' Annulus.measurableSet_oo fun y my ↦ ?_
       rw [mul_assoc]; refine mul_le_mul' (enorm_K_le_vol_inv _ _) ?_
       rw [← one_mul (edist_{x, dist o x + R₂} θ ϑ)]; gcongr
-      · rw [← enorm_norm, ← enorm_one (G := ℝ)]; exact Real.enorm_le_enorm (norm_nonneg _) (nf y)
-      · rw [edist_dist, le_ofReal_iff_toReal_le (by finiteness) dist_nonneg, toReal_enorm]
+      · rw [← eNorm_norm, ← eNorm_one (G := ℝ)]; exact Real.enorm_le_enorm (norm_nonneg _) (nf y)
+      · rw [edist_dist, le_ofReal_iff_toReal_le (by finiteness) dist_nonneg, toReal_eNorm]
         calc
           _ = ‖exp (I * (θ y - ϑ y - θ o + ϑ o : ℝ)) - 1‖ := by
             rw [cancelPt_eq_zero, sub_zero, cancelPt_eq_zero, add_zero, Complex.ofReal_sub,
@@ -477,16 +477,16 @@ lemma enorm_carlesonOperatorIntegrand_le {R₁ R₂ : ℝ≥0} (nf : (‖f ·‖
     ‖carlesonOperatorIntegrand K θ R₁ R₂ f x‖ₑ ≤ C3_0_1 a R₁ R₂ := by
   rcases le_or_gt R₂ R₁ with hR₂ | hR₂
   · unfold carlesonOperatorIntegrand; rw [Annulus.oo_eq_empty (by simp [hR₂])]
-    rw [setIntegral_empty, enorm_zero]; exact zero_le
+    rw [setIntegral_empty, eNorm_zero]; exact zero_le
   calc
     _ ≤ ∫⁻ y in Annulus.oo x R₁ R₂, ‖K x y‖ₑ * ‖f y‖ₑ * ‖exp (I * θ y)‖ₑ := by
-      simp_rw [← enorm_mul]; exact enorm_integral_le_lintegral_enorm _
+      simp_rw [← eNorm_mul]; exact eNorm_integral_le_lintegral_eNorm _
     _ ≤ C_K a * ∫⁻ y in Annulus.oo x R₁ R₂, (vol x y)⁻¹ := by
       rw [← lintegral_const_mul' _ _ (by finiteness)]; simp_rw [← div_eq_mul_inv]
       refine setLIntegral_mono' Annulus.measurableSet_oo fun y my ↦ ?_
-      rw [enorm_exp_I_mul_ofReal, mul_one, ← mul_one (_ / _)]
+      rw [eNorm_exp_I_mul_ofReal, mul_one, ← mul_one (_ / _)]
       apply mul_le_mul' (enorm_K_le_vol_inv _ _)
-      rw [← enorm_norm, ← enorm_one (G := ℝ)]; exact Real.enorm_le_enorm (norm_nonneg _) (nf y)
+      rw [← eNorm_norm, ← eNorm_one (G := ℝ)]; exact Real.enorm_le_enorm (norm_nonneg _) (nf y)
     _ ≤ C_K a * ↑((2 * R₂ / R₁) ^ a) := by gcongr; exact lintegral_inv_vol_le hR₁ hR₂
     _ = _ := by rw [← coe_mul, C3_0_1, C_K, ← Nat.cast_pow, NNReal.rpow_natCast]
 
@@ -588,7 +588,7 @@ theorem enorm_carlesonOperatorIntegrand_add_le_add_enorm_carlesonOperatorIntegra
   ‖carlesonOperatorIntegrand K θ R₁ R₂ (f + g) x‖ₑ ≤
     ‖carlesonOperatorIntegrand K θ R₁ R₂ f x‖ₑ + ‖carlesonOperatorIntegrand K θ R₁ R₂ g x‖ₑ := by
   unfold carlesonOperatorIntegrand
-  apply le_trans _ (enorm_add_le _ _)
+  apply le_trans _ (eNorm_add_le _ _)
   rw [← integral_add]
   · apply le_of_eq
     congr with y
@@ -681,7 +681,7 @@ lemma linearizedCarlesonOperator_le_liminf_linearizedCarlesonOperator_of_tendsto
   apply le_of_eq
   symm
   apply Filter.Tendsto.liminf_eq
-  apply Filter.Tendsto.enorm
+  apply Filter.Tendsto.eNorm
   apply tendsto_carlesonOperatorIntegrand_of_dominated_convergence R₁_pos bound hF_meas h_bound _
     h_lim
   apply IntegrableOn.mono_set _ Annulus.oo_subset_ball

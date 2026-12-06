@@ -43,11 +43,11 @@ variable {ε : Type*} [TopologicalSpace ε] [ContinuousENorm ε] in
 @[simp]
 theorem eLorentzNorm_enorm {f : α → ε} (hf : AEStronglyMeasurable f μ) :
     eLorentzNorm (fun x ↦ ‖f x‖ₑ) p q μ = eLorentzNorm f p q μ :=
-  eLorentzNorm_congr_enorm_ae hf.enorm.aestronglyMeasurable hf <|
-    Eventually.of_forall fun _ => enorm_enorm _
+  eLorentzNorm_congr_enorm_ae hf.eNorm.aestronglyMeasurable hf <|
+    Eventually.of_forall fun _ => eNorm_eNorm _
 
 lemma eLorentzNorm'_eq_zero_of_ae_enorm_zero {f : α → ε}
-  (h : enorm ∘ f =ᵐ[μ] 0) (p_ne_zero : p ≠ 0) (p_ne_top : p ≠ ⊤) :
+  (h : eNorm ∘ f =ᵐ[μ] 0) (p_ne_zero : p ≠ 0) (p_ne_top : p ≠ ⊤) :
     eLorentzNorm' f p q μ = 0 := by
   unfold eLorentzNorm'
   conv in ↑t * distribution f _ μ ^ p⁻¹.toReal =>
@@ -61,7 +61,7 @@ section
 variable {ε : Type*} [TopologicalSpace ε] [ESeminormedAddMonoid ε]
 
 lemma eLorentzNorm_eq_zero_of_ae_enorm_zero {f : α → ε} (hf : AEStronglyMeasurable f μ)
-    (h : enorm ∘ f =ᵐ[μ] 0) :
+    (h : eNorm ∘ f =ᵐ[μ] 0) :
     eLorentzNorm f p q μ = 0 := by
   simp only [eLorentzNorm, hf, ↓reduceIte, ite_eq_left_iff]
   intro p_ne_zero
@@ -154,9 +154,9 @@ lemma eLorentzNorm_eq_eLpNorm {f : α → ε} (hf : AEStronglyMeasurable f μ) :
   calc _
     _ = (ENNReal.ofReal p.toReal  * ∫⁻ t in Set.Ioi (0 : ℝ), distribution f (.ofReal t) μ *
       ENNReal.ofReal t ^ (p.toReal - 1) ) ^ p⁻¹.toReal := by
-        rw [← p_eq, eLpNorm_eq_eLpNorm' p_zero p_eq_top (by fun_prop), eLpNorm'_eq_lintegral_enorm,
+        rw [← p_eq, eLpNorm_eq_eLpNorm' p_zero p_eq_top (by fun_prop), eLpNorm'_eq_lintegral_eNorm,
           ENNReal.mul_rpow_of_nonneg, lintegral_withDensity_eq_lintegral_mul_non_measurable]
-        · simp only [ENNReal.toReal_inv, enorm_eq_self, one_div]
+        · simp only [ENNReal.toReal_inv, eNorm_eq_self, one_div]
           congr 2
           simp only [Pi.mul_apply]
           rw [lintegral_nnreal_eq_lintegral_Ioi_ofReal
@@ -250,8 +250,8 @@ lemma eLorentzNorm'_indicator_const' {a : ε} {s : Set α} (p_ne_zero : p ≠ 0)
       _ = _ := by
         rw [setLIntegral_Iio_rpow (by linarith), sub_add_cancel, ENNReal.ofReal_toReal q_ne_top]
   rw [eLorentzNorm', h_eq, eLpNorm_const_smul''' (by fun_prop),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal q_ne_zero q_ne_top (by fun_prop)]
-  simp only [enorm_eq_self]
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal q_ne_zero q_ne_top (by fun_prop)]
+  simp only [eNorm_eq_self]
   rw [h_int, ENNReal.div_rpow_of_nonneg _ _ (by positivity), one_div,
     ENNReal.rpow_rpow_inv hq.ne', ENNReal.div_rpow_of_nonneg _ _ (by positivity),
     ENNReal.toReal_inv]

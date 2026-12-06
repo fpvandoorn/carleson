@@ -38,7 +38,7 @@ lemma rcarleson' {q : ℝ≥0} (hq : q ∈ Set.Ioo 1 2) {f : ℝ → ℂ} (hf : 
   apply le_trans _ (general_carlesonOperator_on_the_reals_hasStrongType hq f hf).2
   have mT : Measurable (T f) := carlesonOperatorReal_measurable hf.aestronglyMeasurable
     fun x ↦ (hf.restrict _).integrable (by simpa using hq.1.le)
-  apply eLpNorm_mono_enorm mT.aestronglyMeasurable
+  apply eLpNorm_mono_eNorm mT.aestronglyMeasurable
   apply carlesonOperatorReal_le_carlesonOperator
 
 end
