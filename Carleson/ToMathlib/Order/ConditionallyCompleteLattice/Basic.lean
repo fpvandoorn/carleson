@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Order.ConditionallyCompleteLattice.Indexed
+public import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
 public section
 
