@@ -22,7 +22,7 @@ theorem fourierCoeff_comp_equivAddCircle {p q : ℝ} [hp : Fact (0 < p)] [hq : F
   {f : AddCircle q → ℂ} {n : ℤ} :
     AddCircle.fourierCoeff (fun x ↦ f ((AddCircle.equivAddCircle p q hp.out.ne' hq.out.ne') x)) n
       = AddCircle.fourierCoeff f n := by
-  unfold fourierCoeff
+  unfold AddCircle.fourierCoeff
   simp only [smul_eq_mul]
   simp_rw [← @fourier_comp_equivAddCircle p q, ← Pi.mul_apply]
   apply AddCircle.measurePreserving_equivAddCircle.integral_comp
