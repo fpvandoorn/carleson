@@ -76,9 +76,7 @@ theorem exists_nullmeasurable_between {s t : Set α} (hs : NullMeasurableSet s �
     gcongr
     simp
   · calc _
-      _ = μ (u ∪ r) := by
-        apply measure_congr
-        exact eventuallyEq_of_mem hrs'.symm fun ⦃x⦄ ↦ congrArg (Or (x ∈ u))
+      _ = μ (u ∪ r) := measure_congr (EventuallyEqSet.rfl.union hrs'.symm)
       _ = μ u := by congr; simpa
       _ < μ t := hu'.2
 
@@ -661,9 +659,7 @@ theorem exists_nullmeasurable_between_measure_eq {s t : Set α} (hs : NullMeasur
   rcases exists_measurable_between_measure_eq hr ht (hrs.trans h) lb ub with ⟨u, hu, hru, hut, hu'⟩
   use u ∪ s, hu.nullMeasurableSet.union hs, subset_union_right, union_subset hut h
   calc _
-    _ = μ (u ∪ r) := by
-      apply measure_congr
-      exact eventuallyEq_of_mem hrs'.symm fun ⦃x⦄ ↦ congrArg (Or (x ∈ u))
+    _ = μ (u ∪ r) := measure_congr (EventuallyEqSet.rfl.union hrs'.symm)
     _ = μ u := by congr; simpa
     _ = x := hu'
 
