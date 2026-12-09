@@ -85,7 +85,7 @@ lemma biSup_Θ'_eq_biSup_enumΘ' {x : X} :
   apply le_antisymm
   · refine iSup₂_le fun θ mθ ↦ ?_
     obtain ⟨n, hn⟩ := surjective_enumΘ' nΘ' ⟨θ, mθ⟩
-    have eg : g θ x = g (enumΘ' nΘ' n).1 x := by simp [hn]
+    have eg : g θ x = g (enumΘ' nΘ' n).val x := by simp [hn]
     rw [eg]
     calc
       _ ≤ ⨆ i ∈ Finset.range (n + 1), g (enumΘ' nΘ' i) x := by
@@ -124,7 +124,7 @@ def QΘ' (n : ℕ) : SimpleFunc X (Θ X) where
   toFun x := enumΘ' nΘ' (enumΘ'ArgMax nΘ' g n x)
   measurableSet_fiber' θ := by
     simp_rw [← measurable_mem, mem_preimage, mem_singleton_iff]
-    apply Measurable.comp (g := fun i ↦ (enumΘ' nΘ' i).1 = θ) (f := enumΘ'ArgMax nΘ' g n)
+    apply Measurable.comp (g := fun i ↦ (enumΘ' nΘ' i).val = θ) (f := enumΘ'ArgMax nΘ' g n)
     · exact measurable_id
     refine measurable_to_countable' fun i ↦ ?_
     simp_rw [← measurable_mem, mem_preimage, mem_singleton_iff]
@@ -139,7 +139,7 @@ def QΘ' (n : ℕ) : SimpleFunc X (Θ X) where
     · exact measurableSet_lt (mg _) (mg _)
   finite_range' := by
     classical
-    have fbs := Finset.finite_toSet ((Finset.range (n + 1)).image fun i ↦ (enumΘ' nΘ' i).1)
+    have fbs := Finset.finite_toSet ((Finset.range (n + 1)).image fun i ↦ (enumΘ' nΘ' i).val)
     refine fbs.subset fun θ mθ ↦ ?_
     simp only [mem_range, Finset.coe_image, Finset.coe_range, mem_image, mem_Iio] at mθ ⊢
     obtain ⟨x, hx⟩ := mθ

@@ -482,7 +482,7 @@ lemma forest_inner (hu : u ∈ 𝔘₃ k n j) (hp : p ∈ 𝔗₂ k n j u) :
 /-- The multiplicity appearing in Lemma 5.4.8. -/
 def C5_4_8 (n : ℕ) : ℕ := (4 * n + 12) * 2 ^ n
 
-lemma exists_smul_le_of_𝔘₃ (u : 𝔘₃ k n j) : ∃ m : 𝔐 (X := X) k n, smul 100 u.1 ≤ smul 1 m.1 := by
+lemma exists_smul_le_of_𝔘₃ (u : 𝔘₃ k n j) : ∃ m : 𝔐 (X := X) k n, smul 100 u.val ≤ smul 1 m.val := by
   classical
   obtain ⟨u, mu⟩ := u
   replace mu := (𝔘₃_subset_𝔘₂.trans 𝔘₂_subset_𝔘₁ |>.trans 𝔘₁_subset_ℭ₁) mu
@@ -496,29 +496,29 @@ variable (k n j) in
 def mf (u : 𝔘₃ (X := X) k n j) : 𝔐 (X := X) k n := (exists_smul_le_of_𝔘₃ u).choose
 
 set_option backward.isDefEq.respectTransparency.types false in
-lemma mf_injOn : InjOn (mf k n j) {u | x ∈ 𝓘 u.1} := fun u mu u' mu' e ↦ by
+lemma mf_injOn : InjOn (mf k n j) {u | x ∈ 𝓘 u.val} := fun u mu u' mu' e ↦ by
   set m := mf k n j u
-  have iu : smul 100 u.1 ≤ smul 1 m.1 := (exists_smul_le_of_𝔘₃ u).choose_spec
-  have iu' : smul 100 u'.1 ≤ smul 1 m.1 := e ▸ (exists_smul_le_of_𝔘₃ u').choose_spec
-  have su : ball_{𝓘 m.1} (𝒬 m.1) 1 ⊆ ball_{𝓘 u.1} (𝒬 u.1) 100 := iu.2
-  have su' : ball_{𝓘 m.1} (𝒬 m.1) 1 ⊆ ball_{𝓘 u'.1} (𝒬 u'.1) 100 := iu'.2
-  have nd : ¬Disjoint (ball_{𝓘 u.1} (𝒬 u.1) 100) (ball_{𝓘 u'.1} (𝒬 u'.1) 100) := by
+  have iu : smul 100 u.val ≤ smul 1 m.val := (exists_smul_le_of_𝔘₃ u).choose_spec
+  have iu' : smul 100 u'.val ≤ smul 1 m.val := e ▸ (exists_smul_le_of_𝔘₃ u').choose_spec
+  have su : ball_{𝓘 m.val} (𝒬 m.val) 1 ⊆ ball_{𝓘 u.val} (𝒬 u.val) 100 := iu.2
+  have su' : ball_{𝓘 m.val} (𝒬 m.val) 1 ⊆ ball_{𝓘 u'.val} (𝒬 u'.val) 100 := iu'.2
+  have nd : ¬Disjoint (ball_{𝓘 u.val} (𝒬 u.val) 100) (ball_{𝓘 u'.val} (𝒬 u'.val) 100) := by
     rw [not_disjoint_iff]
-    use 𝒬 m.1, su (mem_ball_self zero_lt_one), su' (mem_ball_self zero_lt_one)
+    use 𝒬 m.val, su (mem_ball_self zero_lt_one), su' (mem_ball_self zero_lt_one)
   by_contra! h; rw [← Subtype.coe_ne_coe] at h; apply absurd _ nd
-  have nr : ¬URel k n j u.1 u'.1 := by contrapose h; exact EquivalenceOn.reprs_inj u.2 u'.2 h
-  have n𝓘 : 𝓘 u.1 ≠ 𝓘 u'.1 := by
+  have nr : ¬URel k n j u.val u'.val := by contrapose h; exact EquivalenceOn.reprs_inj u.property u'.property h
+  have n𝓘 : 𝓘 u.val ≠ 𝓘 u'.val := by
     contrapose nr; rw [disjoint_comm] at nd
-    exact urel_of_not_disjoint (𝔘₃_subset_𝔘₂ u.2) nr.symm nd
-  rcases le_or_gt (s (𝓘 u.1)) (s (𝓘 u'.1)) with hs | hs
+    exact urel_of_not_disjoint (𝔘₃_subset_𝔘₂ u.property) nr.symm nd
+  rcases le_or_gt (s (𝓘 u.val)) (s (𝓘 u'.val)) with hs | hs
   · have hu := lt_of_le_of_ne ((le_or_disjoint hs).resolve_right
       (not_disjoint_iff.mpr ⟨_, mu, mu'⟩)) n𝓘
-    have u₁ := (𝔘₃_subset_𝔘₂.trans 𝔘₂_subset_𝔘₁) u.2
-    exact u₁.2 u' ((𝔘₃_subset_𝔘₂.trans 𝔘₂_subset_𝔘₁ |>.trans 𝔘₁_subset_ℭ₁) u'.2) hu
+    have u₁ := (𝔘₃_subset_𝔘₂.trans 𝔘₂_subset_𝔘₁) u.property
+    exact u₁.2 u' ((𝔘₃_subset_𝔘₂.trans 𝔘₂_subset_𝔘₁ |>.trans 𝔘₁_subset_ℭ₁) u'.property) hu
   · have hu := lt_of_le_of_ne ((le_or_disjoint hs.le).resolve_right
       (not_disjoint_iff.mpr ⟨_, mu', mu⟩)) n𝓘.symm
-    have u'₁ := (𝔘₃_subset_𝔘₂.trans 𝔘₂_subset_𝔘₁) u'.2
-    exact (u'₁.2 u ((𝔘₃_subset_𝔘₂.trans 𝔘₂_subset_𝔘₁ |>.trans 𝔘₁_subset_ℭ₁) u.2) hu).symm
+    have u'₁ := (𝔘₃_subset_𝔘₂.trans 𝔘₂_subset_𝔘₁) u'.property
+    exact (u'₁.2 u ((𝔘₃_subset_𝔘₂.trans 𝔘₂_subset_𝔘₁ |>.trans 𝔘₁_subset_ℭ₁) u.property) hu).symm
 
 lemma stackSize_𝔘₃_le_𝔐 (x : X) : stackSize (𝔘₃ k n j) x ≤ stackSize (𝔐 k n) x := by
   classical
@@ -528,7 +528,7 @@ lemma stackSize_𝔘₃_le_𝔐 (x : X) : stackSize (𝔘₃ k n j) x ≤ stackS
   · rw [Finset.coe_filter, mem_ofPred, Finset.mem_filter_univ] at mu ⊢
     simp_rw [mf', mu.1, dite_true]
     have hu : 𝓘 u ≤ 𝓘 (mf k n j ⟨u, mu.1⟩) := (exists_smul_le_of_𝔘₃ ⟨u, mu.1⟩).choose_spec.1
-    exact ⟨(mf k n j ⟨u, mu.1⟩).2, hu.1 mu.2⟩
+    exact ⟨(mf k n j ⟨u, mu.1⟩).property, hu.1 mu.2⟩
   · rw [Finset.coe_filter, mem_ofPred, Finset.mem_filter_univ] at mu mu'
     simp_rw [mf', mu.1, mu'.1, dite_true, Subtype.val_inj] at e
     exact congr_arg Subtype.val (mf_injOn mu.2 mu'.2 e)

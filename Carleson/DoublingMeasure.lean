@@ -190,7 +190,7 @@ attribute [local instance] fact_isCompact_ball
 
 section FunctionDistances
 
-instance [FunctionDistances 𝕜 X] : ContinuousMapClass (Θ X) X 𝕜 := ⟨fun f ↦ (f : C(X, 𝕜)).2⟩
+instance [FunctionDistances 𝕜 X] : ContinuousMapClass (Θ X) X 𝕜 := ⟨fun f ↦ (f : C(X, 𝕜)).continuous_toFun⟩
 
 def toWithFunctionDistance {x : X} {r : ℝ} [FunctionDistances 𝕜 X] :
     Θ X ≃ WithFunctionDistance x r := .refl _

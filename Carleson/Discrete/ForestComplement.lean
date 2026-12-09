@@ -452,7 +452,7 @@ lemma iUnion_L0' : ⋃ (l < n), 𝔏₀' (X := X) k n l = 𝔏₀ k n := by
     rcases lt_or_ge p.length n with c | c
     · exact c
     · exact absurd ⟨p.take ⟨n, by lia⟩, by rw [RelSeries.take_length]⟩ this
-  by_contra h; obtain ⟨s, hs⟩ := h; let sl := s.last; have dsl := sl.2.1.2.1
+  by_contra h; obtain ⟨s, hs⟩ := h; let sl := s.last; have dsl := sl.property.1.2.1
   simp_rw [dens', lt_iSup_iff, mem_singleton_iff, exists_prop, exists_eq_left] at dsl
   obtain ⟨l, hl, p', mp', sp', qp'⟩ := dsl
   obtain ⟨b, mb, qb⟩ := exists_𝔒_with_le_quotient hl qp'
@@ -466,16 +466,16 @@ lemma iUnion_L0' : ⋃ (l < n), 𝔏₀' (X := X) k n l = 𝔏₀ k n := by
   -- We will now show a contradiction. As a member of `𝔏₀ k n` the _first_ element `s₀` of the
   -- `LTSeries s` satisfies `𝔅 k n s₀ = ∅`. But we will show that `m ∈ 𝔅 k n s₀`,
   -- i.e. `smul 100 s₀ ≤ smul 1 m`.
-  let s₀ := s.head; apply absurd s₀.2.2; rw [← ne_eq, ← nonempty_iff_ne_empty]; use m, maxm
+  let s₀ := s.head; apply absurd s₀.property.2; rw [← ne_eq, ← nonempty_iff_ne_empty]; use m, maxm
   constructor
-  · have l1 : 𝓘 s₀.1 ≤ 𝓘 sl.1 := s.head_le_last.1
-    have l2 : 𝓘 sl.1 ≤ 𝓘 b := 𝓘p'b ▸ sp'.1
+  · have l1 : 𝓘 s₀.val ≤ 𝓘 sl.val := s.head_le_last.1
+    have l2 : 𝓘 sl.val ≤ 𝓘 b := 𝓘p'b ▸ sp'.1
     exact (l1.trans l2).trans lm.1
-  change ball_(m) (𝒬 m) 1 ⊆ ball_(s₀.1) (𝒬 s₀.1) 100; intro (θ : Θ X) mθ; rw [mem_ball] at mθ
-  have aux : dist_(sl.1) (𝒬 sl.1) θ < 2 * l + 3 :=
+  change ball_(m) (𝒬 m) 1 ⊆ ball_(s₀.val) (𝒬 s₀.val) 100; intro (θ : Θ X) mθ; rw [mem_ball] at mθ
+  have aux : dist_(sl.val) (𝒬 sl.val) θ < 2 * l + 3 :=
     calc
-      _ ≤ dist_(sl.1) (𝒬 sl.1) (𝒬 p') + dist_(sl.1) (𝒬 p') θ := dist_triangle ..
-      _ < l + dist_(sl.1) (𝒬 p') θ := by
+      _ ≤ dist_(sl.val) (𝒬 sl.val) (𝒬 p') + dist_(sl.val) (𝒬 p') θ := dist_triangle ..
+      _ < l + dist_(sl.val) (𝒬 p') θ := by
         apply add_lt_add_left
         have : 𝒬 p' ∈ ball_(p') (𝒬 p') l := by convert! mem_ball_self (zero_lt_two.trans_le hl)
         exact mem_ball'.mp (sp'.2 this)
@@ -502,10 +502,10 @@ lemma iUnion_L0' : ⋃ (l < n), 𝔏₀' (X := X) k n l = 𝔏₀ k n := by
       _ < l + (l + 1) + (1 + 1) := by gcongr; exact mem_ball'.mp mθ
       _ = _ := by ring
   calc
-    _ ≤ dist_(s₀.1) (𝒬 sl.1) θ + dist_(s₀.1) (𝒬 sl.1) (𝒬 s₀.1) := dist_triangle_left ..
-    _ < 1 + dist_(s₀.1) (𝒬 sl.1) θ := by
+    _ ≤ dist_(s₀.val) (𝒬 sl.val) θ + dist_(s₀.val) (𝒬 sl.val) (𝒬 s₀.val) := dist_triangle_left ..
+    _ < 1 + dist_(s₀.val) (𝒬 sl.val) θ := by
       rw [add_comm]; exact add_lt_add_left (dist_𝒬_lt_one_of_le s.head_le_last) _
-    _ ≤ 1 + C2_1_2 a ^ n * dist_(sl.1) (𝒬 sl.1) θ := add_le_add_right (dist_LTSeries hs) _
+    _ ≤ 1 + C2_1_2 a ^ n * dist_(sl.val) (𝒬 sl.val) θ := add_le_add_right (dist_LTSeries hs) _
     _ < 1 + C2_1_2 a ^ n * (2 * l + 3) := by gcongr; rw [C2_1_2]; positivity
     _ ≤ 1 + (1 / 256) ^ n * (2 * 2 ^ n + 3) := by
       gcongr
@@ -534,7 +534,7 @@ open scoped Classical in
 private instance : Fintype (ℭ₁' (X := X) k n j) := inferInstanceAs (Fintype (ℭ₁ k n j))
 
 private instance : Preorder (ℭ₁' (X := X) k n j) where
-  le x y := smul 200 x.1 ≤ smul 200 y.1
+  le x y := smul 200 x.val ≤ smul 200 y.val
   le_refl := by simp
   le_trans _ _ _ xy yz := by
     change smul _ _ ≤ smul _ _ at xy yz ⊢
@@ -563,21 +563,21 @@ lemma antichain_L2 : IsAntichain (· ≤ ·) (𝔏₂ (X := X) k n j) := by
     rw [Finset.mem_filter_univ]; rfl
   obtain ⟨z, mz, maxz⟩ := C.exists_max_image (·.length) Cn
   rw [Finset.mem_filter_univ] at mz
-  by_cases mu : z.last.1 ∈ 𝔘₁ k n j
+  by_cases mu : z.last.val ∈ 𝔘₁ k n j
   · have px : z.head ≤ z.last := z.monotone (Fin.zero_le _)
     rw [mz] at px
-    apply absurd mp'; rw [𝔏₂, mem_ofPred, not_and_or, not_not]; right; use z.last.1, mu
+    apply absurd mp'; rw [𝔏₂, mem_ofPred, not_and_or, not_not]; right; use z.last.val, mu
     have : 𝓘 p' < 𝓘 p := 𝓘_strictMono l
     exact ⟨(this.trans_le px.1).ne, (p200.trans px).trans (smul_mono_left (by norm_num))⟩
-  · simp_rw [𝔘₁, mem_ofPred, not_and, z.last.2, true_implies, not_forall, exists_prop] at mu
+  · simp_rw [𝔘₁, mem_ofPred, not_and, z.last.property, true_implies, not_forall, exists_prop] at mu
     obtain ⟨q, mq, lq, ndjq⟩ := mu; rw [not_disjoint_iff] at ndjq; obtain ⟨ϑ, mϑ₁, mϑ₂⟩ := ndjq
     have cpos : 0 < C2_1_2 a := by rw [C2_1_2]; positivity
-    have s200 : smul 200 z.last.1 ≤ smul 200 q := by
-      refine ⟨lq.le, (?_ : ball_(q) (𝒬 q) 200 ⊆ ball_(z.last.1) (𝒬 z.last.1) 200)⟩
+    have s200 : smul 200 z.last.val ≤ smul 200 q := by
+      refine ⟨lq.le, (?_ : ball_(q) (𝒬 q) 200 ⊆ ball_(z.last.val) (𝒬 z.last.val) 200)⟩
       intro (r : Θ X) mr
       rw [mem_ball] at mr mϑ₁
       calc
-        _ ≤ dist_(z.last.1) r (𝒬 q) + dist_(z.last.1) (𝒬 q) ϑ + dist_(z.last.1) ϑ (𝒬 z.last.1) :=
+        _ ≤ dist_(z.last.val) r (𝒬 q) + dist_(z.last.val) (𝒬 q) ϑ + dist_(z.last.val) ϑ (𝒬 z.last.val) :=
           dist_triangle4 ..
         _ ≤ C2_1_2 a * dist_(q) r (𝒬 q) + C2_1_2 a * dist_(q) (𝒬 q) ϑ + 100 := by
           gcongr <;> exact Grid.dist_strictMono lq
@@ -587,7 +587,7 @@ lemma antichain_L2 : IsAntichain (· ≤ ·) (𝔏₂ (X := X) k n j) := by
           exact C2_1_2_le_inv_256 X
         _ < _ := by norm_num
     have : z.last < ⟨q, mq⟩ := by
-      refine ⟨s200, (?_ : ¬(smul 200 q ≤ smul 200 z.last.1))⟩
+      refine ⟨s200, (?_ : ¬(smul 200 q ≤ smul 200 z.last.val))⟩
       rw [TileLike.le_def, not_and_or]; exact Or.inl (not_le_of_gt lq)
     apply absurd maxz; push Not; use z.snoc ⟨q, mq⟩ this, by simp [C, mz], by simp
 

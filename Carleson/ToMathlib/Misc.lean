@@ -398,9 +398,9 @@ variable (hr) in
 protected def setoid : Setoid s where
   r x y := r x y
   iseqv := {
-    refl := fun x ↦ hr.refl x x.2
-    symm := fun {x y} ↦ hr.symm x.2 y.2
-    trans := fun {x y z} ↦ hr.trans x.2 y.2 z.2
+    refl := fun x ↦ hr.refl x x.property
+    symm := fun {x y} ↦ hr.symm x.property y.property
+    trans := fun {x y z} ↦ hr.trans x.property y.property z.property
   }
 
 include hr in
@@ -735,7 +735,7 @@ end ENNReal
 theorem prod_attach_insert {α β : Type*} {s : Finset α} {a : α} [DecidableEq α] [CommMonoid β]
     {f : { i // i ∈ insert a s } → β} (ha : a ∉ s) :
     ∏ x ∈ (insert a s).attach, f x =
-    f ⟨a, Finset.mem_insert_self a s⟩ * ∏ x ∈ s.attach, f ⟨x, Finset.mem_insert_of_mem x.2⟩ := by
+    f ⟨a, Finset.mem_insert_self a s⟩ * ∏ x ∈ s.attach, f ⟨x, Finset.mem_insert_of_mem x.property⟩ := by
   rw [Finset.attach_insert, Finset.prod_insert, Finset.prod_image]
   · intros x hx y hy h
     ext

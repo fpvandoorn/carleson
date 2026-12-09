@@ -1723,13 +1723,13 @@ local instance tileData_existence : PreTileStructure Q D κ S o where
   𝓘 p := p.1
   surjective_𝓘 I := ⟨⟨I, default⟩, rfl⟩
   𝒬 p := p.2
-  range_𝒬 := by rintro _ ⟨p, rfl⟩; rw [← SimpleFunc.mem_range]; exact 𝓩_subset p.2.2
+  range_𝒬 := by rintro _ ⟨p, rfl⟩; rw [← SimpleFunc.mem_range]; exact 𝓩_subset p.2.property
 
 namespace Construction
 
 def Ω₁_aux (I : Grid X) (k : ℕ) : Set (Θ X) :=
   if hk : k < Nat.card (𝓩 I) then
-    let z : Θ X := (Finite.equivFin (𝓩 I) |>.symm ⟨k, hk⟩).1
+    let z : Θ X := (Finite.equivFin (𝓩 I) |>.symm ⟨k, hk⟩).val
     ball_{I} z C4_2_1 \ (⋃ i ∈ SetLike.coe (𝓩 I) \ {z}, ball_{I} i C𝓩) \ ⋃ i < k, Ω₁_aux I i
   else ∅
 
@@ -1747,7 +1747,7 @@ set_option backward.isDefEq.respectTransparency false in
 lemma disjoint_ball_Ω₁_aux (I : Grid X) {z z' : Θ X} (hz : z ∈ 𝓩 I) (hz' : z' ∈ 𝓩 I) (hn : z ≠ z') :
     Disjoint (ball_{I} z' C𝓩) (Ω₁_aux I (Finite.equivFin (𝓩 I) ⟨z, hz⟩)) := by
   rw [Ω₁_aux]
-  simp only [(Finite.equivFin (𝓩 I) ⟨z, hz⟩).2, dite_true, Fin.eta, Equiv.symm_apply_apply]
+  simp only [(Finite.equivFin (𝓩 I) ⟨z, hz⟩).isLt, dite_true, Fin.eta, Equiv.symm_apply_apply]
   rw [sdiff_sdiff_comm, ← disjoint_sdiff_comm, sdiff_eq_empty.mpr]
   · exact empty_disjoint _
   · apply subset_biUnion_of_mem (show z' ∈ SetLike.coe (𝓩 I) \ {z} by tauto)
@@ -1768,15 +1768,15 @@ lemma ball_subset_Ω₁ (p : 𝔓 X) : ball_(p) (𝒬 p) C𝓩 ⊆ Ω₁ p := by
   rw [Ω₁, Ω₁_aux]; set z := p.2
   simp_rw [Fin.eta, Equiv.symm_apply_apply]
   set k := (Finite.equivFin ↑(𝓩 p.1)) z with h'k
-  simp_rw [k.2, dite_true]
-  change ball_{p.1} z.1 C𝓩 ⊆ _ \ ⋃ i < k.1, Ω₁_aux p.1 i
+  simp_rw [k.isLt, dite_true]
+  change ball_{p.1} z.val C𝓩 ⊆ _ \ ⋃ i < k.val, Ω₁_aux p.1 i
   refine subset_sdiff.mpr ⟨subset_sdiff.mpr ⟨ball_subset_ball (by norm_num), ?_⟩, ?_⟩
   · rw [disjoint_iUnion₂_right]; intro i hi; rw [mem_sdiff_singleton] at hi
     exact 𝓩_pairwiseDisjoint z.coe_prop hi.1 hi.2.symm
   · rw [disjoint_iUnion₂_right]; intro i hi
     let z' := (Finite.equivFin ↑(𝓩 p.1)).symm ⟨i, by lia⟩
     have zn : z ≠ z' := by simp only [ne_eq, Equiv.eq_symm_apply, z']; exact Fin.ne_of_gt hi
-    simpa [z'] using disjoint_ball_Ω₁_aux p.1 z'.2 z.2 (Subtype.coe_ne_coe.mpr zn.symm)
+    simpa [z'] using disjoint_ball_Ω₁_aux p.1 z'.property z.property (Subtype.coe_ne_coe.mpr zn.symm)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Equation (4.2.6), second inclusion -/
@@ -1797,7 +1797,7 @@ lemma iUnion_ball_subset_iUnion_Ω₁ : ⋃ z ∈ 𝓩 I, ball_{I} z C4_2_1 ⊆ 
   by_cases h : ∃ y ∈ 𝓩 I, ϑ ∈ ball_{I} y C𝓩
   · obtain ⟨z', mz', hz'⟩ := h
     exact subset_iUnion_of_subset _ subset_rfl (ball_subset_Ω₁ ⟨I, ⟨z', mz'⟩⟩ hz')
-  · let L := {k : Fin (Nat.card (𝓩 I)) | ϑ ∈ ball_{I} (f.symm k).1 C4_2_1}
+  · let L := {k : Fin (Nat.card (𝓩 I)) | ϑ ∈ ball_{I} (f.symm k).val C4_2_1}
     have Ln : L.Nonempty := by use f ⟨z, mz⟩; rwa [mem_ofPred, Equiv.symm_apply_apply]
     obtain ⟨k, mem_k, hk⟩ := L.exists_min_image id L.toFinite Ln
     simp_rw [L, mem_ofPred_eq] at mem_k
@@ -1806,14 +1806,14 @@ lemma iUnion_ball_subset_iUnion_Ω₁ : ⋃ z ∈ 𝓩 I, ball_{I} z C4_2_1 ⊆ 
       by_contra! h; obtain ⟨i, li, hi⟩ := h
       have := Ω₁_subset_ball ⟨I, f.symm i⟩
       simp_rw [Ω₁, ← hf, Equiv.apply_symm_apply] at this
-      replace this : ϑ ∈ ball_{I} (f.symm i).1 C4_2_1 := this hi
+      replace this : ϑ ∈ ball_{I} (f.symm i).val C4_2_1 := this hi
       replace this : i ∈ L := by simp only [L, mem_ofPred_eq, this]
       exact absurd (hk i this) (not_le.mpr li)
     rw [mem_iUnion]; use f.symm k; rw [Ω₁, Ω₁_aux]; dsimp only
-    rw [Equiv.apply_symm_apply]; simp_rw [k.2]; rw [dite_true, mem_sdiff, mem_sdiff]
+    rw [Equiv.apply_symm_apply]; simp_rw [k.isLt]; rw [dite_true, mem_sdiff, mem_sdiff]
     refine ⟨⟨mem_k, ?_⟩, ?_⟩
     · rw [mem_iUnion₂]; push Not at h ⊢; exact fun i mi ↦ h i mi.1
-    · rw [mem_iUnion₂]; push Not; exact fun i mi ↦ q ⟨i, mi.trans k.2⟩ mi
+    · rw [mem_iUnion₂]; push Not; exact fun i mi ↦ q ⟨i, mi.trans k.isLt⟩ mi
 
 /-- 1 / 5 -/
 @[simp] def CΩ : ℝ := 1 / 5
@@ -1877,17 +1877,17 @@ lemma Ω_subset_cball {p : 𝔓 X} : Ω p ⊆ ball_(p) (𝒬 p) 1 := by
 
 set_option backward.isDefEq.respectTransparency false in
 lemma Ω_disjoint_aux {I : Grid X} (nmaxI : ¬IsMax I) {y z : 𝓩 I} (hn : y ≠ z) :
-    Disjoint (ball_{I} y.1 CΩ)
+    Disjoint (ball_{I} y.val CΩ)
       (⋃ z', ⋃ (x : z' ∈ SetLike.coe (𝓩 I.succ) ∩ Ω₁ ⟨I, z⟩), Ω ⟨I.succ, ⟨z', x.1⟩⟩) := by
   have dj := (disjoint_frequency_cubes (f := y) (g := z)).mt hn
   rw [← not_disjoint_iff_nonempty_inter, not_not] at dj
   contrapose hn; rw [not_disjoint_iff] at hn
   obtain ⟨(ϑ : Θ X), mϑ, mϑ'⟩ := hn
   rw [mem_iUnion₂] at mϑ'; obtain ⟨x, ⟨mx₁, mx₂⟩, mϑ₂⟩ := mϑ'
-  have u : x ∈ ball_{I} y.1 C𝓩 := by
+  have u : x ∈ ball_{I} y.val C𝓩 := by
     rw [@mem_ball, @dist_comm]
     calc
-    _ ≤ dist_{I} ϑ y.1 + dist_{I} ϑ x := dist_triangle_left ..
+    _ ≤ dist_{I} ϑ y.val + dist_{I} ϑ x := dist_triangle_left ..
     _ < CΩ + dist_{I} ϑ x := by gcongr; simpa [mem_ball] using mϑ
     _ ≤ CΩ + C2_1_2 a * dist_{I.succ} ϑ x := by
       gcongr; refine Grid.dist_strictMono (lt_of_le_of_ne Grid.le_succ ?_)
@@ -1926,7 +1926,7 @@ lemma Ω_disjoint {p p' : 𝔓 X} (hn : p ≠ p') (h𝓘 : 𝓘 p = 𝓘 p') : D
     have dj := (disjoint_frequency_cubes (f := y) (g := z)).mt hn
     rw [← not_disjoint_iff_nonempty_inter, not_not] at dj
     rw [disjoint_union_left]; constructor <;> (rw [disjoint_union_right]; constructor)
-    · have binc : ∀ x, ball_{I} x.1 CΩ ⊆ Ω₁ ⟨I, x⟩ := fun x ↦
+    · have binc : ∀ x, ball_{I} x.val CΩ ⊆ Ω₁ ⟨I, x⟩ := fun x ↦
         (ball_subset_ball (by norm_num)).trans (ball_subset_Ω₁ ⟨I, x⟩)
       exact (dj.mono_left (binc y)).mono_right (binc z)
     · exact Ω_disjoint_aux nmaxI hn
@@ -1948,8 +1948,8 @@ lemma Ω_biUnion {I : Grid X} : SetLike.coe Q.range ⊆ ⋃ p ∈ 𝓘 ⁻¹' ({
     replace ih := ih mϑ
     push _ ∈ _ at ih ⊢
     obtain ⟨⟨J, z⟩, (rfl : J = I.succ), h⟩ := ih
-    have : z.1 ∈ ⋃ z ∈ 𝓩 I, ball_{I} z C4_2_1 :=
-      ((Finset.coe_subset.mpr 𝓩_subset).trans frequency_ball_cover) z.2
+    have : z.val ∈ ⋃ z ∈ 𝓩 I, ball_{I} z C4_2_1 :=
+      ((Finset.coe_subset.mpr 𝓩_subset).trans frequency_ball_cover) z.property
     rw [mem_iUnion₂] at this; obtain ⟨z', mz', dz⟩ := this
     have zi : ball_{I} z' C4_2_1 ⊆ ⋃ z ∈ 𝓩 I, ball_{I} z C4_2_1 :=
       subset_iUnion₂_of_subset z' mz' (subset_refl _)
@@ -1958,7 +1958,7 @@ lemma Ω_biUnion {I : Grid X} : SetLike.coe Q.range ⊆ ⋃ p ∈ 𝓘 ⁻¹' ({
     rw [mem_iUnion] at zi; obtain ⟨z'', mz''⟩ := zi
     use ⟨I, z''⟩, rfl
     rw [Ω]; simp only [nmaxI, dite_false, mem_union]; right
-    rw [mem_iUnion₂]; use z.1, ⟨z.2, mz''⟩, h
+    rw [mem_iUnion₂]; use z.val, ⟨z.property, mz''⟩, h
 
 set_option backward.isDefEq.respectTransparency false in
 lemma Ω_RFD {p q : 𝔓 X} (h𝓘 : 𝓘 p ≤ 𝓘 q) : Disjoint (Ω p) (Ω q) ∨ Ω q ⊆ Ω p := by
@@ -1972,8 +1972,8 @@ lemma Ω_RFD {p q : 𝔓 X} (h𝓘 : 𝓘 p ≤ 𝓘 q) : Disjoint (Ω p) (Ω q)
     rw [k]
   · obtain ⟨J, sJ, lbJ, ubJ⟩ :=
       Grid.exists_sandwiched h𝓘 (𝔰 q - 1) (by change 𝔰 p ≤ _ ∧ _ ≤ 𝔰 q; lia)
-    have : q.2.1 ∈ ⋃ z ∈ 𝓩 J, ball_{J} z C4_2_1 :=
-      ((Finset.coe_subset.mpr 𝓩_subset).trans frequency_ball_cover) q.2.2
+    have : q.2.val ∈ ⋃ z ∈ 𝓩 J, ball_{J} z C4_2_1 :=
+      ((Finset.coe_subset.mpr 𝓩_subset).trans frequency_ball_cover) q.2.property
     rw [mem_iUnion₂] at this; obtain ⟨z', mz', dz⟩ := this
     have zi' : ball_{J} z' C4_2_1 ⊆ ⋃ z ∈ 𝓩 J, ball_{J} z C4_2_1 :=
       subset_iUnion₂_of_subset z' mz' (subset_refl _)
@@ -1990,7 +1990,7 @@ lemma Ω_RFD {p q : 𝔓 X} (h𝓘 : 𝓘 p ≤ 𝓘 q) : Disjoint (Ω p) (Ω q)
     have key : Ω q ⊆ Ω ⟨J, a⟩ := by
       nth_rw 2 [Ω]; simp only [nmaxJ, dite_false]; intro ϑ mϑ; right; rw [mem_iUnion₂]
       refine ⟨q.2, ?_, ?_⟩
-      · rw [succJ]; exact ⟨q.2.2, ma⟩
+      · rw [succJ]; exact ⟨q.2.property, ma⟩
       · change ϑ ∈ Ω ⟨q.1, q.2⟩ at mϑ; convert! mϑ
     let q' : 𝔓 X := ⟨J, a⟩
     change 𝓘 p ≤ 𝓘 q' at lbJ

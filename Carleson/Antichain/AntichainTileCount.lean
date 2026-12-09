@@ -467,7 +467,7 @@ lemma I_p_subset_union_L (p : 𝔄' 𝔄 ϑ N) : (𝓘 (p : 𝔓 X) : Set X) ⊆
       simp only [mem_iUnion] at hx ⊢
       obtain ⟨I, ⟨hsI, hI⟩, hxI⟩ := hx
       simp only [𝓛, Subtype.exists, exists_prop, Subtype.forall]
-      exact ⟨I, ⟨⟨p, p.2, hI⟩, fun _ _ hqI ↦ le_antisymm (hsI ▸ hqI.2) scale_mem_Icc.1⟩, hxI⟩
+      exact ⟨I, ⟨⟨p, p.property, hI⟩, fun _ _ hqI ↦ le_antisymm (hsI ▸ hqI.2) scale_mem_Icc.1⟩, hxI⟩
 
 -- Ineq. 6.3.28
 lemma union_L_eq_union_I_p : ⋃ (L ∈ 𝓛 𝔄 ϑ N), L = ⋃ (p ∈ 𝔄' 𝔄 ϑ N), (𝓘 (p : 𝔓 X) : Set X) := by
@@ -476,7 +476,7 @@ lemma union_L_eq_union_I_p : ⋃ (L ∈ 𝓛 𝔄 ϑ N), L = ⋃ (p ∈ 𝔄' �
     push _ ∈ _ at hx ⊢
     obtain ⟨L, hL, hLx⟩ := hx
     obtain ⟨q, hqL⟩ := hL.1
-    exact ⟨q, q.2, hqL.1 hLx⟩
+    exact ⟨q, q.property, hqL.1 hLx⟩
   · intro x hx
     simp only [mem_iUnion, exists_prop] at hx
     obtain ⟨q, hq, hq'⟩ := hx

@@ -332,17 +332,17 @@ set_option backward.isDefEq.respectTransparency.types false in
 lemma I12_le' {p p' : 𝔓 X} (hle : 𝔰 p' ≤ 𝔰 p) {g : X → ℂ} (x1 : E p') (x2 : E p) :
     I12 p p' g x1 x2 ≤
     2 ^ ((2 * 𝕔 + 6 + 𝕔 / 4) * a ^ 3 + 8 * a) *
-      ((1 + edist_{x1.1, D ^ 𝔰 p'} (Q x1) (Q x2)) ^ (-(2 * a ^ 2 + a ^ 3 : ℝ)⁻¹)) /
-    volume (ball x2.1 (D ^ 𝔰 p)) * ‖g x1‖ₑ * ‖g x2‖ₑ := by
+      ((1 + edist_{x1.val, D ^ 𝔰 p'} (Q x1) (Q x2)) ^ (-(2 * a ^ 2 + a ^ 3 : ℝ)⁻¹)) /
+    volume (ball x2.val (D ^ 𝔰 p)) * ‖g x1‖ₑ * ‖g x2‖ₑ := by
   have hD' : 0 < (D : ℝ) ^ 𝔰 p' := defaultD_pow_pos a (𝔰 p')
-  have hsupp : support (correlation (𝔰 p') (𝔰 p) x1.1 x2) ⊆ ball x1 (D ^ 𝔰 p') :=
+  have hsupp : support (correlation (𝔰 p') (𝔰 p) x1.val x2) ⊆ ball x1 (D ^ 𝔰 p') :=
     fun _ hx ↦ mem_ball_of_correlation_ne_zero hx
   -- For compatibility with holder_van_der_corput
   have heq : 2 ^ ((2 * 𝕔 + 6 + 𝕔 / 4) * a ^ 3 + 8 * a) *
-      (1 + edist_{x1.1, D ^ 𝔰 p'} (Q x1) (Q x2)) ^ (-(2 * a ^ 2 + a ^ 3 : ℝ)⁻¹) /
-      volume (ball x2.1 (D ^ 𝔰 p)) =
-      (2 ^ ((2 * 𝕔 + 6 + 𝕔 / 4) * a ^ 3 + 8 * a)) / volume (ball x2.1 (D ^ 𝔰 p)) *
-      (1 + edist_{x1.1, D ^ 𝔰 p'} (Q x1) (Q x2)) ^ (-(2 * a ^ 2 + a ^ 3 : ℝ)⁻¹) := by
+      (1 + edist_{x1.val, D ^ 𝔰 p'} (Q x1) (Q x2)) ^ (-(2 * a ^ 2 + a ^ 3 : ℝ)⁻¹) /
+      volume (ball x2.val (D ^ 𝔰 p)) =
+      (2 ^ ((2 * 𝕔 + 6 + 𝕔 / 4) * a ^ 3 + 8 * a)) / volume (ball x2.val (D ^ 𝔰 p)) *
+      (1 + edist_{x1.val, D ^ 𝔰 p'} (Q x1) (Q x2)) ^ (-(2 * a ^ 2 + a ^ 3 : ℝ)⁻¹) := by
     rw [ENNReal.mul_comm_div, mul_comm, mul_comm _ (2 ^ _), mul_div_assoc]
   simp only [I12, enorm_mul]
   gcongr
@@ -351,15 +351,15 @@ lemma I12_le' {p p' : 𝔓 X} (hle : 𝔰 p' ≤ 𝔰 p) {g : X → ℂ} (x1 : E
   rw [heq, edist_comm]
   gcongr
   · have hbdd := correlation_kernel_bound (a := a) (X := X) hle (x₁ := x1) (x₂ := x2)
-    have hle : C2_0_5 a * volume (ball x1.1 (D ^ 𝔰 p')) *
-        iHolENorm (correlation (𝔰 p') (𝔰 p) x1.1 x2.1) x1 (2 * D ^ 𝔰 p') τ ≤
-        C2_0_5 a * volume (ball x1.1 (D ^ 𝔰 p')) *
-        (C6_2_1 a / (volume (ball x1.1 (D ^ 𝔰 p')) * volume (ball x2.1 (D ^ 𝔰 p)))) := by
+    have hle : C2_0_5 a * volume (ball x1.val (D ^ 𝔰 p')) *
+        iHolENorm (correlation (𝔰 p') (𝔰 p) x1.val x2.val) x1 (2 * D ^ 𝔰 p') τ ≤
+        C2_0_5 a * volume (ball x1.val (D ^ 𝔰 p')) *
+        (C6_2_1 a / (volume (ball x1.val (D ^ 𝔰 p')) * volume (ball x2.val (D ^ 𝔰 p)))) := by
       gcongr
     -- Note: simp, ring_nf, field_simp did not help (because we work with ℝ≥0∞).
-    have heq : C2_0_5 a * volume (ball x1.1 (D ^ 𝔰 p')) *
-        (C6_2_1 a / (volume (ball x1.1 (D ^ 𝔰 p')) * volume (ball x2.1 (D ^ 𝔰 p)))) =
-        C2_0_5 a * (C6_2_1 a / volume (ball x2.1 (D ^ 𝔰 p))) := by
+    have heq : C2_0_5 a * volume (ball x1.val (D ^ 𝔰 p')) *
+        (C6_2_1 a / (volume (ball x1.val (D ^ 𝔰 p')) * volume (ball x2.val (D ^ 𝔰 p)))) =
+        C2_0_5 a * (C6_2_1 a / volume (ball x2.val (D ^ 𝔰 p))) := by
       simp only [mul_assoc]
       congr 1
       rw [ENNReal.div_eq_inv_mul, ENNReal.mul_inv (.inr measure_ball_ne_top)
@@ -388,13 +388,13 @@ lemma I12_le (ha : 4 ≤ a) {p p' : 𝔓 X} (hle : 𝔰 p' ≤ 𝔰 p) {g : X �
     I12 p p' g x1 x2 ≤
     (2 ^ ((2 * 𝕔 + 6 + 𝕔 / 4) * a ^ 3 + 8 * a + 1) *
       ((1 + edist_(p') (𝒬 p') (𝒬 p)) ^ (-(2 * a ^ 2 + a ^ 3 : ℝ)⁻¹))) /
-    volume (ball x2.1 (D ^ 𝔰 p)) * ‖g x1‖ₑ * ‖g x2‖ₑ := by
+    volume (ball x2.val (D ^ 𝔰 p)) * ‖g x1‖ₑ * ‖g x2‖ₑ := by
   apply (I12_le' hle x1 x2).trans
   gcongr ?_ * _ * _
   rw [pow_add 2 _ 1, pow_one, mul_comm _ 2, mul_assoc, mul_comm 2 (_ * _), mul_assoc]
   gcongr
   -- Now we need to use Lemma 6.2.3 to conclude this inequality.
-  have h623 := uncertainty (by lia) hle hinter x1.2 x2.2
+  have h623 := uncertainty (by lia) hle hinter x1.property x2.property
   rw [C6_2_3, ENNReal.coe_pow, ENNReal.coe_ofNat] at h623
   have hneg : -(2 * a ^ 2 + a ^ 3 : ℝ)⁻¹ < 0 :=
     neg_neg_iff_pos.mpr (inv_pos.mpr (by norm_cast; nlinarith))
@@ -413,7 +413,7 @@ lemma I12_le (ha : 4 ≤ a) {p p' : 𝔓 X} (hle : 𝔰 p' ≤ 𝔰 p) {g : X �
 
 /-- Inequality (6.2.32). -/
 lemma volume_coeGrid_le {p : 𝔓 X} (x2 : E p) :
-    volume (𝓘 p : Set X) ≤ 2 ^ (3 * a) * volume (ball x2.1 (D ^ 𝔰 p)) := by
+    volume (𝓘 p : Set X) ≤ 2 ^ (3 * a) * volume (ball x2.val (D ^ 𝔰 p)) := by
   -- Inequality 6.2.30
   have hdist : dist (𝔠 p) x2 < 4 * D ^ 𝔰 p :=
     dist_comm (𝔠 p) x2 ▸ Grid_subset_ball (E_subset_𝓘 x2.prop)
@@ -426,27 +426,27 @@ lemma volume_coeGrid_le {p : 𝔓 X} (x2 : E p) :
       _ = _ := by ring
   apply (measure_mono hsub).trans
   rw [show (8 : ℝ) = 2 ^ 3 by norm_num]
-  convert! measure_ball_two_le_same_iterate (μ := volume) x2.1 (D ^ 𝔰 p) 3 using 2
+  convert! measure_ball_two_le_same_iterate (μ := volume) x2.val (D ^ 𝔰 p) 3 using 2
   rw [mul_comm 3, pow_mul]; simp
 
 lemma bound_6_2_29 (ha : 4 ≤ a) {p p' : 𝔓 X} (x2 : E p) :
     2 ^ ((2 * 𝕔 + 6 + 𝕔 / 4) * a ^ 3 + 8 * a + 1) *
-    (1 + edist_(p') (𝒬 p') (𝒬 p)) ^ (-(2 * a ^ 2 + a ^ 3 : ℝ)⁻¹) / volume (ball x2.1 (D ^ 𝔰 p)) ≤
+    (1 + edist_(p') (𝒬 p') (𝒬 p)) ^ (-(2 * a ^ 2 + a ^ 3 : ℝ)⁻¹) / volume (ball x2.val (D ^ 𝔰 p)) ≤
     C6_1_5 a *
     (1 + edist_(p') (𝒬 p') (𝒬 p)) ^ (-(2 * a ^ 2 + a ^ 3 : ℝ)⁻¹) / volume (𝓘 p : Set X) := by
   rw [mul_comm, mul_div_assoc, mul_comm (C6_1_5 a : ℝ≥0∞), mul_div_assoc]
   refine mul_le_mul_right ?_ _
   calc
     _ = 2 ^ ((2 * 𝕔 + 6 + 𝕔 / 4) * a ^ 3 + 1) * 2 ^ (11 * a) * 2 ^ (-(3 : ℤ) * a) /
-        volume (ball x2.1 (D ^ 𝔰 p)) := by
+        volume (ball x2.val (D ^ 𝔰 p)) := by
       simp_rw [← zpow_natCast, ← ENNReal.zpow_add two_ne_zero ENNReal.ofNat_ne_top]
       congr; push_cast; ring
     _ = 2 ^ ((2 * 𝕔 + 6 + 𝕔 / 4) * a ^ 3 + 1) * 2 ^ (11 * a) /
-        (2 ^ (3 * a) * volume (ball x2.1 (D ^ 𝔰 p))) := by
+        (2 ^ (3 * a) * volume (ball x2.val (D ^ 𝔰 p))) := by
       rw [div_eq_mul_inv, div_eq_mul_inv, ENNReal.mul_inv (by left; positivity) (by left; simp),
         ← mul_assoc, ← zpow_natCast _ (3 * a), ← ENNReal.zpow_neg]
       congr
-    _ ≤ C6_1_5 a / (2 ^ (3 * a) * volume (ball x2.1 (D ^ 𝔰 p))) := by
+    _ ≤ C6_1_5 a / (2 ^ (3 * a) * volume (ball x2.val (D ^ 𝔰 p))) := by
       gcongr; exact ENNReal.coe_le_coe.mpr (C6_1_5_bound ha)
     _ ≤ _ := by gcongr; exact volume_coeGrid_le _
 

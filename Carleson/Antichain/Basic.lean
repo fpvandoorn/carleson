@@ -99,36 +99,36 @@ noncomputable def C6_1_2 (a : ℕ) : ℕ := 2 ^ ((𝕔 + 2) * a ^ 3)
 lemma C6_1_2_ne_zero (a : ℕ) : (C6_1_2 a : ℝ≥0∞) ≠ 0 := by rw [C6_1_2]; positivity
 
 private lemma ineq_6_1_7 (x : X) {𝔄 : Set (𝔓 X)} (p : 𝔄) :
-    (2 : ℝ≥0∞) ^ a ^ 3 / volume (ball x (D ^ 𝔰 p.1 / (D * 4))) ≤
-    2 ^ (5 * a + (𝕔 + 1) * a ^ 3) / volume (ball x (8 * D ^ 𝔰 p.1)) := by
+    (2 : ℝ≥0∞) ^ a ^ 3 / volume (ball x (D ^ 𝔰 p.val / (D * 4))) ≤
+    2 ^ (5 * a + (𝕔 + 1) * a ^ 3) / volume (ball x (8 * D ^ 𝔰 p.val)) := by
   calc
-    _ = 2 ^ a ^ 3 / volume (ball x (1 / (D * 32) * (8 * D ^ 𝔰 p.1))) := by congr! 3; ring
+    _ = 2 ^ a ^ 3 / volume (ball x (1 / (D * 32) * (8 * D ^ 𝔰 p.val))) := by congr! 3; ring
     _ = 2 ^ a ^ 3 * 2 ^ (5 * a + 𝕔 * a ^ 3) / (2 ^ (5 * a + 𝕔 * a ^ 3) *
-        volume (ball x (1 / (D * 32) * (8 * D ^ 𝔰 p.1)))) := by
+        volume (ball x (1 / (D * 32) * (8 * D ^ 𝔰 p.val)))) := by
       rw [mul_div_assoc, ← div_div, div_eq_mul_inv]
       conv_rhs => rw [← inv_inv (volume _), ← div_eq_mul_inv,
         ENNReal.div_div_cancel (by positivity) (by finiteness)]
-    _ ≤ 2 ^ a ^ 3 * 2 ^ (5 * a + 𝕔 * a ^ 3) / volume (ball x (8 * D ^ 𝔰 p.1)) := by
+    _ ≤ 2 ^ a ^ 3 * 2 ^ (5 * a + 𝕔 * a ^ 3) / volume (ball x (8 * D ^ 𝔰 p.val)) := by
       gcongr
-      · have heq : 2 ^ (𝕔 * a ^ 2) * 2 ^ 5 * (1 / (D * 32) * (8 * (D : ℝ) ^ 𝔰 p.1)) =
-            8 * D ^ 𝔰 p.1 := by
+      · have heq : 2 ^ (𝕔 * a ^ 2) * 2 ^ 5 * (1 / (D * 32) * (8 * (D : ℝ) ^ 𝔰 p.val)) =
+            8 * D ^ 𝔰 p.val := by
           have hD : (D : ℝ) = 2 ^ (𝕔 * a^2) := by simp
           rw [← hD]
           ring_nf
           rw [mul_inv_cancel₀ (realD_pos _).ne', one_mul]
         convert measure_ball_two_le_same_iterate (μ := volume) x
-          (1 / (D * 32) * (8 * D ^ 𝔰 p.1)) (𝕔*a^2 + 5) using 2
+          (1 / (D * 32) * (8 * D ^ 𝔰 p.val)) (𝕔*a^2 + 5) using 2
         · conv_lhs => rw [← heq, ← pow_add]
         · rw [Nat.cast_pow, Nat.cast_ofNat, ENNReal.coe_pow, coe_ofNat]; ring
     _ = _ := by ring_nf
 
 -- Composition of inequalities 6.1.6, 6.1.7, 6.1.8.
-lemma norm_Ks_le' {x y : X} {𝔄 : Set (𝔓 X)} (p : 𝔄) (hxE : x ∈ E ↑p) (hy : Ks (𝔰 p.1) x y ≠ 0) :
-    ‖Ks (𝔰 p.1) x y‖ₑ ≤ 2 ^ (6 * a + (𝕔 + 1) * a ^ 3) / volume (ball (𝔠 p.1) (8 * D ^ 𝔰 p.1)) := by
-  have hDpow_pos : 0 < (D : ℝ) ^ 𝔰 p.1 := defaultD_pow_pos ..
-  have h8Dpow_pos : 0 < 8 * (D : ℝ) ^ 𝔰 p.1 := mul_defaultD_pow_pos _ (by linarith) _
-  have hdist_cp : dist x (𝔠 p) ≤ 4 * D ^ 𝔰 p.1 := (mem_ball.mp (Grid_subset_ball hxE.1)).le
-  have h : ‖Ks (𝔰 p.1) x y‖ₑ ≤ 2 ^ a ^ 3 / volume (ball x (D ^ (𝔰 p.1 - 1) / 4)) := by
+lemma norm_Ks_le' {x y : X} {𝔄 : Set (𝔓 X)} (p : 𝔄) (hxE : x ∈ E ↑p) (hy : Ks (𝔰 p.val) x y ≠ 0) :
+    ‖Ks (𝔰 p.val) x y‖ₑ ≤ 2 ^ (6 * a + (𝕔 + 1) * a ^ 3) / volume (ball (𝔠 p.val) (8 * D ^ 𝔰 p.val)) := by
+  have hDpow_pos : 0 < (D : ℝ) ^ 𝔰 p.val := defaultD_pow_pos ..
+  have h8Dpow_pos : 0 < 8 * (D : ℝ) ^ 𝔰 p.val := mul_defaultD_pow_pos _ (by linarith) _
+  have hdist_cp : dist x (𝔠 p) ≤ 4 * D ^ 𝔰 p.val := (mem_ball.mp (Grid_subset_ball hxE.1)).le
+  have h : ‖Ks (𝔰 p.val) x y‖ₑ ≤ 2 ^ a ^ 3 / volume (ball x (D ^ (𝔰 p.val - 1) / 4)) := by
     apply kernel_bound.trans
     grw [C_K, ← Nat.cast_pow, NNReal.rpow_natCast, ENNReal.coe_pow, coe_ofNat, vol,
       (dist_mem_Icc_of_Ks_ne_zero hy).1]
@@ -139,12 +139,12 @@ lemma norm_Ks_le' {x y : X} {𝔄 : Set (𝔓 X)} (p : 𝔄) (hxE : x ∈ E ↑p
   simp only [div_eq_mul_inv, ge_iff_le]
   rw [ha, pow_add _ (5 * a + (𝕔 + 1) * a ^ 3) a, mul_assoc]
   gcongr
-  suffices volume (ball (𝔠 p.1) (8 * D ^ 𝔰 p.1)) ≤ 2 ^ a * volume (ball x (8 * D ^ 𝔰 p.1)) by
+  suffices volume (ball (𝔠 p.val) (8 * D ^ 𝔰 p.val)) ≤ 2 ^ a * volume (ball x (8 * D ^ 𝔰 p.val)) by
     grw [← inv_inv (2 ^ a), ← ENNReal.mul_inv (.inl (by simp)) (.inl (by finiteness)),
       ENNReal.inv_le_inv, ← ENNReal.div_eq_inv_mul, ENNReal.div_le_of_le_mul' this]
-  have h2 : dist x (𝔠 p) + 8 * D ^ 𝔰 p.1 ≤ 2 * (8 * D ^ 𝔰 p.1) :=
+  have h2 : dist x (𝔠 p) + 8 * D ^ 𝔰 p.val ≤ 2 * (8 * D ^ 𝔰 p.val) :=
     calc
-      _ ≤ (4 : ℝ) * D ^ 𝔰 p.1 + 8 * D ^ 𝔰 p.1 := (add_le_add_iff_right _).mpr hdist_cp
+      _ ≤ (4 : ℝ) * D ^ 𝔰 p.val + 8 * D ^ 𝔰 p.val := (add_le_add_iff_right _).mpr hdist_cp
       _ ≤ _ := by linarith
   convert measure_ball_le_of_dist_le' (μ := volume) zero_lt_two h2
   simp [As]
@@ -156,60 +156,60 @@ lemma maximal_bound_antichain {𝔄 : Set (𝔓 X)} (h𝔄 : IsAntichain (· ≤
   classical
   by_cases hx : ∃ (p : 𝔄), carlesonOn p f x ≠ 0
   · obtain ⟨p, hpx⟩ := hx
-    have hDpow_pos : 0 < (D : ℝ) ^ 𝔰 p.1 := defaultD_pow_pos ..
-    have h8Dpow_pos : 0 < 8 * (D : ℝ) ^ 𝔰 p.1 := mul_defaultD_pow_pos _ (by linarith) _
+    have hDpow_pos : 0 < (D : ℝ) ^ 𝔰 p.val := defaultD_pow_pos ..
+    have h8Dpow_pos : 0 < 8 * (D : ℝ) ^ 𝔰 p.val := mul_defaultD_pow_pos _ (by linarith) _
     have hxE : x ∈ E ↑p := mem_of_indicator_ne_zero hpx
     have hne_p : ∀ b ∈ ({p | p ∈ 𝔄} : Finset (𝔓 X)), b ≠ ↑p → carlesonOn b f x = 0 := by
       intro p' hp' hpp'
       rw [Finset.mem_filter_univ] at hp'
       by_contra hp'x
-      exact hpp' (tile_disjointness h𝔄 hp' p.2 <|
+      exact hpp' (tile_disjointness h𝔄 hp' p.property <|
         not_disjoint_iff.mpr ⟨x, mem_of_indicator_ne_zero hp'x, hxE⟩)
-    have hdist_cp : dist x (𝔠 p) ≤ 4*D ^ 𝔰 p.1 := le_of_lt (mem_ball.mp (Grid_subset_ball hxE.1))
-    have hdist_y : ∀ {y : X} (hy : Ks (𝔰 p.1) x y ≠ 0),
-        dist x y ∈ Icc ((D ^ ((𝔰 p.1) - 1) : ℝ) / 4) (D ^ (𝔰 p.1) / 2) := fun hy ↦
+    have hdist_cp : dist x (𝔠 p) ≤ 4*D ^ 𝔰 p.val := le_of_lt (mem_ball.mp (Grid_subset_ball hxE.1))
+    have hdist_y : ∀ {y : X} (hy : Ks (𝔰 p.val) x y ≠ 0),
+        dist x y ∈ Icc ((D ^ ((𝔰 p.val) - 1) : ℝ) / 4) (D ^ (𝔰 p.val) / 2) := fun hy ↦
       dist_mem_Icc_of_Ks_ne_zero hy
     -- Ineq. 6.1.5.
-    have hdist_cpy : ∀ (y : X), (Ks (𝔰 p.1) x y ≠ 0) → dist (𝔠 p) y < 8*D ^ 𝔰 p.1 := fun y hy ↦
+    have hdist_cpy : ∀ (y : X), (Ks (𝔰 p.val) x y ≠ 0) → dist (𝔠 p) y < 8*D ^ 𝔰 p.val := fun y hy ↦
       calc dist (𝔠 p) y
-        ≤ dist (𝔠 p) x + dist x y := dist_triangle (𝔠 p.1) x y
-      _ ≤ 4*D ^ 𝔰 p.1 + dist x y := by simp only [add_le_add_iff_right, dist_comm, hdist_cp]
-      _ ≤ 4*D ^ 𝔰 p.1 + D ^ 𝔰 p.1 /2 := by
+        ≤ dist (𝔠 p) x + dist x y := dist_triangle (𝔠 p.val) x y
+      _ ≤ 4*D ^ 𝔰 p.val + dist x y := by simp only [add_le_add_iff_right, dist_comm, hdist_cp]
+      _ ≤ 4*D ^ 𝔰 p.val + D ^ 𝔰 p.val /2 := by
         simp only [add_le_add_iff_left, (mem_Icc.mpr (hdist_y hy)).2]
-      _ < 8*D ^ 𝔰 p.1 := by
+      _ < 8*D ^ 𝔰 p.val := by
         rw [div_eq_inv_mul, ← add_mul]
         exact mul_lt_mul_of_pos_right (by norm_num) (defaultD_pow_pos ..)
     calc
     _ = ‖carlesonOn p f x‖ₑ := by
         have hp : ↑p ∈ ({p | p ∈ 𝔄} : Finset (𝔓 X)) := by
           simp only [Finset.mem_filter, Finset.mem_univ, Subtype.coe_prop, and_self]
-        rw [carlesonSum, Finset.sum_eq_single_of_mem p.1 hp hne_p]
-    _ ≤ ∫⁻ y, ‖exp (I * (Q x y - Q x x)) * Ks (𝔰 p.1) x y * f y‖ₑ := by
+        rw [carlesonSum, Finset.sum_eq_single_of_mem p.val hp hne_p]
+    _ ≤ ∫⁻ y, ‖exp (I * (Q x y - Q x x)) * Ks (𝔰 p.val) x y * f y‖ₑ := by
         rw [carlesonOn, indicator, ite_eq_left hxE]
         exact le_trans (enorm_integral_le_lintegral_enorm _) (lintegral_mono fun z ↦ le_rfl)
-    _ ≤ ∫⁻ y, ‖Ks (𝔰 p.1) x y * f y‖ₑ := by
+    _ ≤ ∫⁻ y, ‖Ks (𝔰 p.val) x y * f y‖ₑ := by
       simp only [enorm_mul]
       exact lintegral_mono fun y ↦ (by simp [← Complex.ofReal_sub])
-    _ = ∫⁻ y in ball (𝔠 p) (8 * D ^ 𝔰 p.1), ‖Ks (𝔰 p.1) x y * f y‖ₑ := by
+    _ = ∫⁻ y in ball (𝔠 p) (8 * D ^ 𝔰 p.val), ‖Ks (𝔰 p.val) x y * f y‖ₑ := by
         rw [setLIntegral_eq_of_support_subset]
         intro y hy
         simp only [enorm_mul, Function.support_mul, mem_inter_iff, Function.mem_support, ne_eq,
           enorm_eq_zero] at hy
         rw [mem_ball, dist_comm]
         exact hdist_cpy y hy.1
-    _ ≤ ∫⁻ y in ball (𝔠 p) (8 * D ^ 𝔰 p.1),
-        2 ^ (6 * a + (𝕔 + 1) * a ^ 3) / volume (ball (𝔠 p.1) (8 * D ^ 𝔰 p.1)) * ‖f y‖ₑ := by
+    _ ≤ ∫⁻ y in ball (𝔠 p) (8 * D ^ 𝔰 p.val),
+        2 ^ (6 * a + (𝕔 + 1) * a ^ 3) / volume (ball (𝔠 p.val) (8 * D ^ 𝔰 p.val)) * ‖f y‖ₑ := by
       refine lintegral_mono fun y ↦ ?_
       rw [enorm_mul]; gcongr
-      by_cases hy : Ks (𝔰 p.1) x y = 0
+      by_cases hy : Ks (𝔰 p.val) x y = 0
       · simp only [hy, enorm_zero, zero_le]
       · exact norm_Ks_le' _ hxE hy -- Composition of ineq. 6.1.6, 6.1.7, 6.1.8
     _ = 2 ^ (5 * a + (𝕔 + 1) * a ^ 3 + a) *
-        ⨍⁻ y in ball (𝔠 p.1) (8 * D ^ 𝔰 p.1), ‖f y‖ₑ ∂volume := by
+        ⨍⁻ y in ball (𝔠 p.val) (8 * D ^ 𝔰 p.val), ‖f y‖ₑ ∂volume := by
       rw [lintegral_const_mul _ hfm.enorm, ENNReal.mul_comm_div, setLAverage_eq]
       congr 2; ring
-    _ ≤ C6_1_2 a * (ball (𝔠 p.1) (8 * D ^ 𝔰 p.1)).indicator (x := x)
-        (fun _ ↦ ⨍⁻ y in ball (𝔠 p.1) (8 * D ^ 𝔰 p.1), ‖f y‖ₑ ∂volume) := by
+    _ ≤ C6_1_2 a * (ball (𝔠 p.val) (8 * D ^ 𝔰 p.val)).indicator (x := x)
+        (fun _ ↦ ⨍⁻ y in ball (𝔠 p.val) (8 * D ^ 𝔰 p.val), ‖f y‖ₑ ∂volume) := by
       simp only [indicator, mem_ball, mul_ite, mul_zero]
       rw [ite_eq_left]
       · gcongr
@@ -224,7 +224,7 @@ lemma maximal_bound_antichain {𝔄 : Set (𝔓 X)} (h𝔄 : IsAntichain (· ≤
       rw [ENNReal.mul_le_mul_iff_right (C6_1_2_ne_zero a) coe_ne_top, maximalFunction,
         inv_one, le_iSup_iff]
       simp only [iSup_le_iff, ENNReal.rpow_one]
-      exact (fun _ hc ↦ hc p.1 p.2)
+      exact (fun _ hc ↦ hc p.val p.property)
   · simp only [ne_eq, Subtype.exists, exists_prop, not_exists, not_and, not_not] at hx
     have h0 : carlesonSum 𝔄 f x = 0 :=
       Finset.sum_eq_zero (fun p hp ↦ hx p ((Finset.mem_filter_univ _).mp hp))
