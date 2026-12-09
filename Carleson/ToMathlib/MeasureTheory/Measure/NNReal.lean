@@ -200,9 +200,8 @@ lemma Ioo_zero_top_ae_eq_univ : Ioo 0 ∞ =ᶠ[ae volume] Set.univ := by
       simp [this]
     · measurability
 
-lemma ae_in_Ioo_zero_top : ∀ᵐ x : ℝ≥0∞, x ∈ Ioo 0 ∞ := by
-  filter_upwards [Ioo_zero_top_ae_eq_univ] with a ha
-  simp only [eq_iff_iff] at ha; exact ha.mpr trivial
+lemma ae_in_Ioo_zero_top : ∀ᵐ x : ℝ≥0∞, x ∈ Ioo 0 ∞ :=
+  Filter.eventuallyEqSet_univ.mp Ioo_zero_top_ae_eq_univ
 
 lemma map_restrict_Ioi_eq_restrict_Ioi :
     (volume.restrict (Ioi 0)).map ENNReal.ofReal = volume.restrict (Ioi 0) := by
