@@ -189,7 +189,7 @@ theorem exists_subset_measure_essProjFst_lt [NoAtoms' μ] {s : Set (α × β)}
     (hs : MeasurableSet s) (h : 0 < μ.prod ν s) :
     ∃ t ⊆ s, MeasurableSet t ∧ 0 < μ.prod ν t ∧ μ (essProjFst t ν) < μ (essProjFst s ν) := by
   by_cases hν : SFinite ν; swap
-  · simp [Measure.prod_def, hν] at h
+  · simp [prod_eq_zero_of_not_sfinite hν] at h
   obtain ⟨q, _, meas_q, _, _⟩ := NoAtoms'.exists_measurable_subset_lt
     (measurableSet_essProjFst hs) ((measure_essProjFst_pos_iff hs).mpr h)
   have meas := hs.inter (meas_q.prod .univ)
@@ -200,7 +200,7 @@ theorem exists_subset_measure_essProjSnd_lt [SFinite μ] [NoAtoms' ν] {s : Set 
     (hs : MeasurableSet s) (h : 0 < μ.prod ν s) :
     ∃ t ⊆ s, MeasurableSet t ∧ 0 < μ.prod ν t ∧ ν (essProjSnd t μ) < ν (essProjSnd s μ) := by
   by_cases hν : SFinite ν; swap;
-  · simp [Measure.prod_def, hν] at h
+  · simp [prod_eq_zero_of_not_sfinite hν] at h
   obtain ⟨q, _, meas_q, _, _⟩ := NoAtoms'.exists_measurable_subset_lt
     (measurableSet_essProjSnd hs) ((measure_essProjSnd_pos_iff hs).mpr h)
   have meas := hs.inter (.prod .univ meas_q)
@@ -283,6 +283,6 @@ instance prod.instNoAtoms_snd [SigmaFinite μ] [NoAtoms' ν] : NoAtoms' (μ.prod
   no_atoms s := by
     by_cases hν : SFinite ν
     · exact fun h ↦ no_atoms _ (isAtom_swap_iff.mpr h)
-    simp [Measure.prod_def, hν, IsAtom]
+    simp [prod_eq_zero_of_not_sfinite hν, IsAtom]
 
 end MeasureTheory
