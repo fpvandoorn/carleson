@@ -247,13 +247,13 @@ lemma smul_C2_1_2 (m : ℝ) {n k : ℝ} (hk : 0 < k) (hp : 𝓘 p ≠ 𝓘 p') (
 
 set_option backward.isDefEq.respectTransparency.types false in
 lemma dist_LTSeries {n : ℕ} {u : Set (𝔓 X)} {s : LTSeries u} (hs : s.length = n) {f g : Θ X} :
-    dist_(s.head.1) f g ≤ C2_1_2 a ^ n * dist_(s.last.1) f g := by
+    dist_(s.head.val) f g ≤ C2_1_2 a ^ n * dist_(s.last.val) f g := by
   induction n generalizing s with
   | zero => rw [pow_zero, one_mul]; apply Grid.dist_mono s.head_le_last.1
   | succ n ih =>
     let s' : LTSeries u := s.eraseLast
     specialize ih (show s'.length = n by simp [s', hs])
-    have link : dist_(s'.last.1) f g ≤ C2_1_2 a * dist_(s.last.1) f g :=
+    have link : dist_(s'.last.val) f g ≤ C2_1_2 a * dist_(s.last.val) f g :=
       Grid.dist_strictMono <| 𝓘_strictMono <| s.eraseLast_last_rel_last (by lia)
     apply ih.trans; rw [pow_succ, mul_assoc]; gcongr; unfold C2_1_2; positivity
 
@@ -538,7 +538,7 @@ def maximalSubfamily (A : Set (𝔓 X)) : Set (𝔓 X) :=
 
 /-- Iterating `maximalSubfamily` to obtain disjoint subfamilies of `A`. -/
 def iteratedMaximalSubfamily (A : Set (𝔓 X)) (n : ℕ) : Set (𝔓 X) :=
-  maximalSubfamily (A \ (⋃ (i : {i | i < n}), have : i < n := i.2; iteratedMaximalSubfamily A i))
+  maximalSubfamily (A \ (⋃ (i : {i | i < n}), have : i < n := i.property; iteratedMaximalSubfamily A i))
 
 lemma pairwiseDisjoint_iteratedMaximalSubfamily_image (A : Set (𝔓 X)) (n : ℕ) :
     (iteratedMaximalSubfamily A n).PairwiseDisjoint (fun p ↦ (𝓘 p : Set X)) := by

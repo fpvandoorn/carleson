@@ -160,7 +160,7 @@ lemma minLayer_eq_setOf_height : A.minLayer n = {x | ∃ hx : x ∈ A, height (�
 lemma iUnion_lt_minLayer_iff_bounded_series :
     ⋃ (k < n), A.minLayer k = A ↔ ∀ p : LTSeries A, p.length < n := by
   refine ⟨fun h p ↦ ?_, fun hlength ↦ ?_⟩
-  · have hx : p.last.1 ∈ ⋃ (k < n), A.minLayer k := h.symm ▸ p.last.2
+  · have hx : p.last.val ∈ ⋃ (k < n), A.minLayer k := h.symm ▸ p.last.property
     simp only [minLayer_eq_setOf_height] at hx
     push _ ∈ _ at hx
     simp only [Subtype.coe_eta, Subtype.coe_prop, exists_const] at hx
