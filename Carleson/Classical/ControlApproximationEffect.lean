@@ -67,7 +67,8 @@ lemma rcarleson'_restrict {p : ℝ≥0} (hp : p ∈ Set.Ioo 1 2) {f : ℝ → �
       simp only [zero_sub]
       exact eLpNorm_mono_measure _ Measure.restrict_le_self
     _ ≤ (C_carleson_hasStrongType 4 p) * eLpNorm ((Set.Ioo (-1) (2 * π + 1)).indicator f) p volume := by
-      exact rcarleson' hp (h.trans_lt (ENNReal.mul_lt_top (by simp) hf))
+      exact rcarleson' hp ((memLp_iff_eLpNorm_of_pos (ENNReal.coe_pos.2 hp.1.pos)).2
+        (h.trans_lt (by finiteness)))
     _ ≤ 2 * (C_carleson_hasStrongType 4 p) * eLpNorm f p (volume.restrict (Set.Ioc 0 (2 * π))) := by
       rw [mul_comm 2 (ENNReal.ofNNReal _), mul_assoc]
       gcongr
@@ -90,7 +91,8 @@ lemma distribution_carlesonOperatorReal_le {δ ε p : ℝ≥0} (δpos : 0 < δ)
   (hg : eLpNorm g p (volume.restrict (Set.Ioc 0 (2 * π))) ≤ C_distribution_carlesonOperatorReal_le δ ε p) :
     distribution (T g) δ (volume.restrict (Set.Ioc 0 (2 * π))) ≤ ε := by
   apply distribution_le_of_eLpNorm_le δpos (zero_lt_one.trans hp.1)
-  apply (rcarleson'_restrict hp g_periodic (hg.trans_lt (by simp))).trans
+  apply (rcarleson'_restrict hp g_periodic
+    (memLp_iff_eLpNorm_of_isFiniteMeasure.2 (hg.trans_lt (by simp)))).trans
   calc _
     _ ≤ 2 * ↑(C_carleson_hasStrongType 4 p)
           * ENNReal.ofNNReal (C_distribution_carlesonOperatorReal_le δ ε p) := by
@@ -147,7 +149,8 @@ lemma control_approximation_effect {δ ε : ℝ≥0} (δpos : 0 < δ)
       intro N
       apply partialFourierSum_bound g_periodic _ (Set.Ioc_subset_Icc_self hx)
       rw [intervalIntegrable_iff_integrableOn_Ioc_of_le Real.two_pi_pos.le, IntegrableOn]
-      exact MemLp.integrable (q := p) (by simp [hp.1.le]) (g_bound.trans_lt (by simp))
+      exact (memLp_iff_eLpNorm_of_isFiniteMeasure.2 (g_bound.trans_lt (by simp))).integrable
+        (by simp [hp.1.le])
     _ = distribution (operatorBound g) (δ / 2 + δ / 2) (volume.restrict (Set.Ioc 0 (2 * π))) := by
       congr
       simp
