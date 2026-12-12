@@ -628,11 +628,11 @@ lemma boundary_geometric_series :
           rw [Set.toFinset_Icc, this, Finset.sum_empty]
       · simp_rw [h, false_and, ite_false, Finset.sum_const_zero]
     _ = ∑ kh : Icc (s J) S, ∑ I : Grid X,
-        if (J : Set X) ⊆ ball (c I) (16 * D ^ s I) ∧ kh.1 = s I then
+        if (J : Set X) ⊆ ball (c I) (16 * D ^ s I) ∧ kh.val = s I then
           (D : ℝ≥0∞) ^ ((s J - s I) / (a : ℝ)) else 0 := Finset.sum_subtype _ (fun _ ↦ by simp) _
     _ ≤ ∑ kh : Icc (s J) S, ∑ I : Grid X,
-        if I ∈ kissing (Grid.exists_supercube kh.1 kh.2).choose then
-          (D : ℝ≥0∞) ^ ((s J - kh.1) / (a : ℝ)) else 0 := by
+        if I ∈ kissing (Grid.exists_supercube kh.val kh.property).choose then
+          (D : ℝ≥0∞) ^ ((s J - kh.val) / (a : ℝ)) else 0 := by
       gcongr with kh _ I
       obtain ⟨k, h⟩ := kh
       set J' := (Grid.exists_supercube k h).choose
@@ -645,17 +645,17 @@ lemma boundary_geometric_series :
       refine ⟨pJ'.1 ▸ hs.symm, not_disjoint_iff.mpr ⟨c J, ?_, mJ Grid.c_mem_Grid⟩⟩
       refine (pJ'.2.1.trans Grid_subset_ball |>.trans (ball_subset_ball ?_)) Grid.c_mem_Grid
       change (4 : ℝ) * D ^ s J' ≤ 16 * D ^ s J'; gcongr; norm_num
-    _ = ∑ kh : Icc (s J) S, (D : ℝ≥0∞) ^ ((s J - kh.1) / (a : ℝ)) *
-        (kissing (Grid.exists_supercube kh.1 kh.2).choose).card := by
+    _ = ∑ kh : Icc (s J) S, (D : ℝ≥0∞) ^ ((s J - kh.val) / (a : ℝ)) *
+        (kissing (Grid.exists_supercube kh.val kh.property).choose).card := by
       simp_rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_comm (Nat.cast _),
         Finset.filter_univ_mem]
-    _ ≤ 2 ^ (9 * a) * ∑ kh : Icc (s J) S, (D : ℝ≥0∞) ^ ((s J - kh.1) / (a : ℝ)) := by
+    _ ≤ 2 ^ (9 * a) * ∑ kh : Icc (s J) S, (D : ℝ≥0∞) ^ ((s J - kh.val) / (a : ℝ)) := by
       conv_rhs => rw [Finset.mul_sum]; enter [2, kh]; rw [mul_comm]
       gcongr
       calc
         _ ≤ ((2 ^ (9 * a) : ℕ) : ℝ≥0∞) := by rw [Nat.cast_le]; apply boundary_overlap
         _ = _ := by norm_cast
-    _ = 2 ^ (9 * a) * ∑ k : Icc 0 (S - s J).toNat, ((D : ℝ≥0∞) ^ (1 / (a : ℝ))) ^ (-k.1 : ℤ) := by
+    _ = 2 ^ (9 * a) * ∑ k : Icc 0 (S - s J).toNat, ((D : ℝ≥0∞) ^ (1 / (a : ℝ))) ^ (-k.val : ℤ) := by
       congr 1
       have sjs : s J ≤ S := scale_mem_Icc.2
       have ssj : (S - s J).toNat = S - s J := Int.toNat_sub_of_le sjs
