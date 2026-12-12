@@ -26,7 +26,7 @@ namespace TileStructure.Forest
 
 lemma estimate_C7_4_5 {a : ℕ} (n : ℕ) (ha : 4 ≤ a) :
     C7_4_5 a n ≤ 2 ^ ((4 * 𝕔 + 11 + 4 * (𝕔 / 4)) * a ^ 3) * 2 ^ (-(4 * n : ℝ)) := by
-  simp_rw [C7_4_5, neg_div, NNReal.rpow_neg, ← div_eq_mul_inv]
+  simp_rw [C7_4_5_def, neg_div, NNReal.rpow_neg, ← div_eq_mul_inv]
   gcongr _ / 2 ^ ?_
   · exact one_le_two
   · rw [mul_div_right_comm]; gcongr
@@ -42,7 +42,7 @@ lemma estimate_C7_4_5 {a : ℕ} (n : ℕ) (ha : 4 ≤ a) :
 
 lemma estimate_C7_4_6 {a : ℕ} (n : ℕ) (ha : 4 ≤ a) :
     C7_4_6 a n ≤ 2 ^ ((2 * 𝕔 + 9 + 𝕔 / 4) * a ^ 3) * 2 ^ (-(4 * n : ℝ)) := by
-  simp_rw [C7_4_6, C7_2_1, C7_6_2, C2_1_3, ← mul_assoc, ← pow_add, NNReal.rpow_neg,
+  simp_rw [C7_4_6_def, C7_2_1_def, C7_6_2_def, C2_1_3, ← mul_assoc, ← pow_add, NNReal.rpow_neg,
     ← div_eq_mul_inv]
   gcongr 2 ^ ?_ / 2 ^ ?_
   · exact one_le_two
@@ -75,7 +75,7 @@ lemma estimate_C7_4_6 {a : ℕ} (n : ℕ) (ha : 4 ≤ a) :
 
 /-- The constant used in `correlation_separated_trees`.
 Has value `2 ^ (512 * a ^ 3 - 4 * n)` in the blueprint. -/
-irreducible_def C7_4_4 (a n : ℕ) : ℝ≥0 :=
+@[no_expose] def C7_4_4 (a n : ℕ) : ℝ≥0 :=
     2 ^ ((4 * 𝕔 + 12 + 4 * (𝕔 / 4)) * a ^ 3) * 2 ^ (-(4 * n : ℝ))
 
 lemma le_C7_4_4 (ha : 4 ≤ a) : C7_4_5 a n + C7_4_6 a n ≤ C7_4_4 a n := by
@@ -416,7 +416,7 @@ lemma row_bound_common (hg : BoundedCompactSupport g) {A : Set X} (mA : NullMeas
 
 /-- The constant used in `row_bound`.
 Has value `2 ^ (182 * a ^ 3 - n / 2)` in the blueprint. -/
-irreducible_def C7_7_2_1 (a n : ℕ) : ℝ≥0 :=
+@[no_expose] def C7_7_2_1 (a n : ℕ) : ℝ≥0 :=
   2 ^ ((𝕔 + 7 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3) * 2 ^ (- (n / 2 : ℝ))
 
 lemma le_C7_7_2_1 (a4 : 4 ≤ a) :
@@ -425,7 +425,7 @@ lemma le_C7_7_2_1 (a4 : 4 ≤ a) :
   conv_lhs => enter [2, 2]; rw [← NNReal.rpow_mul, ← div_eq_mul_inv, neg_div]
   conv_rhs => rw [C7_7_2_1]
   rw [← mul_assoc]; gcongr
-  rw [C7_3_1_1, ← NNReal.rpow_mul, ← NNReal.rpow_natCast, ← NNReal.rpow_add two_ne_zero,
+  rw [C7_3_1_1_def, ← NNReal.rpow_mul, ← NNReal.rpow_natCast, ← NNReal.rpow_add two_ne_zero,
     ← NNReal.rpow_natCast]
   gcongr
   · exact one_le_two
@@ -441,7 +441,7 @@ lemma le_C7_7_2_1 (a4 : 4 ≤ a) :
 
 /-- The constant used in `indicator_row_bound`.
 Has value `2 ^ (283 * a ^ 3 - n / 2)` in the blueprint. -/
-irreducible_def C7_7_2_2 (a n : ℕ) : ℝ≥0 :=
+@[no_expose] def C7_7_2_2 (a n : ℕ) : ℝ≥0 :=
   2 ^ ((2 * 𝕔 + 8 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3) * 2 ^ (- (n / 2 : ℝ))
 
 lemma le_C7_7_2_2 (a4 : 4 ≤ a) :
@@ -450,7 +450,7 @@ lemma le_C7_7_2_2 (a4 : 4 ≤ a) :
   conv_lhs => enter [2, 2]; rw [← NNReal.rpow_mul, ← div_eq_mul_inv, neg_div]
   conv_rhs => rw [C7_7_2_2, ← NNReal.rpow_natCast]
   rw [← mul_assoc]; gcongr
-  rw [C7_3_1_2, ← NNReal.rpow_mul, ← NNReal.rpow_natCast, ← NNReal.rpow_add two_ne_zero]
+  rw [C7_3_1_2_def, ← NNReal.rpow_mul, ← NNReal.rpow_natCast, ← NNReal.rpow_add two_ne_zero]
   gcongr
   · exact one_le_two
   · simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat, Nat.cast_pow]
@@ -559,7 +559,7 @@ lemma row_correlation_aux (hf : BoundedCompactSupport f) (nf : f.support ⊆ G) 
 
 /-- The constant used in `row_correlation`.
 Has value `2 ^ (876 * a ^ 3 - 4 * n)` in the blueprint. -/
-irreducible_def C7_7_3 (a n : ℕ) : ℝ≥0 := C7_4_3 a ^ 2 * C7_4_4 a n
+@[no_expose] def C7_7_3 (a n : ℕ) : ℝ≥0 := C7_4_3 a ^ 2 * C7_4_4 a n
 
 /-- Lemma 7.7.3. -/
 lemma row_correlation (lj : j < 2 ^ n) (lj' : j' < 2 ^ n) (hn : j ≠ j')
@@ -725,7 +725,7 @@ Has value `2 ^ (440 * a ^ 3)` in the blueprint. -/
 def G2_0_4 (a n : ℕ) : ℝ≥0 := 2 ^ ((3 * 𝕔 + 15 + 5 * (𝕔 / 4)) * a ^ 3) * 2 ^ (-(n / 2 : ℝ))
 
 lemma le_sq_G2_0_4 (a4 : 4 ≤ a) : C7_7_2_1 a n ^ 2 + C7_7_3 a n * 2 ^ n ≤ G2_0_4 a n ^ 2 := by
-  simp only [C7_7_2_1, mul_pow, C7_7_3, C7_4_3, C7_4_4, G2_0_4]
+  simp only [C7_7_2_1, mul_pow, C7_7_3, C7_4_3_def, C7_4_4, G2_0_4]
   have : (2 : ℝ≥0) ^ (- (4 * n : ℝ)) ≤ 2 ^ (- (2 * n : ℝ)) := by gcongr <;> norm_num
   grw [this]
   simp only [← pow_mul, mul_assoc]
@@ -1014,11 +1014,16 @@ end TileStructure.Forest
 
 /-! ## Proposition 2.0.4 -/
 
-irreducible_def C2_0_4_base (a : ℕ) : ℝ≥0 := 2 ^ ((3 * 𝕔 + 15 + 5 * (𝕔 / 4)) * a ^ 3)
+@[no_expose] def C2_0_4_base (a : ℕ) : ℝ≥0 := 2 ^ ((3 * 𝕔 + 15 + 5 * (𝕔 / 4)) * a ^ 3)
+
+lemma C2_0_4_base_def (a : ℕ) : C2_0_4_base a = 2 ^ ((3 * 𝕔 + 15 + 5 * (𝕔 / 4)) * a ^ 3) := by rfl
 
 /-- The constant used in `forest_operator`.
 Has value `2 ^ (440 * a ^ 3 - (q - 1) / q * n)` in the blueprint. -/
-irreducible_def C2_0_4 (a : ℕ) (q : ℝ) (n : ℕ) : ℝ≥0 := C2_0_4_base a * 2 ^ (-(q - 1) / q * n)
+@[no_expose] def C2_0_4 (a : ℕ) (q : ℝ) (n : ℕ) : ℝ≥0 := C2_0_4_base a * 2 ^ (-(q - 1) / q * n)
+
+lemma C2_0_4_def (a : ℕ) (q : ℝ) (n : ℕ) :
+    C2_0_4 a q n = C2_0_4_base a * 2 ^ (-(q - 1) / q * n) := by rfl
 
 open scoped Classical in
 theorem forest_operator {n : ℕ} (𝔉 : Forest X n) {f g : X → ℂ}

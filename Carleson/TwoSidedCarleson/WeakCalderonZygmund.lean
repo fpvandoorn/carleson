@@ -33,7 +33,7 @@ Question: -/
 
 /-- The constant used in `nontangential_from_simple`.
 I(F) think the constant needs to be fixed in the blueprint. -/
-irreducible_def C10_2_1 (a : ℕ) : ℝ≥0 := 2 ^ (2 * a)
+@[no_expose] def C10_2_1 (a : ℕ) : ℝ≥0 := 2 ^ (2 * a)
 
 /-- Lemma 10.2.1, formulated differently.
 The blueprint version is basically this after unfolding `HasBoundedWeakType` and rewriting with
@@ -46,7 +46,7 @@ theorem maximal_theorem :
   have : C10_2_1 a = C_weakType_maximalFunction (defaultA a) 1 1 := by
     unfold C_weakType_maximalFunction
     split_ifs with h; swap; · simp at h
-    norm_num [C10_2_1_def, pow_mul']
+    norm_num [C10_2_1, pow_mul']
   rw [this]
   exact hasWeakType_maximalFunction (μ := volume) (p₁ := 1) (p₂ := 1) (by norm_num) le_rfl
 
@@ -1035,14 +1035,14 @@ lemma tsum_volume_czBall3_le (hf : BoundedFiniteSupport f)
   _ ≤ 2 ^ (2 * a) * ((C10_2_1 a) * eLpNorm f 1 volume / α) :=
     mul_le_mul_right (maximal_theorem'' hα hf) _
   _ = 2 ^ (4 * a) / α * eLpNorm f 1 volume := by
-    rw [C10_2_1_def, mul_div_assoc', mul_comm (_ / α), mul_div, ← mul_assoc]; norm_cast; ring_nf
+    rw [C10_2_1, mul_div_assoc', mul_comm (_ / α), mul_div, ← mul_assoc]; norm_cast; ring_nf
 
 /-- Part of Lemma 10.2.5, equation (10.2.22) (finite case). -/
 lemma volume_univ_le (hf : BoundedFiniteSupport f) (hX : ¬GeneralCase f α) (hα : 0 < α) :
     volume (univ : Set X) ≤ 2 ^ (2 * a) / α * eLpNorm f 1 volume := by
   convert maximal_theorem'' hα hf using 1
   · simp_all [GeneralCase]
-  · rw [ENNReal.mul_div_right_comm, C10_2_1_def]; rfl
+  · rw [ENNReal.mul_div_right_comm, C10_2_1]; rfl
 
 /-- Part of Lemma 10.2.5, equation (10.2.23) (general case). -/
 lemma tsum_eLpNorm_czRemainder'_le {hf : BoundedFiniteSupport f} (hX : GeneralCase f α) :
@@ -1064,7 +1064,7 @@ lemma tsum_eLpNorm_czRemainder_le
 /- ### Lemmas 10.2.6 - 10.2.9 -/
 
 /-- The constant `c` introduced below Lemma 10.2.5. -/
-irreducible_def c10_0_3 (a : ℕ) : ℝ≥0 := (2 ^ (a ^ 3 + 12 * a + 4))⁻¹
+@[no_expose] def c10_0_3 (a : ℕ) : ℝ≥0 := (2 ^ (a ^ 3 + 12 * a + 4))⁻¹
 
 open scoped Classical in
 variable (f) in
@@ -1086,7 +1086,7 @@ private lemma six_mul_czRadius_le_of_mem_Ω (hx : x ∈ (Ω f α)ᶜ) (hX : Gene
   revert j; simpa [Ω, hX] using hx
 
 /-- The constant used in `estimate_good`. -/
-irreducible_def C10_2_6 (a : ℕ) : ℝ≥0 := 2 ^ (2 * a ^ 3 + 3 * a + 2) * c10_0_3 a
+@[no_expose] def C10_2_6 (a : ℕ) : ℝ≥0 := 2 ^ (2 * a ^ 3 + 3 * a + 2) * c10_0_3 a
 
 variable (a) in
 /-- Auxiliary constant used in the proofs of `estimate_good`, `estimate_bad` and
@@ -1159,7 +1159,7 @@ lemma estimate_good (hf : BoundedFiniteSupport f) (hα : ⨍⁻ x, ‖f x‖ₑ 
     _ = (C10_2_6 a) / α * eLpNorm f 1 volume := by simp only [C_Ts, C10_2_6]; norm_cast; ring_nf
 
 /-- The constant used in `czOperatorBound`. -/
-irreducible_def C10_2_7 (a : ℕ) : ℝ≥0 := 2 ^ (a ^ 3 + 2 * a + 1) * c10_0_3 a
+@[no_expose] def C10_2_7 (a : ℕ) : ℝ≥0 := 2 ^ (a ^ 3 + 2 * a + 1) * c10_0_3 a
 
 private abbrev czOperatorBoundSummand (hX : GeneralCase f (α' a α)) (i : ℕ) (x : X) : ℝ≥0∞ :=
   C10_2_7 a * α * (((3 * czRadius hX i).toNNReal / nnDist x (czCenter hX i)) ^ (a : ℝ)⁻¹ *
@@ -1220,7 +1220,7 @@ private lemma lemma_10_2_7_bound' (hx : x ∈ (Ω f (α' a α))ᶜ) (hX : Genera
   _ = 2 ^ a ^ 3 * 2 ^ (2 * a + 1) * c10_0_3 a * α * ((ENNReal.ofReal (3 * czRadius hX j) /
         edist x (czCenter hX j)) ^ (a : ℝ)⁻¹ * volume (czBall3 hX j)) / vol x (czCenter hX j) := by
     rw [C_K, show ENNReal.ofNNReal (2 ^ (a : ℝ) ^ 3) = 2 ^ (a ^ 3) by norm_cast]; ring_nf
-  _ = _ := by rw [czOperatorBoundSummand, C10_2_7_def, add_assoc, ← pow_add]; norm_cast
+  _ = _ := by rw [czOperatorBoundSummand, C10_2_7, add_assoc, ← pow_add]; norm_cast
 
 -- Bound used twice in the proof of Lemma 10.2.7
 private lemma lemma_10_2_7_bound (hx : x ∈ (Ω f (α' a α))ᶜ) (hX : GeneralCase f (α' a α)) (j : ℕ)
@@ -1608,7 +1608,7 @@ lemma czOperatorBound_inner_le (ha : 4 ≤ a) (hX : GeneralCase f (α' a α)) {i
     _ = _ := by norm_cast; ring
 
 /-- The constant used in `distribution_czOperatorBound`. -/
-irreducible_def C10_2_8 (a : ℕ) : ℝ≥0 := 2 ^ (a ^ 3 + 9 * a + 4)
+@[no_expose] def C10_2_8 (a : ℕ) : ℝ≥0 := 2 ^ (a ^ 3 + 9 * a + 4)
 
 /-- Lemma 10.2.8 -/
 lemma distribution_czOperatorBound (ha : 4 ≤ a) (hf : BoundedFiniteSupport f)
@@ -1663,7 +1663,7 @@ lemma distribution_czOperatorBound (ha : 4 ≤ a) (hf : BoundedFiniteSupport f)
       congr 4; ring
 
 /-- The constant used in `estimate_bad`. -/
-irreducible_def C10_2_9 (a : ℕ) : ℝ≥0 := 2 ^ (5 * a) / c10_0_3 a + C10_2_8 a
+@[no_expose] def C10_2_9 (a : ℕ) : ℝ≥0 := 2 ^ (5 * a) / c10_0_3 a + C10_2_8 a
 
 /-- Lemma 10.2.9 -/
 lemma estimate_bad (ha : 4 ≤ a) (hr : 0 < r)
@@ -1718,7 +1718,9 @@ lemma estimate_bad (ha : 4 ≤ a) (hr : 0 < r)
 /- ### Lemma 10.0.3 -/
 
 /-- The constant used in `czOperator_weak_1_1`. -/
-irreducible_def C10_0_3 (a : ℕ) : ℝ≥0 := 2 ^ (a ^ 3 + 19 * a)
+@[no_expose] def C10_0_3 (a : ℕ) : ℝ≥0 := 2 ^ (a ^ 3 + 19 * a)
+
+lemma C10_0_3_def (a : ℕ) : C10_0_3 a = 2 ^ (a ^ 3 + 19 * a) := by rfl
 
 /-- Lemma 10.0.3, blueprint form. -/
 lemma estimate_czOperator (ha : 4 ≤ a) (hr : 0 < r) (hf : BoundedFiniteSupport f)

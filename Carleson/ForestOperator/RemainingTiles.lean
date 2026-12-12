@@ -89,7 +89,7 @@ lemma pairwiseDisjoint_𝓙₆ : (𝓙₆ t u₁).PairwiseDisjoint (fun I ↦ (I
 /-- The constant used in `thin_scale_impact`. This is denoted `s₁` in the proof of Lemma 7.6.3.
 Has value `Z * n / (202 * a ^ 3) - 2` in the blueprint. -/
 -- Todo: define this recursively in terms of previous constants
-irreducible_def C7_6_3 (a n : ℕ) : ℝ := Z * n / ((2 * 𝕔 + 2) * a ^ 3) - 2
+@[no_expose] def C7_6_3 (a n : ℕ) : ℝ := Z * n / ((2 * 𝕔 + 2) * a ^ 3) - 2
 
 lemma nonneg_C7_6_3_add_two : 0 ≤ C7_6_3 a n + 2 := by
   simp_rw [C7_6_3, sub_add_cancel]; positivity
@@ -234,7 +234,7 @@ lemma thin_scale_impact' (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ �
   apply (thin_scale_impact hu₁ hu₂ hu h2u hp hJ hd).trans; gcongr; exact Int.floor_le _
 
 /-- The constant used in `square_function_count`. -/
-irreducible_def C7_6_4 (a : ℕ) (s : ℤ) : ℝ≥0 := 2 ^ (14 * (a : ℝ) + 1) * (8 * D ^ (- s)) ^ κ
+@[no_expose] def C7_6_4 (a : ℕ) (s : ℤ) : ℝ≥0 := 2 ^ (14 * (a : ℝ) + 1) * (8 * D ^ (- s)) ^ κ
 
 set_option backward.isDefEq.respectTransparency.types false in
 open Classical in
@@ -696,8 +696,11 @@ lemma e764_postCS (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠ u₂)
       simp_rw [sq, ← inter_indicator_mul, inter_self]
 
 /-- The constant used in `bound_for_tree_projection`. -/
-irreducible_def C7_6_2 (a n : ℕ) : ℝ≥0 :=
+@[no_expose] def C7_6_2 (a n : ℕ) : ℝ≥0 :=
   C2_1_3 a * 2 ^ (21 * a + 5) * 2 ^ (-(𝕔 / ((4 * 𝕔 + 4) * a) * Z * n * κ))
+
+lemma C7_6_2_def (a n : ℕ) :
+    C7_6_2 a n = C2_1_3 a * 2 ^ (21 * a + 5) * 2 ^ (-(𝕔 / ((4 * 𝕔 + 4) * a) * Z * n * κ)) := by rfl
 
 omit [TileStructure Q D κ S o] in
 lemma btp_constant_bound :
@@ -738,7 +741,7 @@ lemma btp_constant_bound :
         · exact one_le_two
         · exact κ_nonneg
         · apply mul_le_mul_of_nonpos_left
-          · rw [show (3 : ℝ) = 2 + 1 by norm_num, ← sub_sub, ← C7_6_3_def, sub_le_iff_le_add]
+          · rw [show (3 : ℝ) = 2 + 1 by norm_num, ← sub_sub, ← C7_6_3, sub_le_iff_le_add]
             exact (Int.lt_floor_add_one _).le
           · rw [neg_mul, Left.neg_nonpos_iff, mul_nonneg_iff_of_pos_left
               (by norm_cast; linarith [seven_le_c])]
@@ -811,7 +814,9 @@ lemma cntp_approxOnCube_eq (hu₁ : u₁ ∈ t) :
 
 /-- The constant used in `correlation_near_tree_parts`.
 Has value `2 ^ (232 * a ^ 3 + 21 * a + 5- 25/(101a) * Z n κ)` in the blueprint. -/
-irreducible_def C7_4_6 (a n : ℕ) : ℝ≥0 := C7_2_1 a * C7_6_2 a n
+@[no_expose] def C7_4_6 (a n : ℕ) : ℝ≥0 := C7_2_1 a * C7_6_2 a n
+
+lemma C7_4_6_def (a n : ℕ) : C7_4_6 a n = C7_2_1 a * C7_6_2 a n := by rfl
 
 /-- Lemma 7.4.6 -/
 lemma correlation_near_tree_parts (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠ u₂) (h2u : 𝓘 u₁ ≤ 𝓘 u₂)

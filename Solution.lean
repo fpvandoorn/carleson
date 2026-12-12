@@ -41,7 +41,7 @@ open scoped NNReal
 `2 ^ (443 * a ^ 3) / (q - 1) ^ 6`, the value used in the blueprint and in `Challenge`. -/
 private lemma coe_C1_0_2 {a : ℕ} {q : ℝ≥0} (hq : q ∈ Ioc 1 2) :
     (C1_0_2 a q : ℝ≥0∞) = 2 ^ (443 * a ^ 3) / (q - 1) ^ 6 := by
-  simp only [C1_0_2, 𝕔, Nat.reduceMul, Nat.reduceAdd, Nat.reduceDiv]
+  simp only [C1_0_2, 𝕔_def, Nat.reduceMul, Nat.reduceAdd, Nat.reduceDiv]
   rw [ENNReal.coe_div]
   · rfl
   · simpa [tsub_eq_zero_iff_le] using hq.1

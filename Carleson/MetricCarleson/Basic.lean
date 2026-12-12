@@ -369,7 +369,7 @@ lemma exists_rat_near_carlesonOperatorIntegrand
     (integrableOn_annulus_of_bounded mf.aestronglyMeasurable nf) hR₁ hR₂ εpos
 
 /-- The constant used in the proof of `int-continuous`. -/
-irreducible_def C3_0_1 (a : ℕ) (R₁ R₂ : ℝ≥0) : ℝ≥0 :=
+@[no_expose] def C3_0_1 (a : ℕ) (R₁ R₂ : ℝ≥0) : ℝ≥0 :=
   2 ^ (a ^ 3) * (2 * R₂ / R₁) ^ a
 
 lemma lintegral_inv_vol_le {R₁ R₂ : ℝ≥0} (hR₁ : 0 < R₁) (hR₂ : R₁ < R₂) :
