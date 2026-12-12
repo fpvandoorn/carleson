@@ -204,7 +204,7 @@ lemma spectral_projection_bound {f : ℝ → ℂ} {n : ℕ} (hmf : AEMeasurable 
     exact OrderTop.le_top _
   rw [← lt_top_iff_ne_top] at hf_L2
   have lift_MemLp : MemLp (liftIoc (2 * π) 0 f) 2 haarAddCircle := by
-    rw [memLp_iff, haarAddCircle_eq_smul_volume,
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, haarAddCircle_eq_smul_volume,
       eLpNorm_smul_measure_of_ne_top (by trivial) _ _ (hmf.aestronglyMeasurable.liftIoc _ _),
       eLpNorm_liftIoc _ _ hmf.aestronglyMeasurable, smul_eq_mul, zero_add]
     apply ENNReal.mul_lt_top _ hf_L2
@@ -818,7 +818,7 @@ lemma eLpNorm_czOperator_restrict_two_three_of_support_subset {g : ℝ → ℂ} 
       (volume.restrict (Ioc 0 (2 * π))) ≤ _
     rw [eLpNorm_const_smul]
     gcongr
-    · simp [enorm]
+    · simp [eNorm]
     have W := integrable_bump_convolution (f := fun x ↦ ‖g x‖) (g := fun x ↦ niceKernel r x)
       hg.norm ?_ ?_ ?_ (r := r) ?_
     · simpa [intervalIntegral.integral_of_le I,
