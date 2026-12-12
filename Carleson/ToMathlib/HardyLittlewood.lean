@@ -191,7 +191,7 @@ theorem MeasureTheory.MemLp.maximalFunction_lt_top (hp₁ : 0 < p) (hu : MemLp u
   have : MemLp (fun x ↦ ‖u x‖ₑ ^ p) ⊤ μ := by
     rw [← toReal_ofReal hp₁.le,
       show ∞ = ∞ / (ENNReal.ofReal p) from ENNReal.top_div_of_ne_top (by finiteness) |>.symm]
-    exact hu.eNorm_rpow_div _
+    exact hu.eNorm_rpow_div (.inl top_ne_zero) ofReal_ne_top
   refine lt_of_le_of_lt maximalFunction_one_le_eLpNormEssSup this.eLpNormEssSup_lt_top
 
 theorem hasStrongType_maximalFunction_top [TopologicalSpace ε] [BorelSpace X] :
@@ -312,7 +312,7 @@ public theorem hasStrongType_maximalFunction
       convert! (hasStrongType_maximalFunction_one (μ := μ) _ (fun x ↦ ‖v x‖ₑ ^ (p₁ : ℝ)) _).2
       · rw [ENNReal.coe_div p₁n]
       · rwa [lt_div_iff₀ hp₁, one_mul]
-      · rw [ENNReal.coe_div p₁n]; exact mlpv.eNorm_rpow_div p₁
+      · rw [ENNReal.coe_div p₁n]; exact mlpv.eNorm_rpow_div (.inr (coe_ne_zero.2 p₁n)) coe_ne_top
     _ = _ := by
       rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
         eLpNorm_eNorm_rpow _ mlpv.aestronglyMeasurable cp₁p,
@@ -334,8 +334,7 @@ theorem hasWeakType_maximalFunction_equal_exponents [BorelSpace X] [SeparableSpa
   have hmb_one : wnorm (maximalFunction μ 𝓑 c r 1 (‖v ·‖ₑ ^ (p : ℝ))) 1 μ
       ≤ ↑A ^ 2 * eLpNorm (fun x ↦ ‖v x‖ₑ ^ (p : ℝ)) 1 μ := by
     apply (hasWeakType_maximalFunction_one (fun x : X ↦ ‖v x‖ₑ ^ (p : ℝ)) _).2
-    convert! MemLp.eNorm_rpow_div mlpv p
-    exact (ENNReal.div_self (coe_ne_zero.mpr p₁n) coe_ne_top).symm
+    exact mlpv.eNorm_rpow (coe_ne_zero.2 p₁n) coe_ne_top
   rw [wnorm_one (by fun_prop)] at hmb_one
   rw [wnorm_eq_iSup_mul_distribution_rpow (by fun_prop) (by simpa using p₁n) coe_ne_top]
   unfold distribution at hmb_one ⊢
