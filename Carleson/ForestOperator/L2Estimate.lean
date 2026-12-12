@@ -660,7 +660,7 @@ lemma boundary_geometric_series :
       have sjs : s J ≤ S := scale_mem_Icc.2
       have ssj : (S - s J).toNat = S - s J := Int.toNat_sub_of_le sjs
       let f : Icc (s J) S → Icc 0 (S - s J).toNat := fun ⟨k, bk⟩ ↦
-        ⟨(k - s J).toNat, by rw [mem_Icc] at bk; simp [bk]⟩
+        ⟨(k - s J).toNat, by rw [mem_Icc] at bk; simp; lia⟩
       have bijf : Bijective f := by
         rw [Fintype.bijective_iff_surjective_and_card]; constructor
         · rintro ⟨k', bk'⟩; use ⟨k' + s J, by rw [mem_Icc] at bk' ⊢; lia⟩; simp [f]
@@ -868,7 +868,7 @@ private lemma eLpNorm_two_cS_bound_le : eLpNorm (cS_bound t u f) 2 volume ≤
 
 /- TODO: PR next to `Complex.norm_real` -/
 @[simp 1100, norm_cast]
- protected lemma Complex.enorm_real (x : ℝ) : ‖(x : ℂ)‖ₑ = ‖x‖ₑ := by simp [enorm]
+ protected lemma Complex.enorm_real (x : ℝ) : ‖(x : ℂ)‖ₑ = ‖x‖ₑ := by simp [eNorm]
 
 /-- Lemma 7.2.1. -/
 lemma tree_projection_estimate
