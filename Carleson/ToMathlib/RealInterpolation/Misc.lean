@@ -200,8 +200,8 @@ lemma d_ne_zero_aux₃ {b₀ c₀ b₁ c₁ : ℝ} (hC₀ : 0 < C₀) (hC₁ : 0
     (C₀ ^ c₀ * (eLpNorm f p μ ^ p.toReal) ^ b₀) /
     (C₁ ^ c₁ * (eLpNorm f p μ ^ p.toReal) ^ b₁) ≠ 0 := by
   refine ENNReal.div_ne_zero.mpr ⟨?_, ?_⟩
-  · apply d_ne_zero_aux₂ <;> try assumption
-  · apply d_ne_top_aux₃ <;> try assumption
+  · apply d_ne_zero_aux₂ <;> assumption
+  · apply d_ne_top_aux₃ <;> assumption
 
 lemma d_ne_top_aux₄ {b₀ c₀ b₁ c₁ : ℝ} (hC₀ : 0 < C₀) (hC₁ : 0 < C₁) (hF : eLpNorm f p μ ∈ Ioo 0 ⊤) :
     (C₀ ^ c₀ * (eLpNorm f p μ ^ p.toReal) ^ b₀) /

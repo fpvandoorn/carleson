@@ -546,7 +546,7 @@ lemma simplify_factor₀ {D : ℝ≥0∞}
       repeat rw [← ENNReal.rpow_add] <;> try positivity
       · congr 1
         · congr 1
-          · rw [eq_exponents₀] <;> try assumption
+          · rw [eq_exponents₀] <;> assumption
           · rw [neg_mul, eq_exponents₁ (t := t)] <;> try assumption
             ring_nf
         · congr 1
@@ -602,8 +602,8 @@ lemma simplify_factor₁ {D : ℝ≥0∞}
       repeat rw [← ENNReal.rpow_add]
       · rw [neg_mul]
         congr 3
-        · rw [eq_exponents₆] <;> try assumption
-        · rw [eq_exponents₅] <;> try assumption
+        · rw [eq_exponents₆] <;> assumption
+        · rw [eq_exponents₅] <;> assumption
         · rw [mul_assoc, mul_assoc, ← mul_add, eq_exponents₈, neg_mul,
             eq_exponents₇ (ht := ht)] <;> try assumption
           rw [← mul_add, ← add_mul, add_comm, ← preservation_interpolation ht hp₀.1 hp₁.1 hp,
@@ -883,7 +883,7 @@ lemma combine_estimates₁ {A : ℝ≥0} (hA : 0 < A)
     rw [eLpNorm_eq_eLpNorm' q_ne_zero q_ne_top (h₂T hf), eLpNorm', one_div,
       ENNReal.rpow_inv_rpow q'pos.ne']
   _ ≤ _ := by
-    apply combine_estimates₀ (hT := hT) (p := p) <;> try assumption
+    apply combine_estimates₀ (hT := hT) (p := p) <;> assumption
   _ = _ := by
     repeat rw [ENNReal.mul_rpow_of_nonneg _ _ q'pos.le]
     rw [ENNReal.ofReal_mul' q'pos.le]
@@ -1007,7 +1007,7 @@ lemma exists_hasStrongType_real_interpolation_aux {p₀ p₁ q₀ q₁ p q : ℝ
   have hq₁ : 0 < q₁ := pos_of_rb_Ioc hp₁
   rcases (eq_zero_or_pos (eLpNorm f p μ)) with hF | hF
   · refine le_of_eq_of_le ?_ zero_le
-    apply exists_hasStrongType_real_interpolation_aux₀ (hp := hp) (hq := hq) <;> try assumption
+    apply exists_hasStrongType_real_interpolation_aux₀ (hp := hp) (hq := hq) <;> assumption
   · let spf := spf_ch (toReal_mem_Ioo ht) hq₀q₁ hp₀.1 hq₀ hp₁.1 hq₁ hp₀p₁.ne hC₀ hC₁ ⟨hF, hf.eLpNorm_lt_top⟩
     apply combine_estimates₁ <;> try assumption
     on_goal 1 => unfold spf
@@ -1068,7 +1068,7 @@ lemma exists_hasStrongType_real_interpolation_aux₁ {f : α → E₁}
       · rw [lintegral_rpow_of_gt_abs, sub_add_cancel, ENNReal.ofReal_div_of_pos,
             div_eq_mul_inv, ← ofReal_inv_of_pos, ← ENNReal.ofReal_rpow_of_pos] <;> try positivity
         · rw [← mul_assoc, simplify_factor₄ (ht := ht) (hC₁ := hC₁) (hq₀' := hq₀q₁.ne_top)]
-            <;> try assumption
+            <;> assumption
         · linarith
       · split_ifs with is_q₁top
         · rw [mul_zero, mul_zero]
@@ -1078,7 +1078,7 @@ lemma exists_hasStrongType_real_interpolation_aux₁ {f : α → E₁}
           lintegral_Ioi_rpow_of_lt_abs, sub_add_cancel, ENNReal.ofReal_div_of_pos,
             div_eq_mul_inv, ← ofReal_inv_of_pos, ← ENNReal.ofReal_rpow_of_pos] <;> try positivity
           · rw [← mul_assoc, simplify_factor₅ (hC₀ := hC₀) (ht := ht) (q₀ := q₀) (q₁ := q₁)
-              (p₀ := p₀) (p₁ := p₁)] <;> try assumption
+              (p₀ := p₀) (p₁ := p₁)] <;> assumption
           · rw [abs_of_neg] <;> linarith
           · rw [abs_of_neg] <;> linarith
           · linarith
@@ -1117,7 +1117,7 @@ lemma exists_hasStrongType_real_interpolation_aux₂ {f : α → E₁}
   have p_eq_p₀ : p = p₀ := (interp_exp_eq hp₀p₁ ht hp).symm
   rcases (eq_zero_or_pos (eLpNorm f p μ)) with hF | snorm_pos
   · refine le_of_eq_of_le ?_ zero_le
-    apply exists_hasStrongType_real_interpolation_aux₀ (hp := hp) (hq := hq) <;> try assumption
+    apply exists_hasStrongType_real_interpolation_aux₀ (hp := hp) (hq := hq) <;> assumption
   · have hF : eLpNorm f p μ ∈ Ioo 0 ⊤ := ⟨snorm_pos, hf.eLpNorm_lt_top⟩
     have M_pos : 0 < M := toReal_pos (d_pos hC₀ hC₁ hF).ne' (d_ne_top hC₀ hC₁ hF)
     have coe_q : ENNReal.ofReal q.toReal = q :=
@@ -1274,7 +1274,7 @@ lemma exists_hasStrongType_real_interpolation_aux₄ {p₀ p₁ q₀ q₁ p q : 
     _ ≤ q ^ q.toReal⁻¹ * (ENNReal.ofReal |q.toReal - q₀.toReal|⁻¹ * (if q₀ = ⊤ then 0 else 1) +
         ENNReal.ofReal |q.toReal - q₁.toReal|⁻¹ * (if q₁ = ⊤ then 0 else 1)) ^ q.toReal⁻¹ *
         ↑C₀ ^ ((1 - t).toReal) * ↑C₁ ^ t.toReal * eLpNorm f p μ := by
-      apply exists_hasStrongType_real_interpolation_aux₃ <;> try assumption
+      apply exists_hasStrongType_real_interpolation_aux₃ <;> assumption
     _ = _ := by
       rw [p_eq_p₀]
       congr 4
@@ -1290,7 +1290,7 @@ lemma exists_hasStrongType_real_interpolation_aux₄ {p₀ p₁ q₀ q₁ p q : 
         · rw [toReal_inv]
   · rcases (lt_or_gt_of_ne are_ps_eq) with p₀lt_p₁ | p₁lt_p₀
     · rw [hM]
-      apply exists_hasStrongType_real_interpolation_aux <;> try assumption
+      apply exists_hasStrongType_real_interpolation_aux <;> assumption
     · have (a b c d e f : ℝ≥0∞) : a * b * c * d * e * f = a * b * c * e * d * f := by ring
       rw [hM, this, add_comm]
       have hp' := switch_exponents ht hp
