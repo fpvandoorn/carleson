@@ -46,8 +46,8 @@ lemma ae_tendsto_zero_of_distribution_le {α : Type*} {m : MeasurableSpace α} {
     rw [ENNReal.tsum_mul_right, ENNReal.tsum_mul_right, ENNReal.tsum_geometric,
       ← ofReal_one, ← ofReal_sub, ← ofReal_inv_of_pos (by norm_num),
       ← ofReal_mul' (by norm_num)]
-    conv => pattern ENNReal.ofReal _; ring_nf; rw [ofReal_one]
-    · rw [one_mul]
+    · conv => pattern ENNReal.ofReal _; ring_nf; rw [ofReal_one]
+      rw [one_mul]
     norm_num
   have h' : ∀ (δ: NNReal), ∀ (ε : NNReal), ∃ N₀, 0 < δ → 0 < ε →
       distribution (fun x ↦ ⨆ N > N₀, ‖f x - F N x‖ₑ) δ μ ≤ ε := by

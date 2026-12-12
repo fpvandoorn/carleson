@@ -151,21 +151,15 @@ lemma eLorentzNorm'_eq (p_nonzero : p ≠ 0) (p_ne_top : p ≠ ⊤) {f : α → 
       lintegral_withDensity_eq_lintegral_mul₀ (by fun_prop) (by fun_prop)]
   congr 1
   simp only [ENNReal.toReal_inv, Pi.smul_apply, smul_eq_mul, eNorm_eq_self]
-  conv =>
-    lhs
-    congr
-    rfl
-    intro t
+  conv_lhs =>
+    enter [2, t]
     simp
     rw [ENNReal.mul_rpow_of_nonneg _ _ (by simp),
         ENNReal.rpow_inv_rpow (ENNReal.toReal_ne_zero.mpr ⟨q_zero, q_top⟩),
         ENNReal.mul_rpow_of_nonneg _ _ (by simp),
         ← mul_assoc, ← mul_assoc, mul_comm _ p, mul_assoc p, ← ENNReal.rpow_neg_one]
-  conv =>
-    rhs
-    congr
-    rfl
-    intro t
+  conv_rhs =>
+    enter [2, t]
     simp
     rw [ENNReal.mul_rpow_of_nonneg _ _ (by simp),
         ← ENNReal.rpow_mul, ← ENNReal.rpow_neg_one, ← mul_assoc]

@@ -279,7 +279,7 @@ lemma integrableOn_annulus_of_bounded (mf : AEStronglyMeasurable f volume)
 lemma integrableOn_coi_inner_annulus' (nf : IntegrableOn f (Annulus.oo x R₁ R₂)) (hR₁ : 0 < R₁) :
     IntegrableOn (fun y ↦ K x y * f y * exp (I * θ y)) (Annulus.oo x R₁ R₂) := by
   simp_rw [mul_assoc]; refine integrableOn_K_mul ?_ _ hR₁ fun y my ↦ ?_
-  · conv => congr; ext y; rw [mul_comm]
+  · conv => enter [1, y]; rw [mul_comm]
     rw [IntegrableOn]
     apply nf.bdd_mul (c := 1)
     · exact ((Complex.measurable_ofReal.comp (by fun_prop)).const_mul I).cexp.aestronglyMeasurable

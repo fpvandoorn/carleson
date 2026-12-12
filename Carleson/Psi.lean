@@ -579,10 +579,7 @@ lemma _root_.Bornology.IsBounded.exists_bound_of_norm_Ks
     ∃ C, 0 ≤ C ∧ ∀ x y, x ∈ A → ‖Ks s x y‖ ≤ C := by
   obtain x₀ : X := Classical.choice (by infer_instance)
   obtain ⟨r₀, hr₀, h⟩ := hA.subset_closedBall_lt 0 x₀
-  use ?_; constructor; swap -- let Lean fill in the value of the ugly constant
-  · intro x y hx
-    convert norm_Ks_le_of_dist_le hr₀ (h hx) s
-  · positivity
+  exact ⟨_, by positivity, fun x y hx ↦ norm_Ks_le_of_dist_le hr₀ (h hx) s⟩
 
 -- Needed to prove `ψ_ineq`
 private lemma enorm_ψ_sub_ψ_le_two {r s : ℝ} : ‖ψ r - ψ s‖ₑ ≤ 2 := by

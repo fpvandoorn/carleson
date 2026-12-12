@@ -178,8 +178,8 @@ lemma Function.Periodic.uniformContinuous_of_continuous {f : ℝ → ℂ} {T : �
   have hyb: f y = f (y - n • T) := (hp.sub_zsmul_eq n).symm
   rw [hxa, hyb]
   apply h (x - n • T) _ (y - n • T)
-  on_goal 1 => rw [dist_eq, abs_lt] at hxy
-  constructor <;> linarith [ha.1, ha.2]
+  · rw [dist_eq, abs_lt] at hxy
+    constructor <;> linarith [ha.1, ha.2]
   · rw [dist_eq,zsmul_eq_mul, sub_sub_sub_cancel_right, ← dist_eq]
     exact hxy.trans_le (min_le_left ..)
   · constructor <;> linarith [ha.1, ha.2]

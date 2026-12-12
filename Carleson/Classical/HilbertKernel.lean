@@ -265,7 +265,7 @@ lemma Hilbert_kernel_regularity {x y y' : ℝ} :
           simp
         _ ≤ 2 ^ 6 * (1 / |y|) * (|y - 1| / |y|) := by
           apply Hilbert_kernel_regularity_main_part
-          constructor
+          · aesop
           all_goals linarith
         _ ≤ 2 ^ 6 * (1 / |y|) * (|y - y'| / |y|) := by
           gcongr 2 ^ 6 * (1 / |y|) * (?_ / |y|)
@@ -282,7 +282,7 @@ lemma Hilbert_kernel_regularity {x y y' : ℝ} :
         _ = ‖k (-y') - k (-1)‖ := by rw [norm_sub_rev]
         _ ≤ 2 ^ 6 * (1 / |y'|) * (|y' - 1| / |y'|) := by
           apply Hilbert_kernel_regularity_main_part
-          constructor
+          · aesop
           all_goals linarith
         _ = 2 ^ 6 * (1 / y') * ((1 - y') / y') := by
           congr

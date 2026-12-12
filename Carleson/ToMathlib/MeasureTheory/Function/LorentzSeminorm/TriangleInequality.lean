@@ -194,35 +194,16 @@ lemma eLorentzNorm'_eq_lintegral_lorentz_helper_mul (p_ne_zero : p ≠ 0) (p_ne_
   unfold lorentz_helper
   simp only [Algebra.smul_mul_assoc]
   rw [eLpNorm_const_smul''' (by fun_prop), Pi.mul_def]
-  conv =>
-    rhs
-    congr
-    rfl
-    congr
-    intro t
+  conv_rhs =>
+    enter [2, 1, t]
     rw [mul_comm]
-    congr
+    enter [1]
     rw [← ENNReal.rpow_one (_ * rearrangement _ _ _)]
-  conv =>
-    rhs
-    congr
-    rfl
-    congr
-    intro t
-    rw [← ENNReal.rpow_add_of_nonneg, add_sub_cancel]
-    rfl
-    exact zero_le_one
-    tactic =>
-      simp only [sub_nonneg]
-      rw [← ENNReal.ofReal_le_iff_le_toReal q_ne_top]
-      simpa
-  conv =>
-    rhs
-    congr; rfl
-    congr
-    intro t
-    congr
-    rw [← eNorm_eq_self (_ * _)]
+  conv_rhs =>
+    enter [2, 1, t]
+    rw [← ENNReal.rpow_add_of_nonneg _ _ zero_le_one
+      (by simpa using ENNReal.toReal_mono q_ne_top hq), add_sub_cancel]
+  conv_rhs => enter [2, 1, t, 1]; rw [← eNorm_eq_self (_ * _)]
   rw [eLpNorm_eNorm_rpow _ (by fun_prop) (ENNReal.toReal_pos (by aesop) q_ne_top)]
   rw [one_mul, ENNReal.ofReal_toReal q_ne_top]
   rw [← eLorentzNorm'_eq' p_ne_zero p_ne_top, ← ENNReal.rpow_add_of_add_pos f_ne_top _ _ (by simp)]

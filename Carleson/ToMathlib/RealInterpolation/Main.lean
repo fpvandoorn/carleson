@@ -1067,7 +1067,7 @@ lemma exists_hasStrongType_real_interpolation_aux₁ {f : α → E₁}
       congr 3
       · rw [lintegral_rpow_of_gt_abs, sub_add_cancel, ENNReal.ofReal_div_of_pos,
             div_eq_mul_inv, ← ofReal_inv_of_pos, ← ENNReal.ofReal_rpow_of_pos] <;> try positivity
-        rw [← mul_assoc, simplify_factor₄ (ht := ht) (hC₁ := hC₁) (hq₀' := hq₀q₁.ne_top)]
+        · rw [← mul_assoc, simplify_factor₄ (ht := ht) (hC₁ := hC₁) (hq₀' := hq₀q₁.ne_top)]
             <;> try assumption
         · linarith
       · split_ifs with is_q₁top
@@ -1077,8 +1077,8 @@ lemma exists_hasStrongType_real_interpolation_aux₁ {f : α → E₁}
           rw [mul_one, mul_one, setLIntegral_congr Ioi_ae_eq_Ici.symm,
           lintegral_Ioi_rpow_of_lt_abs, sub_add_cancel, ENNReal.ofReal_div_of_pos,
             div_eq_mul_inv, ← ofReal_inv_of_pos, ← ENNReal.ofReal_rpow_of_pos] <;> try positivity
-          rw [← mul_assoc, simplify_factor₅ (hC₀ := hC₀) (ht := ht) (q₀ := q₀) (q₁ := q₁) (p₀ := p₀)
-              (p₁ := p₁)] <;> try assumption
+          · rw [← mul_assoc, simplify_factor₅ (hC₀ := hC₀) (ht := ht) (q₀ := q₀) (q₁ := q₁)
+              (p₀ := p₀) (p₁ := p₁)] <;> try assumption
           · rw [abs_of_neg] <;> linarith
           · rw [abs_of_neg] <;> linarith
           · linarith
