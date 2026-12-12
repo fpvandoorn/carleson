@@ -415,9 +415,7 @@ lemma btp_expansion (hf : BoundedCompactSupport f) :
         ENNReal.ofReal_toReal Vlt.ne]; congr
       rw [integral_norm_eq_lintegral_eNorm hf.aestronglyMeasurable.adjointCarlesonSum.restrict]
       apply Real.eNorm_toReal
-      rw [← lt_top_iff_ne_top,
-        ← eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable.adjointCarlesonSum.restrict]
-      exact hf.adjointCarlesonSum.restrict.memLp 1
+      exact hf.adjointCarlesonSum.restrict.integrable.hasFiniteIntegral.ne
     _ = _ := by
       congr! with J mJ
       rw [setLIntegral_const, setLAverage_eq, ENNReal.div_eq_inv_mul, mul_pow, ← mul_rotate, sq,
