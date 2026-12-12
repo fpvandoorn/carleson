@@ -22,7 +22,7 @@ namespace TileStructure.Forest
 
 /-- The constant used in `local_dens1_tree_bound`.
 Has value `2 ^ (101 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_3_2 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 1) * a ^ 3)
+@[no_expose] def C7_3_2 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 1) * a ^ 3)
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Part 1 of Lemma 7.3.2. -/
@@ -177,7 +177,7 @@ lemma local_dens1_tree_bound (hu : u ∈ t) (hL : L ∈ 𝓛 (t u)) :
 
 /-- The constant used in `local_dens2_tree_bound`.
 Has value `2 ^ (201 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_3_3 (a : ℕ) : ℝ≥0 := 2 ^ ((2 * 𝕔 + 1) * (a : ℝ) ^ 3)
+@[no_expose] def C7_3_3 (a : ℕ) : ℝ≥0 := 2 ^ ((2 * 𝕔 + 1) * (a : ℝ) ^ 3)
 
 private lemma le_C7_3_3_exponent (ha : 4 ≤ a) (b : ℕ) (hb : b ≤ 16) :
     2 * 𝕔 * a ^ 3 + b * a ≤ (2 * 𝕔 + 1) * a ^ 3 := by
@@ -270,7 +270,9 @@ lemma local_dens2_tree_bound (hu : u ∈ t) (hJ : J ∈ 𝓙 (t u)) :
 
 /-- The constant used in `density_tree_bound1` and `adjoint_tree_estimate`.
 Has value `2 ^ (181 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_3_1_1 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 6 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3)
+@[no_expose] def C7_3_1_1 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 6 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3)
+
+lemma C7_3_1_1_def (a : ℕ) : C7_3_1_1 a = 2 ^ ((𝕔 + 6 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3) := by rfl
 
 -- Main bound in the proof of Lemma 7.3.1
 private lemma eLpNorm_approxOnCube_two_le {C : Set (Grid X)}
@@ -294,7 +296,7 @@ private lemma eLpNorm_approxOnCube_two_le {C : Set (Grid X)}
     by_cases hx : x ∈ (J : Set X)
     · rw [indicator_of_mem hx]; exact integral_nonneg (fun _ ↦ by simp)
     · rw [indicator_of_notMem hx]
-  simp_rw [Real.enorm_eq_ofReal (this _)]
+  simp_rw [Real.eNorm_eq_ofReal (this _)]
   calc
     _ = ∫⁻ x, (∑ J ∈ Finset.univ.filter (· ∈ C),
           ENNReal.ofReal ((J : Set X).indicator (fun _ ↦ ⨍ y in J, ‖f y‖) x)) ^ 2 := by
@@ -354,15 +356,15 @@ private lemma eLpNorm_approxOnCube_two_le {C : Set (Grid X)}
       rw [← lintegral_inter_add_sdiff _ (J : Set X) hs]
       suffices ∫⁻ x in J \ s, ‖f x‖ₑ = 0 by rw [this, add_zero]; simp_rw [mul_one]
       rw [setLIntegral_eq_zero_iff' (coeGrid_measurable.diff hs)
-        hf.restrict.aestronglyMeasurable.enorm]
-      exact Eventually.of_forall (fun x hx ↦ by rw [h2f x hx.2, enorm_zero])
+        hf.restrict.aestronglyMeasurable.eNorm]
+      exact Eventually.of_forall (fun x hx ↦ by rw [h2f x hx.2, eNorm_zero])
     _ ≤ ∑ J ∈ Finset.univ.filter (· ∈ C),
           ((∫⁻ y in J ∩ s, ‖f y‖ₑ ^ 2) ^ (1 / 2 : ℝ) * (∫⁻ y in J ∩ s, 1) ^ (1 / 2 : ℝ)) ^ 2 /
           volume (J : Set X) := by
       refine Finset.sum_le_sum fun J hJ ↦ ENNReal.div_le_div_right (pow_le_pow_left' ?_ 2) _
       simpa using ENNReal.lintegral_mul_le_Lp_mul_Lq (f := (‖f ·‖ₑ)) (g := 1)
         (volume.restrict (J ∩ s)) ((Real.holderConjugate_iff (p := 2) (q := 2)).mpr (by norm_num))
-        hf.restrict.aestronglyMeasurable.enorm aemeasurable_const
+        hf.restrict.aestronglyMeasurable.eNorm aemeasurable_const
     _ = ∑ J ∈ Finset.univ.filter (· ∈ C), (∫⁻ y in J ∩ s, ‖f y‖ₑ ^ 2) ^ (1 / (2 : ℝ) * 2) *
           volume (J ∩ s) ^ (1 / (2 : ℝ) * 2) / volume (J : Set X) := by
       simp_rw [setLIntegral_one, mul_pow, ENNReal.rpow_mul]; norm_cast
@@ -452,7 +454,7 @@ private lemma density_tree_bound_aux (hf : BoundedCompactSupport f)
     _ = C7_2_1 a * 2 ^ (((𝕔 / 2 : ℕ) + (1 : ℝ)) * a ^ 3) * dens₁ ((fun x ↦ t.𝔗 x) u) ^ (2 : ℝ)⁻¹
           * c * eLpNorm f 2 volume * eLpNorm g 2 volume := by ring
     _ = _ := by
-      rw [C7_2_1, C7_3_1_1, ENNReal.coe_pow, ← ENNReal.rpow_natCast]
+      rw [C7_2_1_def, C7_3_1_1, ENNReal.coe_pow, ← ENNReal.rpow_natCast]
       congr
       simp only [ENNReal.coe_ofNat, Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat, Nat.cast_pow,
         ENNReal.coe_pow, ← ENNReal.rpow_natCast]
@@ -474,7 +476,9 @@ lemma density_tree_bound1 (hf : BoundedCompactSupport f)
 
 /-- The constant used in `density_tree_bound2` and `indicator_adjoint_tree_estimate`.
 Has value `2 ^ (282 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_3_1_2 (a : ℕ) : ℝ≥0 := 2 ^ ((2 * 𝕔 + 7 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3)
+@[no_expose] def C7_3_1_2 (a : ℕ) : ℝ≥0 := 2 ^ ((2 * 𝕔 + 7 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3)
+
+lemma C7_3_1_2_def (a : ℕ) : C7_3_1_2 a = 2 ^ ((2 * 𝕔 + 7 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3) := by rfl
 
 /-- Second part of Lemma 7.3.1. -/
 lemma density_tree_bound2

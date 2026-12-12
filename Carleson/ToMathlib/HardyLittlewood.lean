@@ -69,9 +69,9 @@ private def T (i : ι) (u : X → ε) := ⨍⁻ (y : X) in ball (c i) (r i), ‖
 variable [TopologicalSpace ε'] [ESeminormedAddMonoid ε'] [MeasurableSpace ε'] [BorelSpace ε'] in
 private lemma T.add_le {i} {f g : X → ε'} (hf : AEMeasurable f μ) :
     ‖T μ c r i (f + g)‖ₑ ≤ ‖T μ c r i f‖ₑ + ‖T μ c r i g‖ₑ := by
-  simp only [T, Pi.add_apply, enorm_eq_self]
+  simp only [T, Pi.add_apply, eNorm_eq_self]
   rw [← laverage_add_left (by fun_prop)]
-  exact laverage_mono (fun x ↦ enorm_add_le (f x) (g x))
+  exact laverage_mono (fun x ↦ eNorm_add_le (f x) (g x))
 
 -- move to `ENNReal.Basic` or similar
 lemma NNReal.smul_ennreal_eq_mul (x : ℝ≥0) (y : ℝ≥0∞) : x • y = x * y := rfl
@@ -79,7 +79,7 @@ lemma NNReal.smul_ennreal_eq_mul (x : ℝ≥0) (y : ℝ≥0∞) : x • y = x * 
 private lemma T.smul [SMul ℝ≥0 ε] [ENormSMulClass ℝ≥0 ε] {c r} {i : ι} {d : ℝ≥0} :
     T μ c r i (d • u) = d • T μ c r i u := by
   simp [T, NNReal.smul_ennreal_eq_mul,
-    laverage_const_mul (by finiteness), enorm_smul]
+    laverage_const_mul (by finiteness), eNorm_smul]
 
 section MeasureBiUnionBall
 
@@ -107,7 +107,7 @@ theorem measure_biUnion_le_lintegral_aux [OpensMeasurableSpace X] [SeparableSpac
     _ ≤ l * ∑' i : B, μ (ball (c i) (2 ^ 2 * r i)) :=
       mul_right_mono <| measure_biUnion_le μ this fun i ↦ ball (c i) (2 ^ 2 * r i)
     _ ≤ l * ∑' i : B, A ^ 2 * μ (ball (c i) (r i)) := by
-      refine mul_right_mono <| ENNReal.tsum_le_tsum (fun i ↦ ?_)
+      refine mul_right_mono <| tsum_le_tsum (fun i ↦ ?_)
       rw [sq, sq, mul_assoc, mul_assoc]
       apply (measure_ball_two_le_same (c i) (2 * r i)).trans
       gcongr; exact measure_ball_two_le_same (c i) (r i)
@@ -176,7 +176,7 @@ public theorem maximalFunction_one_le_eLpNormEssSup :
       fun _x ↦ ⨍⁻ _ in ball (c i) (r i), eLpNormEssSup u μ ∂μ := by
       simp_rw [maximalFunction, inv_one, ENNReal.rpow_one]
       gcongr
-      exact MeasureTheory.enorm_ae_le_eLpNormEssSup u μ
+      exact MeasureTheory.eNorm_ae_le_eLpNormEssSup u μ
     _ ≤ ⨆ i ∈ 𝓑, (ball (c i) (r i)).indicator (x := x) fun _ ↦ eLpNormEssSup u μ := by
       gcongr; apply setLaverage_const_le
     _ ≤ ⨆ i ∈ 𝓑, eLpNormEssSup u μ := by gcongr; apply indicator_le_self
@@ -191,7 +191,7 @@ theorem MeasureTheory.MemLp.maximalFunction_lt_top (hp₁ : 0 < p) (hu : MemLp u
   have : MemLp (fun x ↦ ‖u x‖ₑ ^ p) ⊤ μ := by
     rw [← toReal_ofReal hp₁.le,
       show ∞ = ∞ / (ENNReal.ofReal p) from ENNReal.top_div_of_ne_top (by finiteness) |>.symm]
-    exact hu.enorm_rpow_div _
+    exact hu.eNorm_rpow_div (.inl top_ne_zero) ofReal_ne_top
   refine lt_of_le_of_lt maximalFunction_one_le_eLpNormEssSup this.eLpNormEssSup_lt_top
 
 theorem hasStrongType_maximalFunction_top [TopologicalSpace ε] [BorelSpace X] :
@@ -209,7 +209,7 @@ theorem hasWeakType_maximalFunction_one [TopologicalSpace ε] [BorelSpace X] [Se
   refine ⟨by fun_prop, ?_⟩
   let Bₗ (ℓ : ℝ≥0∞) := { (c, r) | ∫⁻ y in (ball c r), ‖f y‖ₑ ∂μ ≥ ℓ * μ (ball c r) }
   simp only [wnorm_one measurable_maximalFunction.aestronglyMeasurable,
-    eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable, iSup_le_iff]
+    eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable, iSup_le_iff]
   intro t
   refine le_trans ?_ (measure_biUnion_le_lintegral (𝓑 := Bₗ t) (c := (·.1)) (r := (·.2)) (l := t)
     (u := fun x ↦ ‖f x‖ₑ) ?_)
@@ -302,8 +302,8 @@ public theorem hasStrongType_maximalFunction
   have p₁n : p₁ ≠ 0 := by exact_mod_cast cp₁p.ne'
   conv_lhs =>
     enter [1, x]
-    rw [maximalFunction_eq_maximalFunction_one_rpow cp₁p, ← enorm_eq_self (maximalFunction ..)]
-  rw [eLpNorm_enorm_rpow _ measurable_maximalFunction.aestronglyMeasurable (by positivity),
+    rw [maximalFunction_eq_maximalFunction_one_rpow cp₁p, ← eNorm_eq_self (maximalFunction ..)]
+  rw [eLpNorm_eNorm_rpow _ measurable_maximalFunction.aestronglyMeasurable (by positivity),
     ENNReal.ofReal_inv_of_pos cp₁p,
     ENNReal.ofReal_coe_nnreal, ← div_eq_mul_inv, ← ENNReal.coe_div p₁n]
   calc
@@ -312,10 +312,10 @@ public theorem hasStrongType_maximalFunction
       convert! (hasStrongType_maximalFunction_one (μ := μ) _ (fun x ↦ ‖v x‖ₑ ^ (p₁ : ℝ)) _).2
       · rw [ENNReal.coe_div p₁n]
       · rwa [lt_div_iff₀ hp₁, one_mul]
-      · rw [ENNReal.coe_div p₁n]; exact mlpv.enorm_rpow_div p₁
+      · rw [ENNReal.coe_div p₁n]; exact mlpv.eNorm_rpow_div (.inr (coe_ne_zero.2 p₁n)) coe_ne_top
     _ = _ := by
       rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
-        eLpNorm_enorm_rpow _ mlpv.aestronglyMeasurable cp₁p,
+        eLpNorm_eNorm_rpow _ mlpv.aestronglyMeasurable cp₁p,
         ENNReal.ofReal_coe_nnreal, ENNReal.div_mul_cancel (by positivity) (by simp),
         ENNReal.rpow_rpow_inv (by positivity), ← ENNReal.coe_rpow_of_nonneg _ (by positivity),
         C2_0_6]
@@ -334,12 +334,11 @@ theorem hasWeakType_maximalFunction_equal_exponents [BorelSpace X] [SeparableSpa
   have hmb_one : wnorm (maximalFunction μ 𝓑 c r 1 (‖v ·‖ₑ ^ (p : ℝ))) 1 μ
       ≤ ↑A ^ 2 * eLpNorm (fun x ↦ ‖v x‖ₑ ^ (p : ℝ)) 1 μ := by
     apply (hasWeakType_maximalFunction_one (fun x : X ↦ ‖v x‖ₑ ^ (p : ℝ)) _).2
-    convert! MemLp.enorm_rpow_div mlpv p
-    exact (ENNReal.div_self (coe_ne_zero.mpr p₁n) coe_ne_top).symm
+    exact mlpv.eNorm_rpow (coe_ne_zero.2 p₁n) coe_ne_top
   rw [wnorm_one (by fun_prop)] at hmb_one
   rw [wnorm_eq_iSup_mul_distribution_rpow (by fun_prop) (by simpa using p₁n) coe_ne_top]
   unfold distribution at hmb_one ⊢
-  simp only [enorm_eq_self, iSup_le_iff, coe_toReal] at hmb_one ⊢
+  simp only [eNorm_eq_self, iSup_le_iff, coe_toReal] at hmb_one ⊢
   intro t
   by_cases ht : t = 0
   · rw [ht]; simp
@@ -349,7 +348,7 @@ theorem hasWeakType_maximalFunction_equal_exponents [BorelSpace X] [SeparableSpa
     · exact (coe_rpow_of_ne_zero ht p).symm
     · rw [rpow_inv_rpow (NNReal.coe_ne_zero.mpr p₁n)]
       congr; ext x; rw [coe_rpow_of_ne_zero ht ↑p]; exact (lt_rpow_inv_iff cp)
-    · rw [eLpNorm_enorm_rpow v mlpv.aestronglyMeasurable cp,
+    · rw [eLpNorm_eNorm_rpow v mlpv.aestronglyMeasurable cp,
         ENNReal.mul_rpow_of_nonneg _ _ NNReal.zero_le_coe,
         div_eq_mul_inv, rpow_mul, rpow_inv_rpow (NNReal.coe_ne_zero.mpr p₁n), rpow_two,
         ofReal_coe_nnreal, one_mul]
@@ -387,7 +386,7 @@ theorem maximalFunction_ae_lt_top [BorelSpace X] [ProperSpace X] [IsFiniteMeasur
     [μ.IsOpenPosMeasure] {p₁ p₂ : ℝ≥0} (hp₁ : 0 < p₁) (hp₁₂ : p₁ ≤ p₂)
     {u : X → ε'} (hu : MemLp u p₂ μ) :
     ∀ᵐ x ∂μ, maximalFunction μ 𝓑 c r p₁ u x < ∞ := by
-  simpa only [lt_top_iff_ne_top, enorm_eq_self] using
+  simpa only [lt_top_iff_ne_top, eNorm_eq_self] using
     (hasWeakType_maximalFunction hp₁ hp₁₂ |>.memWLp hu C_weakType_maximalFunction_lt_top).ae_ne_top
       (by simpa using (hp₁.trans_le hp₁₂).ne')
 

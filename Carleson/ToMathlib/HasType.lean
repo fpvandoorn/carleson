@@ -77,7 +77,7 @@ variable [TopologicalSpace ε₁] [ContinuousENorm ε₁] [TopologicalSpace ε�
 
 lemma HasWeakType.memWLp (h : HasWeakType T p p' μ ν c) (hf₁ : MemLp f₁ p μ)
     (hc : c < ⊤ := by finiteness) : MemWLp (T f₁) p' ν :=
-  h f₁ hf₁ |>.2.trans_lt <| mul_lt_top hc hf₁
+  h f₁ hf₁ |>.2.trans_lt <| mul_lt_top hc hf₁.eLpNorm_lt_top
 
 lemma HasWeakType.toReal {T : (α → ε₁) → (α' → ℝ≥0∞)} (h : HasWeakType T p p' μ ν c) :
     HasWeakType (T · · |>.toReal) p p' μ ν c :=
@@ -124,7 +124,7 @@ variable [TopologicalSpace ε₁] [ESeminormedAddMonoid ε₁] [TopologicalSpace
 lemma HasBoundedWeakType.memWLp (h : HasBoundedWeakType T p p' μ ν c)
     (hf₁ : BoundedFiniteSupport f₁ μ) (hc : c < ⊤ := by finiteness) :
     MemWLp (T f₁) p' ν :=
-  h f₁ hf₁ |>.2.trans_lt <| mul_lt_top hc (hf₁.memLp p)
+  h f₁ hf₁ |>.2.trans_lt <| mul_lt_top hc (hf₁.memLp p).eLpNorm_lt_top
 
 lemma HasWeakType.hasBoundedWeakType (h : HasWeakType T p p' μ ν c) :
     HasBoundedWeakType T p p' μ ν c :=
@@ -139,9 +139,10 @@ section HasStrongType
 variable [TopologicalSpace ε₁] [ContinuousENorm ε₁] [TopologicalSpace ε₂] [ContinuousENorm ε₂]
     {f₁ : α → ε₁}
 
-lemma HasStrongType.memLp (h : HasStrongType T p p' μ ν c) (hf₁ : MemLp f₁ p μ)
+lemma HasStrongType.memLp (h : HasStrongType T p p' μ ν c) (hf₁ : MemLp f₁ p μ) (hp' : p' ≠ 0)
     (hc : c < ⊤ := by finiteness) : MemLp (T f₁) p' ν :=
-  h f₁ hf₁ |>.2.trans_lt <| mul_lt_top hc hf₁
+  (memLp_iff_eLpNorm_of_ne_zero hp').2 <|
+    (h f₁ hf₁).2.trans_lt <| mul_lt_top hc hf₁.eLpNorm_lt_top
 
 lemma HasStrongType.hasWeakType (hp' : 0 < p')
     (h : HasStrongType T p p' μ ν c) : HasWeakType T p p' μ ν c :=
@@ -188,9 +189,10 @@ variable [TopologicalSpace ε₁] [ESeminormedAddMonoid ε₁] [TopologicalSpace
     {f₁ : α → ε₁}
 
 lemma HasBoundedStrongType.memLp (h : HasBoundedStrongType T p p' μ ν c)
-    (hf₁ : BoundedFiniteSupport f₁ μ) (hc : c < ⊤ := by finiteness) :
+    (hf₁ : BoundedFiniteSupport f₁ μ) (hp' : p' ≠ 0) (hc : c < ⊤ := by finiteness) :
     MemLp (T f₁) p' ν :=
-  h f₁ hf₁ |>.2.trans_lt <| mul_lt_top hc (hf₁.memLp _)
+  (memLp_iff_eLpNorm_of_ne_zero hp').2 <|
+    (h f₁ hf₁).2.trans_lt <| mul_lt_top hc (hf₁.memLp _).eLpNorm_lt_top
 
 lemma HasStrongType.hasBoundedStrongType (h : HasStrongType T p p' μ ν c) :
     HasBoundedStrongType T p p' μ ν c :=
@@ -219,29 +221,29 @@ section HasLorentzType
 variable [TopologicalSpace ε₁] [TopologicalSpace ε₂]
 
 lemma hasStrongType_iff_hasLorentzType [ESeminormedAddMonoid ε₁] [ESeminormedAddMonoid ε₂]
-  {T : (α → ε₁) → (α' → ε₂)} {c : ℝ≥0∞} :
+  {T : (α → ε₁) → (α' → ε₂)} {c : ℝ≥0∞} (hp : p ≠ 0) :
     HasStrongType T p q μ ν c ↔ HasLorentzType T p p q q μ ν c := by
   unfold HasStrongType HasLorentzType
   constructor
   · intro h f hf
-    have hf' := MemLorentz_iff_MemLp.mp hf
+    have hf' := (MemLorentz_iff_MemLp hp).mp hf
     have := h f hf'
     rwa [eLorentzNorm_eq_eLpNorm this.1, eLorentzNorm_eq_eLpNorm hf'.aestronglyMeasurable]
   · intro h f hf
-    have := h f (MemLorentz_iff_MemLp.mpr hf)
+    have := h f ((MemLorentz_iff_MemLp hp).mpr hf)
     rwa [← eLorentzNorm_eq_eLpNorm this.1, ← eLorentzNorm_eq_eLpNorm hf.aestronglyMeasurable]
 
 lemma hasWeakType_iff_hasLorentzType [ESeminormedAddMonoid ε₁] [ESeminormedAddMonoid ε₂]
-  {T : (α → ε₁) → (α' → ε₂)} {c : ℝ≥0∞} :
+  {T : (α → ε₁) → (α' → ε₂)} {c : ℝ≥0∞} (hp : p ≠ 0) :
     HasWeakType T p q μ ν c ↔ HasLorentzType T p p q ∞ μ ν c := by
   constructor
   · intro h f hf
-    have hf' := MemLorentz_iff_MemLp.mp hf
+    have hf' := (MemLorentz_iff_MemLp hp).mp hf
     rw [eLorentzNorm_eq_eLpNorm hf'.aestronglyMeasurable]
     exact h f hf'
   · intro h f hf
     rw [← eLorentzNorm_eq_eLpNorm hf.aestronglyMeasurable]
-    exact h f (MemLorentz_iff_MemLp.mpr hf)
+    exact h f ((MemLorentz_iff_MemLp hp).mpr hf)
 
 end HasLorentzType
 
@@ -261,7 +263,7 @@ lemma HasStrongType.const_smul [ContinuousConstSMul ℝ≥0 ε']
     HasStrongType (k • T) p p' μ ν (‖k‖ₑ * c) := by
   intro f hf
   refine ⟨(h f hf).1.const_smul k, ?_⟩
-  apply (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul' ((h f hf).1.const_smul k) (.of_forall fun _ ↦ (enorm_smul ..).le) p').trans
+  apply (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul' ((h f hf).1.const_smul k) (.of_forall fun _ ↦ (eNorm_smul ..).le) p').trans
   grw [(h f hf).2, mul_assoc]; rfl
 
 -- TODO: do we want to unify this lemma with its unprimed version, perhaps using an

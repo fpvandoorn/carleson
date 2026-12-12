@@ -197,7 +197,7 @@ lemma sum_le_four_div_q_sub_one (hq : q ∈ Ioc 1 2) (hqq' : q.HolderConjugate q
       congr! with i mi
       simp_rw [← ENNReal.rpow_natCast, ENNReal.inv_rpow, ← ENNReal.rpow_neg, ← ENNReal.rpow_mul]
       rw [mul_comm]
-    _ ≤ _ := ENNReal.sum_le_tsum _
+    _ ≤ _ := sum_le_tsum _
     _ = (1 - 2 ^ (-(q' : ℝ)⁻¹))⁻¹ := ENNReal.tsum_geometric _
     _ ≤ 2 * (ENNReal.ofReal (q' : ℝ)⁻¹)⁻¹ := by
       refine near_1_geometric_bound ⟨by positivity, ?_⟩
@@ -248,7 +248,7 @@ lemma linearized_truncation
       rw [iSup_const]
     _ = ⨆ n, ∫⁻ x, (G \ (slice CP bG mG (n + 1)).G).indicator (‖T_lin CP.Q σ₁ σ₂ f ·‖ₑ) x := by
       refine lintegral_iSup (fun n ↦ ?_) (fun i j hl ↦ ?_)
-      · exact (measurable_T_lin mf mσ₁ mσ₂ rσ₁ rσ₂).enorm.indicator
+      · exact (measurable_T_lin mf mσ₁ mσ₂ rσ₁ rσ₂).eNorm.indicator
           (mG.diff (slice CP bG mG (n + 1)).mG)
       · gcongr
         exact antitone_slice_G (by lia)
@@ -269,7 +269,7 @@ lemma S_truncation
   -- Define `T1'` and `T1` and prove their measurability
   let T1' (x : X) (s' : ℤ) := ⨆ s₂ ∈ Finset.Icc s' B, ‖T_S Q s' s₂ f x‖ₑ
   have mT1' {n : ℤ} : Measurable (T1' · n) :=
-    Measurable.iSup fun _ ↦ Measurable.iSup fun _ ↦ (measurable_T_S mf).enorm
+    Measurable.iSup fun _ ↦ Measurable.iSup fun _ ↦ (measurable_T_S mf).eNorm
   let T1 (x : X) := ⨆ s₁ ∈ Finset.Icc (-B : ℤ) B, T1' x s₁
   have mT1 : Measurable T1 := Measurable.iSup fun _ ↦ Measurable.iSup fun _ ↦ mT1'
   -- For each `x` define a candidate set of values for `σ₁ x`;
@@ -332,7 +332,7 @@ lemma S_truncation
       · apply Measurable.comp (f := fun x ↦ (x, σ₁ x)) (g := fun p ↦ T1' p.1 p.2)
         · exact measurable_from_prod_countable_left fun _ ↦ mT1'
         · exact measurable_id.prodMk mσ₁
-      · apply Measurable.enorm
+      · apply Measurable.eNorm
         apply (Measurable.comp (f := fun x ↦ (x, σ₁ x)) (g := fun p ↦ T_S Q p.2 n f p.1))
         · exact measurable_from_prod_countable_left fun _ ↦ measurable_T_S mf
         · exact measurable_id.prodMk mσ₁
@@ -447,15 +447,15 @@ lemma enorm_setIntegral_annulus_le {x : X} {R₁ R₂ : ℝ} {s : ℤ} (nf : (�
     C2_1_3 a * globalMaximalFunction volume 1 (F.indicator (1 : X → ℝ)) x := by
   calc
     _ ≤ ∫⁻ y in Annulus.oo x R₁ R₂, ‖Ks s x y‖ₑ * ‖f y‖ₑ * ‖exp (I * Q x y)‖ₑ := by
-      simp_rw [← enorm_mul]; exact enorm_integral_le_lintegral_enorm _
+      simp_rw [← eNorm_mul]; exact eNorm_integral_le_lintegral_eNorm _
     _ = ∫⁻ y in Annulus.oo x R₁ R₂ ∩ ball x (D ^ s), ‖Ks s x y‖ₑ * ‖f y‖ₑ := by
-      simp_rw [enorm_exp_I_mul_ofReal, mul_one]
+      simp_rw [eNorm_exp_I_mul_ofReal, mul_one]
       rw [← lintegral_inter_add_sdiff (B := ball x (D ^ s)) _
         (Annulus.oo x R₁ R₂) measurableSet_ball]
       conv_rhs => rw [← add_zero (lintegral ..)]
       congr 1
       refine setLIntegral_eq_zero (Annulus.measurableSet_oo.diff measurableSet_ball) fun y my ↦ ?_
-      suffices Ks s x y = 0 by rw [this, enorm_zero, zero_mul, Pi.zero_apply]
+      suffices Ks s x y = 0 by rw [this, eNorm_zero, zero_mul, Pi.zero_apply]
       contrapose! my; replace my := dist_mem_Ioo_of_Ks_ne_zero my
       rw [Set.mem_sdiff, not_and_or, not_not]; right
       rw [mem_Ioo, ← mem_ball'] at my; exact (ball_subset_ball (half_le_self (by positivity))) my.2
@@ -464,7 +464,7 @@ lemma enorm_setIntegral_annulus_le {x : X} {R₁ R₂ : ℝ} {s : ℤ} (nf : (�
         C2_1_3 a / volume (ball x (D ^ s)) * ‖F.indicator (1 : X → ℝ) y‖ₑ := by
       gcongr with y
       · exact enorm_Ks_le
-      · simp_rw [enorm_le_iff_norm_le, norm_indicator_eq_indicator_norm, Pi.one_apply, norm_one]
+      · simp_rw [eNorm_le_iff_norm_le, norm_indicator_eq_indicator_norm, Pi.one_apply, norm_one]
         exact nf y
     _ = C2_1_3 a * ⨍⁻ y in ball x (D ^ s), ‖F.indicator (1 : X → ℝ) y‖ₑ ∂volume := by
       rw [lintegral_const_mul']; swap
@@ -515,7 +515,7 @@ lemma enorm_carlesonOperatorIntegrand_le_T_S {R₁ R₂ : ℝ} (hR₁ : 0 < R₁
       have : SR ⊆ BR := Finset.Icc_subset_Icc (by lia) (by lia)
       rw [← Finset.inter_eq_right] at this
       rw [← Finset.sum_inter_add_sum_sdiff BR SR, this]
-      exact enorm_add_le _ _
+      exact eNorm_add_le _ _
     _ = ‖T_S Q (L302 a R₁) (U302 a R₂) f x‖ₑ +
         ‖∑ s ∈ BR \ SR, ∫ y in Annulus.oo x R₁ R₂, Ks s x y * f y * exp (I * Q x y)‖ₑ := by
       unfold SR T_S; congr! 3 with s ms; rw [Finset.mem_Icc] at ms
@@ -528,7 +528,7 @@ lemma enorm_carlesonOperatorIntegrand_le_T_S {R₁ R₂ : ℝ} (hR₁ : 0 < R₁
         gcongr; exacts [Dg1.le, ms.2]
     _ ≤ ‖T_S Q (L302 a R₁) (U302 a R₂) f x‖ₑ +
         ∑ s ∈ BR \ SR, ‖∫ y in Annulus.oo x R₁ R₂, Ks s x y * f y * exp (I * Q x y)‖ₑ := by
-      gcongr; exact enorm_sum_le _ _
+      gcongr; exact eNorm_sum_le _ _
     _ ≤ ‖T_S Q (L302 a R₁) (U302 a R₂) f x‖ₑ + ∑ s ∈ edgeScales a R₁ R₂,
         ‖∫ y in Annulus.oo x R₁ R₂, Ks s x y * f y * exp (I * Q x y)‖ₑ := by
       gcongr; exact diff_subset_edgeScales
@@ -555,13 +555,13 @@ lemma lintegral_globalMaximalFunction_le (hq : q ∈ Ioc 1 2) (hqq' : q.HolderCo
         (C2_0_6 (defaultA a) 1 q * eLpNorm (F.indicator (1 : X → ℝ)) q) := by
       gcongr
       · convert eLpNorm_indicator_const_le (c := (1 : ℝ≥0∞)) q' mG.nullMeasurableSet
-        rw [enorm_eq_self, coe_toReal, one_div, one_mul]
+        rw [eNorm_eq_self, coe_toReal, one_div, one_mul]
       · refine (hasStrongType_maximalFunction zero_lt_one hq.1 _ ?_).2
         rw [Pi.one_def]; exact memLp_indicator_const _ mF.nullMeasurableSet _ (.inr bF.measure_lt_top.ne)
     _ ≤ _ := by
       rw [← mul_assoc, mul_comm (_ ^ _)]; gcongr
       convert eLpNorm_indicator_const_le (c := (1 : ℝ)) q mF.nullMeasurableSet
-      rw [enorm_one, coe_toReal, one_div, one_mul]
+      rw [eNorm_one, coe_toReal, one_div, one_mul]
 
 /-- The operator T_{R₁, R₂, R} introduced in Lemma 3.0.2. -/
 def T_R (K : X → X → ℂ) (Q : SimpleFunc X (Θ X)) (R₁ R₂ R : ℝ) (f : X → ℂ) (x : X) : ℂ :=
@@ -634,7 +634,7 @@ lemma R_truncation' (hq : q ∈ Ioc 1 2) (hqq' : q.HolderConjugate q')
       all_goals refine iSup₂_le fun R₁ mR₁ ↦ iSup₂_le fun R₂ mR₂ ↦ ?_
       · specialize hB R₁ mR₁ R₂ mR₂
         rcases lt_or_ge (U302 a R₂) (L302 a R₁) with hul | hul
-        · rw [T_S, Finset.Icc_eq_empty (not_le.mpr hul), Finset.sum_empty, enorm_zero]
+        · rw [T_S, Finset.Icc_eq_empty (not_le.mpr hul), Finset.sum_empty, eNorm_zero]
           exact zero_le
         · trans ⨆ s₂ ∈ Finset.Icc (L302 a R₁) B, ‖T_S Q (L302 a R₁) s₂ f x‖ₑ
           · have : U302 a R₂ ∈ Finset.Icc (L302 a R₁) B :=
@@ -647,7 +647,7 @@ lemma R_truncation' (hq : q ∈ Ioc 1 2) (hqq' : q.HolderConjugate q')
       rw [← lintegral_const_mul' _ _ (by finiteness)]; apply lintegral_add_left
       simp_rw [← Finset.mem_coe]
       refine Measurable.biSup _ (Finset.countable_toSet _) fun s₁ ms₁ ↦ ?_
-      exact Measurable.biSup _ (Finset.countable_toSet _) fun s₂ ms₂ ↦ (measurable_T_S mf).enorm
+      exact Measurable.biSup _ (Finset.countable_toSet _) fun s₂ ms₂ ↦ (measurable_T_S mf).eNorm
     _ ≤ C3_0_4 a q * volume G ^ (q' : ℝ)⁻¹ * volume F ^ (q : ℝ)⁻¹ + 4 * C2_1_3 a *
         (C2_0_6 (defaultA a) 1 q * volume G ^ (q' : ℝ)⁻¹ * volume F ^ (q : ℝ)⁻¹) := by
       have bF := isBounded_ball.subset sF
@@ -672,7 +672,7 @@ lemma R_truncation (hq : q ∈ Ioc 1 2) (hqq' : q.HolderConjugate q')
         rw [← inter_comm, ← setLIntegral_indicator measurableSet_ball]
         refine lintegral_congr fun x ↦ ?_
         symm; rw [indicator_apply_eq_self]; intro nx
-        simp_rw [T_R, indicator_of_notMem nx, enorm_zero, iSup_zero]
+        simp_rw [T_R, indicator_of_notMem nx, eNorm_zero, iSup_zero]
       _ ≤ _ := @this (G ∩ ball o R) (mG.inter measurableSet_ball) inter_subset_right
       _ ≤ _ := by gcongr; exact inter_subset_left
   wlog sF : F ⊆ ball o (2 * R) generalizing F f

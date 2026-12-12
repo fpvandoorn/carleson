@@ -23,9 +23,9 @@ provided for them (as well as for the constants `a` and `tau`).
 
 -/
 
-lemma seven_le_c : 7 ≤ 𝕔 := by simp [𝕔]
+lemma seven_le_c : 7 ≤ 𝕔 := by simp [𝕔_def]
 
-lemma c_le_100 : 𝕔 ≤ 100 := by simp [𝕔]
+lemma c_le_100 : 𝕔 ≤ 100 := by simp [𝕔_def]
 
 /- To check that the value of `c` is irrelevant, you can take `𝕔 = 7` above, or you can comment
 the previous lines and uncomment the next ones.
@@ -198,7 +198,7 @@ def toWithFunctionDistance {x : X} {r : ℝ} [FunctionDistances 𝕜 X] :
 end FunctionDistances
 
 /-- The `ℝ≥0`-valued distance function on `WithFunctionDistance x r`. Preferably use `edist` -/
-notation3 "nndist_{" x ", " r "}" => @nndist (WithFunctionDistance x r) _
+notation3 "nndist_{" x ", " r "}" => @nnDist (WithFunctionDistance x r) _
 /-- The ball with center `x` and radius `r` in `WithFunctionDistance x r`. -/
 notation3 "ball_{" x ", " r "}" => @ball (WithFunctionDistance x r) _ in
 instance nonempty_Space [CompatibleFunctions 𝕜 X A] : Nonempty X := by
@@ -338,7 +338,7 @@ private lemma linearizedCarlesonOperator_const_smul [FunctionDistances ℝ X] (Q
     (K : X → X → ℂ) (f : X → ℂ) (z : ℂ) :
     linearizedCarlesonOperator Q (z • K) f = ‖z‖ₑ • linearizedCarlesonOperator Q K f := by
   unfold linearizedCarlesonOperator
-  simp_rw [carlesonOperatorIntegrand_const_smul, Pi.smul_apply, smul_eq_mul, enorm_mul, ← mul_iSup]
+  simp_rw [carlesonOperatorIntegrand_const_smul, Pi.smul_apply, smul_eq_mul, eNorm_mul, ← mul_iSup]
   rfl
 
 lemma carlesonOperator_const_smul [FunctionDistances ℝ X] (K : X → X → ℂ) (f : X → ℂ) (z : ℂ) :
@@ -350,7 +350,7 @@ lemma carlesonOperator_const_smul [FunctionDistances ℝ X] (K : X → X → ℂ
 lemma nontangentialOperator_const_smul (z : ℂ) {K : X → X → ℂ} :
     nontangentialOperator (z • K) = ‖z‖ₑ • nontangentialOperator K := by
   unfold nontangentialOperator
-  simp_rw [Pi.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul, enorm_mul, ← ENNReal.mul_iSup]
+  simp_rw [Pi.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul, eNorm_mul, ← ENNReal.mul_iSup]
   rfl
 
 private lemma carlesonOperatorIntegrand_const_smul' [FunctionDistances ℝ X] (K : X → X → ℂ)
@@ -366,7 +366,7 @@ private lemma linearizedCarlesonOperator_const_smul' [FunctionDistances ℝ X] (
     (K : X → X → ℂ) (f : X → ℂ) (z : ℂ) :
     linearizedCarlesonOperator Q K (z • f) = ‖z‖ₑ • linearizedCarlesonOperator Q K f := by
   unfold linearizedCarlesonOperator
-  simp_rw [carlesonOperatorIntegrand_const_smul', Pi.smul_apply, smul_eq_mul, enorm_mul, ← mul_iSup]
+  simp_rw [carlesonOperatorIntegrand_const_smul', Pi.smul_apply, smul_eq_mul, eNorm_mul, ← mul_iSup]
   rfl
 
 lemma carlesonOperator_const_smul' [FunctionDistances ℝ X] (K : X → X → ℂ) (f : X → ℂ) (z : ℂ) :
@@ -435,7 +435,7 @@ lemma enorm_K_le_ball_complement' [ProperSpace X] [IsFiniteMeasureOnCompacts (vo
     ‖K x y‖ₑ ≤ (C_K a / volume (ball x r)).toNNReal := by
   rw [ENNReal.coe_toNNReal ?ne_top]
   case ne_top =>
-    rw [Ne, ENNReal.div_eq_top]
+    rw [Ne, ENNReal.div_eq_top_iff]
     push Not
     simp [ne_of_gt (measure_ball_pos volume x hr)]
   exact enorm_K_le_ball_complement hy
@@ -464,9 +464,9 @@ lemma integrableOn_K_mul [IsOpenPosMeasure (volume : Measure X)]
   exact (hasFiniteIntegral_def _ _).mpr <| calc
     _ = ∫⁻ y in s, ‖K x y‖ₑ * ‖f y‖ₑ := by simp
     _ ≤ ∫⁻ y in s, C_K a / volume (ball x r) * ‖f y‖ₑ := by
-      exact setLIntegral_mono_ae (hf.aemeasurable.enorm.const_mul _) <| Filter.Eventually.of_forall
+      exact setLIntegral_mono_ae (hf.aemeasurable.eNorm.const_mul _) <| Filter.Eventually.of_forall
         fun y hy ↦ mul_le_mul_left (enorm_K_le_ball_complement (hs hy)) _
-    _ = _ * ∫⁻ y in s, ‖f y‖ₑ := by exact lintegral_const_mul'' _ hf.aemeasurable.enorm
+    _ = _ * ∫⁻ y in s, ‖f y‖ₑ := by exact lintegral_const_mul'' _ hf.aemeasurable.eNorm
     _ < ∞ := ENNReal.mul_lt_top (ENNReal.div_lt_top coe_ne_top (measure_ball_pos _ x hr).ne') hf.2
 
 lemma integrableOn_K_Icc [IsOpenPosMeasure (volume : Measure X)]

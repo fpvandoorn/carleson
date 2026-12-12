@@ -256,13 +256,13 @@ lemma χ_le_indicator (hJ : J ∈ 𝓙₅ t u₁ u₂) :
     apply Finset.single_le_sum (f := fun J ↦ χtilde J u₁ x) (fun _ _ ↦ zero_le)
     rwa [mem_toFinset]
   · have : χtilde J u₁ x = 0 := by
-      contrapose! h; rw [← zero_lt_iff, χtilde_pos_iff] at h; exact h.2
+      contrapose! h; rw [← pos_iff_ne_zero, χtilde_pos_iff] at h; exact h.2
     simp [this]
 
 lemma χ_eq_zero_of_notMem_ball (hJ : J ∈ 𝓙₅ t u₁ u₂) (nx : x ∉ ball (c J) (8 * D ^ s J)) :
     χ t u₁ u₂ J x = 0 := by
   have := χ_le_indicator hJ (x := x)
-  rwa [indicator_of_notMem nx, le_zero_iff] at this
+  rwa [indicator_of_notMem nx, nonpos_iff_eq_zero] at this
 
 lemma boundedCompactSupport_toReal_χ (hJ : J ∈ 𝓙₅ t u₁ u₂) :
     BoundedCompactSupport fun x ↦ (χ t u₁ u₂ J x : ℝ) := by
@@ -281,7 +281,7 @@ lemma boundedCompactSupport_toReal_χ (hJ : J ∈ 𝓙₅ t u₁ u₂) :
 
 /-- The constant used in `dist_χ_le`.
 Has value `2 ^ (227 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_5_2 (a : ℕ) : ℝ≥0 := 2 ^ ((2 * 𝕔 + 2 + 𝕔 / 4) * a ^ 3)
+@[no_expose] def C7_5_2 (a : ℕ) : ℝ≥0 := 2 ^ ((2 * 𝕔 + 2 + 𝕔 / 4) * a ^ 3)
 
 lemma one_le_C7_5_2 : 1 ≤ C7_5_2 a := by
   rw [C7_5_2]; exact_mod_cast Nat.one_le_two_pow
@@ -418,7 +418,7 @@ lemma dist_χ_le (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠ u₂)
           enter [2]; rw [← NNReal.norm_eq ctx']
           enter [2]; rw [← NNReal.norm_eq ax, ← NNReal.norm_eq ax']
         rw [← norm_mul, ← norm_mul, ← norm_div, ← norm_div]
-        exact nnnorm_sub_le ..
+        exact nnNorm_sub_le ..
       _ ≤ dist ctx ctx' / 4 + ctx' * dist ax ax' / (1 * 4) := by
         gcongr <;> norm_cast; exact le_trans (by norm_num) ax4
       _ ≤ _ := by
@@ -426,7 +426,7 @@ lemma dist_χ_le (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠ u₂)
   apply part1.trans
   by_cases hx' : x' ∉ ball (c J) (8 * D ^ s J)
   · have : ctx' = 0 := by
-      simp_rw [ctx', ← not_ne_iff, ← zero_lt_iff, χtilde_pos_iff]; tauto
+      simp_rw [ctx', ← not_ne_iff, ← pos_iff_ne_zero, χtilde_pos_iff]; tauto
     rw [this, NNReal.coe_zero, zero_mul, add_zero, div_eq_inv_mul _ 4, mul_div_assoc]; gcongr
     rw [show 4⁻¹ = (2 : ℝ) ^ (-2 : ℝ) by norm_num, C7_5_2, NNReal.coe_pow, NNReal.coe_ofNat,
       ← Real.rpow_natCast, Real.rpow_le_rpow_left_iff one_lt_two]
@@ -448,10 +448,10 @@ lemma dist_χ_le (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠ u₂)
       congr 3; refine (Finset.sum_filter_of_ne fun J' mJ' hd ↦ ?_).symm; contrapose hd
       have h₁ : χtilde J' u₁ x = 0 := by
         have := disjoint_left.mp hd hx
-        rw [← not_ne_iff, ← zero_lt_iff, χtilde_pos_iff]; tauto
+        rw [← not_ne_iff, ← pos_iff_ne_zero, χtilde_pos_iff]; tauto
       have h₂ : χtilde J' u₁ x' = 0 := by
         have := disjoint_left.mp hd hx'
-        rw [← not_ne_iff, ← zero_lt_iff, χtilde_pos_iff]; tauto
+        rw [← not_ne_iff, ← pos_iff_ne_zero, χtilde_pos_iff]; tauto
       rw [h₁, h₂, dist_self]
     _ ≤ (dist x x' / D ^ s J +
         8 * ∑ J' ∈ 𝓙₅ t u₁ u₂ with
@@ -475,7 +475,7 @@ lemma dist_χ_le (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠ u₂)
 
 /-- The constant used in `holder_correlation_tile`.
 Has value `2 ^ (128 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_5_5 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 3 + 𝕔 / 4) * a ^ 3)
+@[no_expose] def C7_5_5 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 3 + 𝕔 / 4) * a ^ 3)
 
 section OneInOneOut
 
@@ -514,21 +514,21 @@ lemma le_of_mem_E {y : X} (hy : y ∈ E p) (hx' : x' ∉ ball (𝔠 p) (5 * D ^ 
 lemma enorm_ψ_le_edist {y : X} (my : y ∈ E p) (hx' : x' ∉ ball (𝔠 p) (5 * D ^ 𝔰 p)) :
     ‖ψ (D ^ (-𝔰 p) * dist y x)‖ₑ ≤ 4 * (edist x x' / D ^ 𝔰 p) ^ (a : ℝ)⁻¹ := by
   by_cases h : 1 / 2 ≤ D ^ (-𝔰 p) * dist y x
-  · rw [ψ_formula₄ h, enorm_zero]; exact zero_le
+  · rw [ψ_formula₄ h, eNorm_zero]; exact zero_le
   replace h : 0 ≤ 2 - 4 * (D ^ (-𝔰 p) * dist y x) := by linarith
   calc
     _ ≤ ‖max 0 ((2 - 4 * (D ^ (-𝔰 p) * dist y x)) ^ (a : ℝ)⁻¹)‖ₑ :=
       Real.enorm_le_enorm (zero_le_ψ ..) (ψ_le_max (X := X))
     _ = ‖2 - 4 * (D ^ (-𝔰 p) * dist y x)‖ₑ ^ (a : ℝ)⁻¹ := by
-      rw [max_eq_right (Real.rpow_nonneg h _), Real.enorm_rpow_of_nonneg h (by positivity)]
+      rw [max_eq_right (Real.rpow_nonneg h _), Real.eNorm_rpow_of_nonneg h (by positivity)]
     _ ≤ ‖dist x x' / D ^ (𝔰 p) * 4‖ₑ ^ (a : ℝ)⁻¹ := by
       gcongr; exact Real.enorm_le_enorm h (le_of_mem_E my hx')
     _ = (edist x x' / D ^ (𝔰 p) * 4) ^ (a : ℝ)⁻¹ := by
-      rw [enorm_mul]; nth_rw 2 [enorm_eq_nnnorm]; rw [Real.nnnorm_ofNat, ENNReal.coe_ofNat]; congr
-      rw [enorm_eq_nnnorm, nnnorm_div, nnnorm_zpow]; norm_cast
+      rw [eNorm_mul]; nth_rw 2 [eNorm_eq_nnNorm]; rw [Real.nnNorm_ofNat, ENNReal.coe_ofNat]; congr
+      rw [eNorm_eq_nnNorm, nnNorm_div, nnNorm_zpow]; norm_cast
       rw [ENNReal.coe_div (by simp only [defaultD, Nat.cast_pow, Nat.cast_ofNat, defaultA, ne_eq]; positivity),
         ENNReal.coe_zpow (by simp)]; norm_cast; congr
-      rw [edist_dist, ← Real.enorm_of_nonneg dist_nonneg, enorm_eq_nnnorm]
+      rw [edist_dist, ← Real.eNorm_of_nonneg dist_nonneg, eNorm_eq_nnNorm]
     _ ≤ _ := by
       rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), mul_comm]; gcongr
       nth_rw 2 [← ENNReal.rpow_one 4]
@@ -540,22 +540,22 @@ lemma holder_correlation_tile_one
       (edist x x' / D ^ 𝔰 p) ^ (a : ℝ)⁻¹ * ∫⁻ x in E p, ‖f x‖ₑ :=
   calc
     _ ≤ ∫⁻ y in E p, ‖conj (Ks (𝔰 p) y x)‖ₑ * ‖exp (I * (Q y y - Q y x))‖ₑ * ‖f y‖ₑ := by
-      simp_rw [← enorm_mul]; exact enorm_integral_le_lintegral_enorm _
+      simp_rw [← eNorm_mul]; exact eNorm_integral_le_lintegral_eNorm _
     _ = ∫⁻ y in E p, ‖Ks (𝔰 p) y x‖ₑ * ‖f y‖ₑ := by
       congr 1 with y; norm_cast; nth_rw 1 [mul_comm I]
-      rw [enorm_exp_ofReal_mul_I, mul_one, RCLike.enorm_conj]
+      rw [eNorm_exp_ofReal_mul_I, mul_one, RCLike.eNorm_conj]
     _ ≤ ∫⁻ y in E p, C2_1_3 a / volume (ball y (D ^ 𝔰 p)) *
         ‖ψ (D ^ (-𝔰 p) * dist y x)‖ₑ * ‖f y‖ₑ := by gcongr; exact enorm_Ks_le'
     _ ≤ ∫⁻ y in E p, C2_1_3 a / (volume (ball (𝔠 p) (4 * D ^ 𝔰 p)) / 2 ^ (3 * a)) *
         (4 * (edist x x' / D ^ 𝔰 p) ^ (a : ℝ)⁻¹) * ‖f y‖ₑ := by
-      refine setLIntegral_mono_ae (hf.restrict.aestronglyMeasurable.enorm.const_mul _)
+      refine setLIntegral_mono_ae (hf.restrict.aestronglyMeasurable.eNorm.const_mul _)
         (.of_forall fun y my ↦ ?_)
       gcongr with y
       · exact volume_xDsp_bound (E_subset_𝓘 my)
       · exact enorm_ψ_le_edist my hx'
     _ = C2_1_3 a * 2 ^ (3 * a) * 4 / volume (ball (𝔠 p) (4 * D ^ 𝔰 p)) *
         (edist x x' / D ^ 𝔰 p) ^ (a : ℝ)⁻¹ * ∫⁻ y in E p, ‖f y‖ₑ := by
-      rw [lintegral_const_mul'' _ hf.restrict.aestronglyMeasurable.enorm, ← mul_assoc]; congr 2
+      rw [lintegral_const_mul'' _ hf.restrict.aestronglyMeasurable.eNorm, ← mul_assoc]; congr 2
       rw [ENNReal.div_eq_inv_mul, ENNReal.inv_div (by simp) (by simp), mul_assoc,
         ENNReal.mul_comm_div, ← mul_div_assoc, ← mul_assoc, mul_comm (2 ^ (3 * a))]
     _ ≤ _ := by
@@ -611,7 +611,7 @@ lemma holder_correlation_rearrange (hf : BoundedCompactSupport f) :
     _ = ‖∫ y in E p,
         exp (.I * 𝒬 u x) * (conj (Ks (𝔰 p) y x) * exp (.I * (Q y y - Q y x)) * f y) -
         exp (.I * 𝒬 u x') * (conj (Ks (𝔰 p) y x') * exp (.I * (Q y y - Q y x')) * f y)‖ₑ := by
-      rw [edist_eq_enorm_sub, adjointCarleson, adjointCarleson, ← integral_const_mul, ← integral_const_mul, ← integral_sub (integrable_adjointCarleson_interior hf) (integrable_adjointCarleson_interior hf)]
+      rw [eDist_eq_eNorm_sub, adjointCarleson, adjointCarleson, ← integral_const_mul, ← integral_const_mul, ← integral_sub (integrable_adjointCarleson_interior hf) (integrable_adjointCarleson_interior hf)]
     _ = ‖∫ y in E p, f y *
           (conj (Ks (𝔰 p) y x) * exp (.I * (Q y y - Q y x + 𝒬 u x)) -
           conj (Ks (𝔰 p) y x') * exp (.I * (Q y y - Q y x' + 𝒬 u x')))‖ₑ := by
@@ -630,12 +630,12 @@ lemma holder_correlation_rearrange (hf : BoundedCompactSupport f) :
           ‖exp (.I * (Q y y - Q y x' + 𝒬 u x'))‖ₑ * ‖exp (-(.I * (Q y y - Q y x' + 𝒬 u x'))) *
           (conj (Ks (𝔰 p) y x) * exp (.I * (Q y y - Q y x + 𝒬 u x)) -
           conj (Ks (𝔰 p) y x') * exp (.I * (Q y y - Q y x' + 𝒬 u x')))‖ₑ := by
-      simp_rw [← enorm_mul, ← mul_assoc]; exact enorm_integral_le_lintegral_enorm _
+      simp_rw [← eNorm_mul, ← mul_assoc]; exact eNorm_integral_le_lintegral_eNorm _
     _ = ∫⁻ y in E p, ‖f y‖ₑ *
           ‖conj (Ks (𝔰 p) y x) * exp (.I * (- Q y x + Q y x' + 𝒬 u x - 𝒬 u x' : ℝ)) -
           conj (Ks (𝔰 p) y x')‖ₑ := by
-      congr 1 with y; norm_cast; nth_rw 1 [mul_comm I]; nth_rw 2 [← enorm_norm]
-      rw [norm_exp_ofReal_mul_I, enorm_one, mul_one]; congr 2
+      congr 1 with y; norm_cast; nth_rw 1 [mul_comm I]; nth_rw 2 [← eNorm_norm]
+      rw [norm_exp_ofReal_mul_I, eNorm_one, mul_one]; congr 2
       rw [mul_sub, ← mul_assoc, mul_rotate, mul_assoc, ← exp_add, ← sub_eq_add_neg, ← mul_sub,
         ← mul_assoc, mul_rotate, mul_assoc, ← exp_add, add_neg_cancel, exp_zero, mul_one]
       congr; norm_cast; ring
@@ -645,25 +645,25 @@ lemma holder_correlation_rearrange (hf : BoundedCompactSupport f) :
       gcongr with y
       rw [← sub_add_cancel (conj (Ks (𝔰 p) y x) * _) (conj (Ks (𝔰 p) y x)), ← mul_sub_one,
         add_sub_assoc]
-      exact _root_.enorm_add_le _ _
+      exact _root_.eNorm_add_le _ _
     _ = (∫⁻ y in E p, ‖f y‖ₑ *
           ‖conj (Ks (𝔰 p) y x) * (exp (.I * (- Q y x + Q y x' + 𝒬 u x - 𝒬 u x' : ℝ)) - 1)‖ₑ) +
         ∫⁻ y in E p, ‖f y‖ₑ * ‖conj (Ks (𝔰 p) y x) - conj (Ks (𝔰 p) y x')‖ₑ := by
       simp_rw [mul_add]; apply lintegral_add_right'
-      apply hf.restrict.aestronglyMeasurable.enorm.mul (AEMeasurable.enorm (AEMeasurable.sub ?_ ?_)) <;>
+      apply hf.restrict.aestronglyMeasurable.eNorm.mul (AEMeasurable.eNorm (AEMeasurable.sub ?_ ?_)) <;>
         exact continuous_conj.comp_aestronglyMeasurable
           (measurable_Ks.comp measurable_prodMk_right).aestronglyMeasurable |>.aemeasurable
     _ ≤ (∫⁻ y in E p, ‖f y‖ₑ * ‖conj (Ks (𝔰 p) y x)‖ₑ * ‖- Q y x + Q y x' + 𝒬 u x - 𝒬 u x'‖ₑ) +
         ∫⁻ y in E p, ‖f y‖ₑ * ‖conj (Ks (𝔰 p) y x) - conj (Ks (𝔰 p) y x')‖ₑ := by
-      simp_rw [mul_assoc]; gcongr with y; rw [enorm_mul]; gcongr
-      exact Real.enorm_exp_I_mul_ofReal_sub_one_le
+      simp_rw [mul_assoc]; gcongr with y; rw [eNorm_mul]; gcongr
+      exact Real.eNorm_exp_I_mul_ofReal_sub_one_le
     _ = _ := by
       congr! 4
-      · congr 1; rw [RCLike.enorm_conj]
-      · rw [← map_sub, RCLike.enorm_conj]
+      · congr 1; rw [RCLike.eNorm_conj]
+      · rw [← map_sub, RCLike.eNorm_conj]
 
 /-- Multiplicative factor for the bound on `‖- Q y x + Q y x' + 𝒬 u x - 𝒬 u x'‖ₑ`. -/
-irreducible_def Q7_5_5 (a : ℕ) : ℝ≥0 := 10 * 2 ^ (6 * a)
+@[no_expose] def Q7_5_5 (a : ℕ) : ℝ≥0 := 10 * 2 ^ (6 * a)
 
 set_option backward.isDefEq.respectTransparency.types false in
 lemma QQQQ_bound_real {y : X} (my : y ∈ E p) (hu : u ∈ t) (hp : p ∈ t u)
@@ -752,15 +752,15 @@ lemma QQQQ_bound {y : X} (my : y ∈ E p) (hu : u ∈ t) (hp : p ∈ t u)
     ‖-Q y x + Q y x' + 𝒬 u x - 𝒬 u x'‖ₑ ≤ Q7_5_5 a * (edist x x' / D ^ 𝔰 p) ^ (a : ℝ)⁻¹ := by
   calc
     _ ≤ ‖Q7_5_5 a * (dist x x' / D ^ 𝔰 p) ^ (a : ℝ)⁻¹‖ₑ := by
-      rw [← enorm_norm]
+      rw [← eNorm_norm]
       exact Real.enorm_le_enorm (norm_nonneg _) (QQQQ_bound_real my hu hp hx hx')
     _ = _ := by
-      rw [enorm_mul, Real.enorm_rpow_of_nonneg (by positivity) (by norm_cast; positivity),
-        NNReal.enorm_eq, div_eq_mul_inv, enorm_mul, enorm_inv (by unfold defaultD; positivity),
+      rw [eNorm_mul, Real.eNorm_rpow_of_nonneg (by positivity) (by norm_cast; positivity),
+        NNReal.eNorm_eq, div_eq_mul_inv, eNorm_mul, eNorm_inv (by unfold defaultD; positivity),
         ← div_eq_mul_inv]; congr
-      · rw [Real.enorm_eq_ofReal dist_nonneg, dist_edist, ENNReal.ofReal_toReal]
+      · rw [Real.eNorm_eq_ofReal dist_nonneg, dist_edist, ENNReal.ofReal_toReal]
         exact edist_ne_top x x'
-      · rw [Real.enorm_eq_ofReal (by positivity), ← Real.rpow_intCast,
+      · rw [Real.eNorm_eq_ofReal (by positivity), ← Real.rpow_intCast,
           ← ENNReal.ofReal_rpow_of_pos (by simp), ENNReal.rpow_intCast]; norm_cast
 
 lemma holder_correlation_tile_two (hu : u ∈ t) (hp : p ∈ t u) (hf : BoundedCompactSupport f)
@@ -804,7 +804,7 @@ lemma holder_correlation_tile_two (hu : u ∈ t) (hp : p ∈ t u) (hf : BoundedC
       conv_lhs =>
         enter [2, 2, y]
         rw [ENNReal.div_eq_inv_mul]
-      rw [lintegral_const_mul'' _ hf.restrict.aestronglyMeasurable.enorm, ← mul_assoc]; congr 1
+      rw [lintegral_const_mul'' _ hf.restrict.aestronglyMeasurable.eNorm, ← mul_assoc]; congr 1
       rw [ENNReal.inv_div (by simp) (by simp), ← mul_rotate, ENNReal.mul_div_right_comm]
     _ ≤ _ := by
       gcongr; rw [C2_1_3, D2_1_3, C7_5_5, Q7_5_5]; norm_cast
@@ -849,8 +849,8 @@ lemma holder_correlation_tile (hu : u ∈ t) (hp : p ∈ t u) (hf : BoundedCompa
   clear hxx
   by_cases! hx' : x' ∉ ball (𝔠 p) (5 * D ^ 𝔰 p)
   · nth_rw 2 [adjoint_tile_support1]
-    rw [indicator_of_notMem hx', mul_zero, edist_zero_right, enorm_mul, mul_comm I, ← enorm_norm,
-      norm_exp_ofReal_mul_I, enorm_one, one_mul]
+    rw [indicator_of_notMem hx', mul_zero, edist_zero_right, eNorm_mul, mul_comm I, ← eNorm_norm,
+      norm_exp_ofReal_mul_I, eNorm_one, one_mul]
     exact holder_correlation_tile_one hf hx'
   exact holder_correlation_tile_two hu hp hf hx hx'
 
@@ -989,15 +989,15 @@ lemma local_tree_control_sumsumsup (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu
     _ ≤ ⨆ x ∈ ball (c J) (8⁻¹ * D ^ s J),
         ∑ p ∈ (t u₂ \ 𝔖₀ t u₁ u₂).toFinset, ‖adjointCarleson p f x‖ₑ := by
       apply iSup₂_mono fun x mx ↦ ?_
-      simp_rw [enorm_eq_nnnorm, ← ENNReal.ofNNReal_finsetSum, ENNReal.coe_le_coe, adjointCarlesonSum,
+      simp_rw [eNorm_eq_nnNorm, ← ENNReal.ofNNReal_finsetSum, ENNReal.coe_le_coe, adjointCarlesonSum,
         filter_mem_univ_eq_toFinset]
-      exact nnnorm_sum_le ..
+      exact nnNorm_sum_le ..
     _ = ⨆ x ∈ ball (c J) (8⁻¹ * D ^ s J),
         ∑ p ∈ (t u₂ \ 𝔖₀ t u₁ u₂).toFinset,
           (ball (𝔠 p) (5 * D ^ 𝔰 p)).indicator (fun y ↦ ‖adjointCarleson p f y‖ₑ) x := by
       congr! 5 with x mx p mp
       nth_rw 1 [adjoint_tile_support1, ← adjoint_eq_adjoint_indicator E_subset_𝓘,
-        enorm_indicator_eq_indicator_enorm]
+        eNorm_indicator_eq_indicator_eNorm]
     _ ≤ ⨆ x ∈ ball (c J) (8⁻¹ * D ^ s J),
         ∑ p ∈ (t u₂ \ 𝔖₀ t u₁ u₂).toFinset.filter
           (fun p ↦ ¬Disjoint (ball (𝔠 p) (8 * D ^ 𝔰 p)) (ball (c J) (8⁻¹ * D ^ s J))),
@@ -1028,10 +1028,10 @@ lemma local_tree_control_sup_bound {k : ℤ} (mk : k ∈ Finset.Icc (s J) (s J +
   calc
     _ ≤ ⨆ x ∈ ball (c J) (8⁻¹ * D ^ s J),
         ∫⁻ y in E p, ‖conj (Ks (𝔰 p) y x) * exp (.I * (Q y y - Q y x)) * f y‖ₑ :=
-      iSup₂_mono fun x mx ↦ enorm_integral_le_lintegral_enorm _
+      iSup₂_mono fun x mx ↦ eNorm_integral_le_lintegral_eNorm _
     _ = ⨆ x ∈ ball (c J) (8⁻¹ * D ^ s J), ∫⁻ y in E p, ‖Ks (𝔰 p) y x‖ₑ * ‖f y‖ₑ := by
       congr! with x mx y
-      rw [enorm_mul, enorm_mul, RCLike.enorm_conj, ← ofReal_sub, enorm_exp_I_mul_ofReal, mul_one]
+      rw [eNorm_mul, eNorm_mul, RCLike.eNorm_conj, ← ofReal_sub, eNorm_exp_I_mul_ofReal, mul_one]
     _ ≤ ⨆ x ∈ ball (c J) (8⁻¹ * D ^ s J), ∫⁻ y in E p,
         C2_1_3 a / volume (ball y (D ^ 𝔰 p)) * ‖f y‖ₑ := by gcongr; exact enorm_Ks_le
     _ = ∫⁻ x in E p, C2_1_3 a / volume (ball x (D ^ 𝔰 p)) * ‖f x‖ₑ := by
@@ -1073,7 +1073,7 @@ lemma local_tree_control_sup_bound {k : ℤ} (mk : k ∈ Finset.Icc (s J) (s J +
 
 /-- The constant used in `local_tree_control`.
 Has value `2 ^ (104 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_5_7 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 4) * a ^ 3)
+@[no_expose] def C7_5_7 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 4) * a ^ 3)
 
 /-- Lemma 7.5.7. -/
 lemma local_tree_control (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠ u₂)
@@ -1091,7 +1091,7 @@ lemma local_tree_control (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ �
           2 ^ ((𝕔 + 3) * a ^ 3) * (volume (ball (c J) (16 * D ^ k)))⁻¹ * ∫⁻ x in E p, ‖f x‖ₑ := by
       gcongr with k mk p mp
       simp_rw [Finset.mem_filter, Finset.mem_univ, true_and] at mp
-      exact local_tree_control_sup_bound mk mp hf.aestronglyMeasurable.enorm
+      exact local_tree_control_sup_bound mk mp hf.aestronglyMeasurable.eNorm
     _ = 2 ^ ((𝕔 + 3) * a ^ 3) * ∑ k ∈ Finset.Icc (s J) (s J + 3),
         (volume (ball (c J) (16 * D ^ k)))⁻¹ *
           ∑ p with 𝔰 p = k ∧ ¬Disjoint (ball (𝔠 p) (8 * D ^ 𝔰 p)) (ball (c J) (8⁻¹ * D ^ s J)),
@@ -1318,12 +1318,12 @@ lemma gtc_sum_Icc_le_two : ∑ k ∈ Finset.Icc (s J) S, (D : ℝ≥0∞) ^ ((s 
       · rw [Finset.mem_Icc] at hk
         rw [Int.toNat_of_nonneg (by lia), neg_sub]
       all_goals simp only [Finset.mem_Icc] at hk ⊢; omega
-    _ ≤ ∑' k : ℕ, 2 ^ (-k : ℤ) := ENNReal.sum_le_tsum _
+    _ ≤ ∑' k : ℕ, 2 ^ (-k : ℤ) := sum_le_tsum _
     _ = _ := ENNReal.sum_geometric_two_pow_neg_one
 
 /-- The constant used in `global_tree_control1_edist`.
 Has value `2 ^ (128 * a ^ 3 + 4 * a + 1)` in the blueprint. -/
-irreducible_def C7_5_9d (a : ℕ) : ℝ≥0 := C7_5_5 a * 2 ^ (4 * a + 1)
+@[no_expose] def C7_5_9d (a : ℕ) : ℝ≥0 := C7_5_5 a * 2 ^ (4 * a + 1)
 
 /-- Part 2 of equation (7.5.18) of Lemma 7.5.9. -/
 lemma global_tree_control1_edist_part2
@@ -1369,7 +1369,7 @@ lemma global_tree_control1_edist_part2
         ⨅ x ∈ J, maximalFunction volume 𝓑 c𝓑 r𝓑 1 f x := by
       rw [pow_succ, ← mul_assoc, mul_assoc _ 2, mul_comm 2, ← mul_assoc]; gcongr
       exact gtc_sum_Icc_le_two
-    _ = _ := by congr; rw [C7_5_9d, C7_5_5]; norm_cast
+    _ = _ := by rw [C7_5_9d]; norm_cast
 
 /-- Equation (7.5.18) of Lemma 7.5.9 for `ℭ = t u₁`. -/
 lemma global_tree_control1_edist_left (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠ u₂)
@@ -1393,7 +1393,7 @@ lemma global_tree_control1_edist_right (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t)
 
 /-- The constant used in `global_tree_control1_supbound`.
 Has value `2 ^ (128 * a ^ 3 + 4 * a + 3)` in the blueprint. -/
-irreducible_def C7_5_9s (a : ℕ) : ℝ≥0 := C7_5_5 a * 2 ^ (4 * a + 3)
+@[no_expose] def C7_5_9s (a : ℕ) : ℝ≥0 := C7_5_5 a * 2 ^ (4 * a + 3)
 
 lemma one_le_C7_5_9s : 1 ≤ C7_5_9s a := by
   simp only [C7_5_9s, C7_5_5]; norm_cast
@@ -1438,15 +1438,15 @@ lemma global_tree_control1_supbound (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (h
       replace hx' : x' ∈ ball (c J) (16 * D ^ s J) := by
         exact (ball_subset_ball (by gcongr; norm_num)) hx'
       rcases hℭ with rfl | rfl
-      · nth_rw 2 [← one_mul ‖_‖ₑ]; rw [← enorm_exp_I_mul_ofReal (𝒬 u₁ x), ← enorm_mul]
-        nth_rw 3 [← one_mul ‖_‖ₑ]; rw [← enorm_exp_I_mul_ofReal (𝒬 u₁ x'), ← enorm_mul]
+      · nth_rw 2 [← one_mul ‖_‖ₑ]; rw [← eNorm_exp_I_mul_ofReal (𝒬 u₁ x), ← eNorm_mul]
+        nth_rw 3 [← one_mul ‖_‖ₑ]; rw [← eNorm_exp_I_mul_ofReal (𝒬 u₁ x'), ← eNorm_mul]
         apply ENNReal.enorm_enorm_sub_enorm_le.trans
-        rw [← edist_eq_enorm_sub]
+        rw [← eDist_eq_eNorm_sub]
         exact global_tree_control1_edist_left hu₁ hu₂ hu h2u hJ hf hx hx'
-      · nth_rw 2 [← one_mul ‖_‖ₑ]; rw [← enorm_exp_I_mul_ofReal (𝒬 u₂ x), ← enorm_mul]
-        nth_rw 3 [← one_mul ‖_‖ₑ]; rw [← enorm_exp_I_mul_ofReal (𝒬 u₂ x'), ← enorm_mul]
+      · nth_rw 2 [← one_mul ‖_‖ₑ]; rw [← eNorm_exp_I_mul_ofReal (𝒬 u₂ x), ← eNorm_mul]
+        nth_rw 3 [← one_mul ‖_‖ₑ]; rw [← eNorm_exp_I_mul_ofReal (𝒬 u₂ x'), ← eNorm_mul]
         apply ENNReal.enorm_enorm_sub_enorm_le.trans
-        rw [← edist_eq_enorm_sub]
+        rw [← eDist_eq_eNorm_sub]
         exact global_tree_control1_edist_right hu₁ hu₂ hu h2u hJ hf hx hx'
     _ ≤ (C7_5_9d a * 2 ^ ((2 : ℕ) : ℝ) * ⨅ x ∈ J, maximalFunction volume 𝓑 c𝓑 r𝓑 1 f x) + ε := by
       gcongr; rw [mem_ball] at hx hx'; rw [edist_dist]
@@ -1471,7 +1471,7 @@ lemma global_tree_control1_supbound (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (h
 
 /-- The constant used in `global_tree_control2`.
 Has value `2 ^ (129 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_5_10 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 4 + 𝕔 / 4) * a ^ 3)
+@[no_expose] def C7_5_10 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 4 + 𝕔 / 4) * a ^ 3)
 
 lemma le_C7_5_10 (ha : 4 ≤ a) : C7_5_7 a + C7_5_9s a ≤ C7_5_10 a := by
   simp only [C7_5_7, C7_5_9s, C7_5_5, ← pow_add, C7_5_10]
@@ -1549,8 +1549,8 @@ lemma enorm_holderFunction_le (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u�
     (hJ : J ∈ 𝓙₅ t u₁ u₂) (hf₁ : BoundedCompactSupport f₁) (hf₂ : BoundedCompactSupport f₂)
     (mx : x ∈ ball (c J) (16 * D ^ s J)) :
     ‖holderFunction t u₁ u₂ f₁ f₂ J x‖ₑ ≤ C7_5_9s a * C7_5_10 a * P7_5_4 t u₁ u₂ f₁ f₂ J := by
-  simp_rw [holderFunction, enorm_mul, RCLike.enorm_conj, enorm_mul, enorm_exp_I_mul_ofReal, one_mul,
-    Complex.enorm_real, NNReal.enorm_eq]
+  simp_rw [holderFunction, eNorm_mul, RCLike.eNorm_conj, eNorm_mul, eNorm_exp_I_mul_ofReal, one_mul,
+    Complex.enorm_real, NNReal.eNorm_eq]
   calc
     _ ≤ 1 * (⨆ z ∈ ball (c J) (16 * D ^ s J), ‖adjointCarlesonSum (t u₁) f₁ z‖ₑ) *
         ⨆ z ∈ ball (c J) (16 * D ^ s J), ‖adjointCarlesonSum (t u₂ ∩ 𝔖₀ t u₁ u₂) f₂ z‖ₑ := by
@@ -1580,14 +1580,14 @@ lemma holder_correlation_tree_1 (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : 
     ‖exp (.I * 𝒬 u₁ x) * adjointCarlesonSum (t u₁) f₁ x‖ₑ *
     ‖exp (.I * 𝒬 u₂ x) * adjointCarlesonSum (t u₂ ∩ 𝔖₀ t u₁ u₂) f₂ x‖ₑ ≤
     C7_5_2 a * C7_5_9s a * C7_5_10 a * P7_5_4 t u₁ u₂ f₁ f₂ J * (edist x x' / D ^ s J) := by
-  simp_rw [enorm_mul, enorm_exp_I_mul_ofReal, one_mul]
+  simp_rw [eNorm_mul, eNorm_exp_I_mul_ofReal, one_mul]
   by_cases mu₁ : x ∉ 𝓘 u₁
   · have : adjointCarlesonSum (t u₁) f₁ x = 0 := by
       refine Finset.sum_eq_zero fun p mp ↦ ?_
       simp_rw [Finset.mem_filter_univ] at mp
       rw [adjoint_tile_support2 hu₁ mp]
       exact indicator_of_notMem mu₁ _
-    rw [this, enorm_zero, mul_zero, zero_mul]; exact zero_le
+    rw [this, eNorm_zero, mul_zero, zero_mul]; exact zero_le
   rw [not_not] at mu₁; rw [edist_dist]
   calc
     _ ≤ ENNReal.ofReal (C7_5_2 a * dist x x' / D ^ s J) *
@@ -1630,7 +1630,7 @@ lemma holder_correlation_tree_2 (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : 
       · rw [ENNReal.coe_le_one_iff]
         exact (χ_le_indicator hJ).trans ((indicator_le fun _ _ ↦ le_refl _) _)
       · exact global_tree_control1_edist_left hu₁ hu₂ hu h2u hJ hf₁ mx mx'
-      · rw [enorm_mul, enorm_exp_I_mul_ofReal, one_mul]
+      · rw [eNorm_mul, eNorm_exp_I_mul_ofReal, one_mul]
         exact (le_biSup _ mx).trans <| global_tree_control2 hu₁ hu₂ hu h2u hJ hf₂
     _ = (C7_5_9d a * ⨅ x ∈ J, maximalFunction volume 𝓑 c𝓑 r𝓑 1 f₁ x) *
         ((⨅ x ∈ ball (c J) (8⁻¹ * D ^ s J), ‖adjointCarlesonSum (t u₂) f₂ x‖ₑ) +
@@ -1660,7 +1660,7 @@ lemma holder_correlation_tree_3 (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : 
       gcongr
       · rw [ENNReal.coe_le_one_iff]
         exact (χ_le_indicator hJ).trans ((indicator_le fun _ _ ↦ le_refl _) _)
-      · rw [enorm_mul, enorm_exp_I_mul_ofReal, one_mul]
+      · rw [eNorm_mul, eNorm_exp_I_mul_ofReal, one_mul]
         exact (le_biSup _ mx').trans <|
           global_tree_control1_supbound hu₁ hu₂ hu h2u _ (.inl rfl) hJ hf₁
       · exact global_tree_control1_edist_right hu₁ hu₂ hu h2u hJ hf₂ mx mx'
@@ -1710,18 +1710,18 @@ lemma edist_holderFunction_le (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u�
   let CH := χ t u₁ u₂ J
   let T₁ := fun z ↦ exp (.I * 𝒬 u₁ z) * adjointCarlesonSum (t u₁) f₁ z
   let T₂ := fun z ↦ exp (.I * 𝒬 u₂ z) * adjointCarlesonSum (t u₂ ∩ 𝔖₀ t u₁ u₂) f₂ z
-  rw [edist_eq_enorm_sub]
+  rw [eDist_eq_eNorm_sub]
   change ‖CH x * T₁ x * conj (T₂ x) - CH x' * T₁ x' * conj (T₂ x')‖ₑ ≤ _
   calc
     _ ≤ edist (CH x * T₁ x * conj (T₂ x)) (CH x' * T₁ x * conj (T₂ x)) +
         edist (CH x' * T₁ x * conj (T₂ x)) (CH x' * T₁ x' * conj (T₂ x)) +
         edist (CH x' * T₁ x' * conj (T₂ x)) (CH x' * T₁ x' * conj (T₂ x')) := by
-      rw [← edist_eq_enorm_sub]
+      rw [← eDist_eq_eNorm_sub]
       exact edist_triangle4 ..
     _ = edist (CH x) (CH x') * ‖T₁ x‖ₑ * ‖T₂ x‖ₑ + CH x' * edist (T₁ x) (T₁ x') * ‖T₂ x‖ₑ +
         CH x' * ‖T₁ x'‖ₑ * edist (T₂ x) (T₂ x') := by
-      simp_rw [edist_eq_enorm_sub, ← sub_mul, ← mul_sub, ← map_sub (starRingEnd ℂ), enorm_mul, RCLike.enorm_conj]
-      rw [Complex.enorm_real, NNReal.enorm_eq, edist_dist, NNReal.dist_eq, ← Complex.ofReal_sub, Complex.enorm_real, Real.enorm_eq_ofReal_abs]
+      simp_rw [eDist_eq_eNorm_sub, ← sub_mul, ← mul_sub, ← map_sub (starRingEnd ℂ), eNorm_mul, RCLike.eNorm_conj]
+      rw [Complex.enorm_real, NNReal.eNorm_eq, edist_dist, NNReal.dist_eq, ← Complex.ofReal_sub, Complex.enorm_real, Real.eNorm_eq_ofReal_abs]
     _ ≤ C7_5_2 a * C7_5_9s a * C7_5_10 a * P7_5_4 t u₁ u₂ f₁ f₂ J * (edist x x' / D ^ s J) +
         C7_5_9d a * C7_5_10 a * P7_5_4 t u₁ u₂ f₁ f₂ J * (edist x x' / D ^ s J) ^ (a : ℝ)⁻¹ +
         C7_5_9s a * C7_5_9d a * P7_5_4 t u₁ u₂ f₁ f₂ J * (edist x x' / D ^ s J) ^ (a : ℝ)⁻¹ := by
@@ -1758,7 +1758,7 @@ lemma edist_holderFunction_le (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u�
 
 /-- The constant used in `holder_correlation_tree`.
 Has value `2 ^ (485 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_5_4 (a : ℕ) : ℝ≥0 := 2 ^ ((4 * 𝕔 + 10 + 3 * (𝕔 / 4)) * a ^ 3)
+@[no_expose] def C7_5_4 (a : ℕ) : ℝ≥0 := 2 ^ ((4 * 𝕔 + 10 + 3 * (𝕔 / 4)) * a ^ 3)
 
 lemma le_C7_5_4 (ha : 4 ≤ a) :
     C7_5_9s a * C7_5_10 a + 16 ^ τ * I7_5_4 a ≤ C7_5_4 a := by
@@ -1795,7 +1795,7 @@ lemma holder_correlation_tree (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u�
       · calc
           _ ≤ I7_5_4 a * P7_5_4 t u₁ u₂ f₁ f₂ J *
               (edist x x' / D ^ s J) ^ (a : ℝ)⁻¹ / edist x x' ^ τ := by
-              rw [← edist_eq_enorm_sub]
+              rw [← eDist_eq_eNorm_sub]
               have h := edist_holderFunction_le hu₁ hu₂ hu h2u hJ hf₁ hf₂ mx mx'
               exact ENNReal.div_le_div_right h (edist x x' ^ τ)
           _ = _ := by
@@ -1829,7 +1829,7 @@ lemma holder_correlation_tree (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u�
 
 /-- The constant used in `lower_oscillation_bound`.
 Has value `2 ^ (Z * n / 2 - 201 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_5_11 (a n : ℕ) : ℝ≥0 := 2 ^ (Z * n / 2 - (2 * 𝕔 + 1) * (a : ℝ) ^ 3)
+@[no_expose] def C7_5_11 (a n : ℕ) : ℝ≥0 := 2 ^ (Z * n / 2 - (2 * 𝕔 + 1) * (a : ℝ) ^ 3)
 
 /-- A binomial bound used in Lemma 7.4.5. -/
 lemma C7_5_11_binomial_bound (a4 : 4 ≤ a) :
@@ -1983,7 +1983,7 @@ lemma cdtp_le_iHolENorm (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠
         (hf₁.adjointCarlesonSum.mul hf₂.adjointCarlesonSum.conj)).integrable
       rw [mem_toFinset] at mJ; exact boundedCompactSupport_toReal_χ mJ
     _ ≤ ∑ J ∈ 𝓙₅ t u₁ u₂, ‖∫ x, χ t u₁ u₂ J x * (adjointCarlesonSum (t u₁) f₁ x *
-        conj (adjointCarlesonSum (t u₂ ∩ 𝔖₀ t u₁ u₂) f₂ x))‖ₑ := enorm_sum_le _ _
+        conj (adjointCarlesonSum (t u₂ ∩ 𝔖₀ t u₁ u₂) f₂ x))‖ₑ := eNorm_sum_le _ _
     _ = ∑ J ∈ 𝓙₅ t u₁ u₂,
         ‖∫ x, exp (.I * (𝒬 u₂ x - 𝒬 u₁ x)) * holderFunction t u₁ u₂ f₁ f₂ J x‖ₑ := by
       congr! 4 with J mJ x; exact rearr ..
@@ -1995,8 +1995,12 @@ lemma cdtp_le_iHolENorm (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠
 
 /-- The constant used in `correlation_distant_tree_parts`.
 Has value `2 ^ (511 * a ^ 3) * 2 ^ (-(Z n) / (4a^2 + 2a^3))` in the blueprint. -/
-irreducible_def C7_4_5 (a n : ℕ) : ℝ≥0 :=
+@[no_expose] def C7_4_5 (a n : ℕ) : ℝ≥0 :=
   2 ^ ((4 * 𝕔 + 11 + 4 * (𝕔 / 4)) * a ^ 3) * 2 ^ (-(Z * n : ℝ) / (4 * a ^ 2 + 2 * a ^ 3))
+
+lemma C7_4_5_def (a n : ℕ) : C7_4_5 a n =
+    2 ^ ((4 * 𝕔 + 11 + 4 * (𝕔 / 4)) * a ^ 3) * 2 ^ (-(Z * n : ℝ) / (4 * a ^ 2 + 2 * a ^ 3)) := by
+  rfl
 
 lemma le_C7_4_5 (a4 : 4 ≤ a) :
     C2_0_5 a * C7_5_4 a * 2 ^ ((𝕔 / 4) * a ^ 3 + 7 + 6 * a)
@@ -2024,7 +2028,7 @@ lemma correlation_distant_tree_parts (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (
       · rw [← mul_assoc, show (2 : ℝ) * 8 = 16 by norm_num]
         exact holder_correlation_tree hu₁ hu₂ hu h2u mJ hf₁ hf₂
       · apply ENNReal.rpow_le_rpow_of_nonpos (by rw [Left.neg_nonpos_iff]; positivity)
-        gcongr; rw [edist_comm, edist_nndist, ENNReal.coe_le_coe]
+        gcongr; rw [edist_comm, eDist_nnDist, ENNReal.coe_le_coe]
         exact lower_oscillation_bound hu₁ hu₂ hu h2u mJ
     _ = C2_0_5 a * C7_5_4 a * (1 + C7_5_11 a n) ^ (-(2 * a^2 + a^3 : ℝ)⁻¹) *
         ∑ J ∈ 𝓙₅ t u₁ u₂, volume (ball (c J) (8 * D ^ s J)) * P7_5_4 t u₁ u₂ f₁ f₂ J := by
@@ -2072,10 +2076,10 @@ lemma correlation_distant_tree_parts (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (
       apply ENNReal.lintegral_mul_le_eLpNorm_mul_eLqNorm inferInstance <;>
         refine AEMeasurable.indicator ?_ coeGrid_measurable
       · have af₁ := hf₁.aestronglyMeasurable
-        refine (af₁.adjointCarlesonSum.enorm.add ?_).add af₁.enorm
+        refine (af₁.adjointCarlesonSum.eNorm.add ?_).add af₁.eNorm
         exact measurable_maximalFunction.aemeasurable
       · have af₂ := hf₂.aestronglyMeasurable
-        refine (af₂.adjointCarlesonSum.enorm.add ?_).add af₂.enorm
+        refine (af₂.adjointCarlesonSum.eNorm.add ?_).add af₂.eNorm
         exact measurable_maximalFunction.aemeasurable
 
 end TileStructure.Forest

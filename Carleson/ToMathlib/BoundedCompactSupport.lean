@@ -55,9 +55,9 @@ theorem eLpNorm_mono_ac (hμν : ν ≪ μ) : eLpNorm f ∞ ν ≤ eLpNorm f ∞
 
 variable {α : Type*} {m0 : MeasurableSpace α} {μ ν : Measure α}
   {ε : Type*} [TopologicalSpace ε] [ContinuousENorm ε] {f : α → ε} in
-theorem MemLp.mono_ac (hf : MemLp f ∞ μ) (hμν : ν ≪ μ) :
-    MemLp f ∞ ν :=
- (eLpNorm_mono_ac hμν).trans_lt hf
+theorem MemLp.mono_ac (hf : MemLp f ∞ μ) (hμν : ν ≪ μ) : MemLp f ∞ ν := by
+  rw [memLp_iff_eLpNorm_of_ne_zero ENNReal.top_ne_zero]
+  exact (eLpNorm_mono_ac hμν).trans_lt hf.eLpNorm_lt_top
 
 variable {α : Type*} {m0 : MeasurableSpace α} {μ : Measure α}
   {ε : Type*} [TopologicalSpace ε] [ContinuousENorm ε]
@@ -71,8 +71,8 @@ variable {α : Type*} {m0 : MeasurableSpace α} {μ ν : Measure α}
   {E : Type*} [NormedAddCommGroup E] {f : α → E} in
 theorem MemLp.ae_norm_le (hf : MemLp f ∞ μ) : ∀ᵐ x ∂μ, ‖f x‖ ≤ (eLpNorm f ⊤ μ).toReal := by
   filter_upwards [ae_le_eLpNormEssSup (f := f)] with x hx
-  simp_rw [← toReal_enorm]
-  apply ENNReal.toReal_mono hf.ne
+  simp_rw [← toReal_eNorm]
+  apply ENNReal.toReal_mono hf.eLpNorm_ne_top
   rwa [eLpNorm_exponent_top hf.aestronglyMeasurable]
 
 variable [TopologicalSpace E] [ENorm E] [Zero E] in
@@ -160,8 +160,8 @@ protected theorem zero : BoundedCompactSupport (fun (_ : X) ↦ (0 : E)) μ wher
 
 @[fun_prop]
 theorem enorm (hf : BoundedCompactSupport f μ) : BoundedCompactSupport (‖f ·‖ₑ) μ where
-  memLp_top := hf.memLp_top.enorm
-  hasCompactSupport := hasCompactSupport_comp_left enorm_eq_zero |>.mpr hf.hasCompactSupport
+  memLp_top := hf.memLp_top.eNorm
+  hasCompactSupport := hasCompactSupport_comp_left eNorm_eq_zero |>.mpr hf.hasCompactSupport
 
 -- preferably use `enorm`
 @[fun_prop]
@@ -260,19 +260,19 @@ end Mul
 /-- If `‖f‖` is bounded by `g` and `g` is bounded compactly supported, then so is `f`. -/
 theorem mono {g : X → ℝ≥0∞} (hg : BoundedCompactSupport g μ) (hf : AEStronglyMeasurable f μ)
     (hfg : ∀ x, ‖f x‖ₑ ≤ g x) : BoundedCompactSupport f μ where
-  memLp_top := eLpNorm_mono_enorm hf hfg |>.trans_lt hg.memLp_top.eLpNorm_lt_top
+  memLp_top := hg.memLp_top.mono'_eNorm hf (.of_forall hfg)
   hasCompactSupport := by
     refine hg.hasCompactSupport.mono ?_
     by_contra h
     simp only [support_subset_iff, ne_eq, mem_support, not_forall, Decidable.not_not] at h
     obtain ⟨x, hfx, hgx⟩ := h
     specialize hfg x
-    simp_rw [hgx, nonpos_iff_eq_zero, enorm_eq_zero, hfx] at hfg
+    simp_rw [hgx, nonpos_iff_eq_zero, eNorm_eq_zero, hfx] at hfg
 
 -- use `mono` preferably
 theorem mono_norm {g : X → ℝ} (hg : BoundedCompactSupport g μ) (hf : AEStronglyMeasurable f μ)
     (hfg : ∀ x, ‖f x‖ ≤ g x) : BoundedCompactSupport f μ where
-  memLp_top := eLpNorm_mono_real hf hfg |>.trans_lt hg.memLp_top.eLpNorm_lt_top
+  memLp_top := hg.memLp_top.mono' hf (.of_forall hfg)
   hasCompactSupport := by
     refine hg.hasCompactSupport.mono ?_
     by_contra h
@@ -333,13 +333,13 @@ lemma sq_eLpNorm_le_sums [IsFiniteMeasureOnCompacts μ] {f : ι → X → ℂ}
       · rw [integral_finsetSum _ fun i mi ↦ integrable_finsetSum _ fun j mj ↦ l₂]
         congr! with i mi; rw [integral_finsetSum _ fun j mj ↦ l₂]
     _ ≤ ‖∑ i ∈ s, ∫ x, f i x * conj (f i x) ∂μ‖ₑ +
-        ‖∑ i ∈ s, ∑ j ∈ s with i ≠ j, ∫ x, f i x * conj (f j x) ∂μ‖ₑ := enorm_add_le _ _
+        ‖∑ i ∈ s, ∑ j ∈ s with i ≠ j, ∫ x, f i x * conj (f j x) ∂μ‖ₑ := eNorm_add_le _ _
     _ ≤ ∑ i ∈ s, ‖∫ x, f i x * conj (f i x) ∂μ‖ₑ +
         ∑ i ∈ s, ‖∑ j ∈ s with i ≠ j, ∫ x, f i x * conj (f j x) ∂μ‖ₑ := by
-      gcongr <;> exact enorm_sum_le _ _
+      gcongr <;> exact eNorm_sum_le _ _
     _ ≤ _ := by
       conv_rhs => enter [1, 2, i]; rw [eLpNorm_two_eq_enorm_integral_mul_conj ((hf i).memLp 2)]
-      gcongr; exact enorm_sum_le _ _
+      gcongr; exact eNorm_sum_le _ _
 
 end Sum
 
@@ -470,8 +470,7 @@ lemma BoundedCompactSupport.mul_bdd_right'' (hf : BoundedCompactSupport f ν) {e
     obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.1
       (hg2 (tsupport f) hf.hasCompactSupport.isBounded)
     apply memLp_top_of_bound (C := max 0 B * max 0 C)
-    · exact (hf.mono_ac he1.absolutelyContinuous |>.aestronglyMeasurable.comp_measurable
-        he1.measurable).mul hg
+    · exact (hf.aestronglyMeasurable.comp_quasiMeasurePreserving he1).mul hg
     filter_upwards [he1.ae this] with z hB
     rw [norm_mul]
     by_cases hz : z ∈ e ⁻¹' tsupport f

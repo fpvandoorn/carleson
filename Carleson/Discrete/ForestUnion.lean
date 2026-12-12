@@ -841,10 +841,10 @@ lemma forest_union_aux {f : X → ℂ} (hf : ∀ x, ‖f x‖ ≤ F.indicator 1 
   _ ≤ ∑ n ≤ maxℭ X, ∑ k ≤ n, ∑ j ≤ 2 * n + 3, ∫⁻ x in G \ G', ‖carlesonSum (ℭ₅ k n j) f x‖ₑ := by
     simp only [Finset.sum_sigma']
     rw [← lintegral_finsetSum']; swap
-    · exact fun b hb ↦ h'f.aestronglyMeasurable.carlesonSum.restrict.enorm
+    · exact fun b hb ↦ h'f.aestronglyMeasurable.carlesonSum.restrict.eNorm
     apply lintegral_mono (fun x ↦ ?_)
     simp only [Finset.sum_sigma', carlesonSum_𝔓₁_eq_sum]
-    apply enorm_sum_le
+    apply eNorm_sum_le
   _ = ∑ n ≤ maxℭ X, ∑ k ≤ n, ∑ j ≤ 2 * n + 3, ∫⁻ x in G \ G', ‖carlesonSum (ℭ₆ k n j) f x‖ₑ := by
     congr! 3
     apply setLIntegral_congr_fun (measurableSet_G.diff measurable_G')
@@ -853,11 +853,11 @@ lemma forest_union_aux {f : X → ℂ} (hf : ∀ x, ‖f x‖ ≤ F.indicator 1 
         ∑ l < 4 * n + 12, ∫⁻ x in G \ G', ‖carlesonSum (⋃ u ∈ 𝔘₄ k n j l, 𝔗₂ k n j u) f x‖ₑ := by
     gcongr with n hn k hk j hj
     rw [← lintegral_finsetSum']; swap
-    · exact fun b hb ↦ h'f.aestronglyMeasurable.carlesonSum.restrict.enorm
+    · exact fun b hb ↦ h'f.aestronglyMeasurable.carlesonSum.restrict.eNorm
     apply lintegral_mono (fun x ↦ ?_)
     simp only [Finset.mem_Iic] at hk
     rw [carlesonSum_ℭ₆_eq_sum hk]
-    apply enorm_sum_le
+    apply eNorm_sum_le
   _ ≤ ∑ n ≤ maxℭ X, ∑ k ≤ n, ∑ j ≤ 2 * n + 3,
         ∑ l < 4 * n + 12, C2_0_4 a q n * 2 ^ (a + 5/2 : ℝ) *
           (volume G) ^ (1 - q⁻¹) * (volume F) ^ (q⁻¹) := by
@@ -867,7 +867,7 @@ lemma forest_union_aux {f : X → ℂ} (hf : ∀ x, ‖f x‖ ≤ F.indicator 1 
         ∑ n ≤ maxℭ X, ∑ k ≤ n, ∑ j ≤ 2 * n + 3, ∑ l < 4 * n + 12,
           (2 : ℝ≥0∞) ^ (- (q - 1) / q * n : ℝ) := by
     have A n : (C2_0_4 a q n : ℝ≥0∞) = (2 : ℝ≥0∞) ^ (- (q - 1) / q * n : ℝ) * C2_0_4_base a := by
-      simp only [C2_0_4, neg_sub, mul_comm, ENNReal.coe_mul,
+      simp only [C2_0_4_def, neg_sub, mul_comm, ENNReal.coe_mul,
         ENNReal.coe_rpow_of_ne_zero two_ne_zero]
       rfl
     simp only [A, ← Finset.sum_mul]
@@ -1032,7 +1032,7 @@ lemma C5_1_2_pos : 0 < C5_1_2 a nnq := by
 omit [TileStructure Q D κ S o] in
 lemma C5_1_2_optimized_le : C5_1_2_optimized a nnq ≤ C5_1_2 a nnq := by
   apply (C5_1_2_optimized_le' (four_le_a X)).trans_eq
-  simp only [C2_0_4_base, C5_1_2]
+  simp only [C2_0_4_base_def, C5_1_2]
   rw [← NNReal.rpow_natCast _ (a ^ 3), NNReal.rpow_natCast, ← pow_add, ← add_one_mul]
   ring_nf
 

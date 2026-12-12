@@ -41,12 +41,12 @@ lemma czOperator_bound {g : X → ℂ} (hg : BoundedFiniteSupport g) (hr : 0 < r
       · rw [← ae_iff]
         apply ae_restrict_of_forall_mem measurableSet_ball.compl
         intro y hy
-        simp_rw [M1, ← ENNReal.toReal.eq_1, ← toReal_enorm]
-        apply (ENNReal.toReal_le_toReal enorm_lt_top.ne ?_).mpr
+        simp_rw [M1, ← ENNReal.toReal.eq_1, ← toReal_eNorm]
+        apply (ENNReal.toReal_le_toReal eNorm_lt_top.ne ?_).mpr
         · apply enorm_K_le_ball_complement hy
         · exact (div_lt_top coe_ne_top ((measure_ball_pos volume x hr).ne.symm)).ne
-      · simp_rw [← ae_iff, M2, ← ENNReal.toReal.eq_1, ← toReal_enorm,
-          (ENNReal.toReal_le_toReal enorm_lt_top.ne (hg.eLpNorm_lt_top).ne),
+      · simp_rw [← ae_iff, M2, ← ENNReal.toReal.eq_1, ← toReal_eNorm,
+          (ENNReal.toReal_le_toReal eNorm_lt_top.ne (hg.eLpNorm_lt_top).ne),
           eLpNorm_exponent_top hg.aestronglyMeasurable]
         apply ae_restrict_of_ae ae_le_eLpNormEssSup
     · exact measurableSet_ball.compl.nullMeasurableSet

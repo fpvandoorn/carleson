@@ -89,7 +89,7 @@ lemma pairwiseDisjoint_𝓙₆ : (𝓙₆ t u₁).PairwiseDisjoint (fun I ↦ (I
 /-- The constant used in `thin_scale_impact`. This is denoted `s₁` in the proof of Lemma 7.6.3.
 Has value `Z * n / (202 * a ^ 3) - 2` in the blueprint. -/
 -- Todo: define this recursively in terms of previous constants
-irreducible_def C7_6_3 (a n : ℕ) : ℝ := Z * n / ((2 * 𝕔 + 2) * a ^ 3) - 2
+@[no_expose] def C7_6_3 (a n : ℕ) : ℝ := Z * n / ((2 * 𝕔 + 2) * a ^ 3) - 2
 
 lemma nonneg_C7_6_3_add_two : 0 ≤ C7_6_3 a n + 2 := by
   simp_rw [C7_6_3, sub_add_cancel]; positivity
@@ -234,7 +234,7 @@ lemma thin_scale_impact' (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ �
   apply (thin_scale_impact hu₁ hu₂ hu h2u hp hJ hd).trans; gcongr; exact Int.floor_le _
 
 /-- The constant used in `square_function_count`. -/
-irreducible_def C7_6_4 (a : ℕ) (s : ℤ) : ℝ≥0 := 2 ^ (14 * (a : ℝ) + 1) * (8 * D ^ (- s)) ^ κ
+@[no_expose] def C7_6_4 (a : ℕ) (s : ℤ) : ℝ≥0 := 2 ^ (14 * (a : ℝ) + 1) * (8 * D ^ (- s)) ^ κ
 
 set_option backward.isDefEq.respectTransparency.types false in
 open Classical in
@@ -392,7 +392,7 @@ lemma btp_expansion (hf : BoundedCompactSupport f) :
   calc
     _ = (∫⁻ x, ∑ J ∈ (𝓙₆ t u₁).toFinset, (J : Set X).indicator (fun _ ↦
         ‖⨍ y in J, ‖adjointCarlesonSum (t u₂ \ 𝔖₀ t u₁ u₂) f y‖‖ₑ ^ 2) x) ^ (2 : ℝ)⁻¹ := by
-      simp_rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      simp_rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
         boundedCompactSupport_approxOnCube.aestronglyMeasurable, approxOnCube, ENNReal.toReal_ofNat,
         one_div]
       congr! with x; rw [ENNReal.enorm_sum_eq_sum_enorm]; swap
@@ -400,7 +400,7 @@ lemma btp_expansion (hf : BoundedCompactSupport f) :
         rw [average_eq, smul_eq_mul]
         exact mul_nonneg (by positivity) (integral_nonneg fun _ ↦ norm_nonneg _)
       rw [show (2 : ℝ) = (2 : ℕ) by rfl, ENNReal.rpow_natCast, filter_mem_univ_eq_toFinset]
-      simp_rw [enorm_indicator_eq_indicator_enorm, sum_𝓙₆_indicator_sq_eq]
+      simp_rw [eNorm_indicator_eq_indicator_eNorm, sum_𝓙₆_indicator_sq_eq]
     _ = (∑ J ∈ (𝓙₆ t u₁).toFinset, ∫⁻ x in (J : Set X), (fun _ ↦
         ‖⨍ y in J, ‖adjointCarlesonSum (t u₂ \ 𝔖₀ t u₁ u₂) f y‖‖ₑ ^ 2) x) ^ (2 : ℝ)⁻¹ := by
       congr 1; simp_rw [← lintegral_indicator coeGrid_measurable]
@@ -410,14 +410,12 @@ lemma btp_expansion (hf : BoundedCompactSupport f) :
       simp only [lintegral_const]; congr! with J mJ
       have vn0 : volume.real (J : Set X) ≠ 0 := by
         rw [measureReal_def, ENNReal.toReal_ne_zero]; exact ⟨Vpos.ne', Vlt.ne⟩
-      rw [setLAverage_eq, setAverage_eq, smul_eq_mul, enorm_mul, enorm_inv vn0,
-        ← ENNReal.div_eq_inv_mul, measureReal_def, Real.enorm_of_nonneg ENNReal.toReal_nonneg,
+      rw [setLAverage_eq, setAverage_eq, smul_eq_mul, eNorm_mul, eNorm_inv vn0,
+        ← ENNReal.div_eq_inv_mul, measureReal_def, Real.eNorm_of_nonneg ENNReal.toReal_nonneg,
         ENNReal.ofReal_toReal Vlt.ne]; congr
-      rw [integral_norm_eq_lintegral_enorm hf.aestronglyMeasurable.adjointCarlesonSum.restrict]
-      apply Real.enorm_toReal
-      rw [← lt_top_iff_ne_top,
-        ← eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable.adjointCarlesonSum.restrict]
-      exact hf.adjointCarlesonSum.restrict.memLp 1
+      rw [integral_norm_eq_lintegral_eNorm hf.aestronglyMeasurable.adjointCarlesonSum.restrict]
+      apply Real.eNorm_toReal
+      exact hf.adjointCarlesonSum.restrict.integrable.hasFiniteIntegral.ne
     _ = _ := by
       congr! with J mJ
       rw [setLIntegral_const, setLAverage_eq, ENNReal.div_eq_inv_mul, mul_pow, ← mul_rotate, sq,
@@ -469,7 +467,7 @@ lemma e763 (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠ u₂) (h2u :
           ¬Disjoint ↑J (ball (𝔠 p) (8 * D ^ 𝔰 p)) ∧ s J - 𝔰 p = k,
         ‖adjointCarleson p f y‖ₑ) ^ 2) ^ (2 : ℝ)⁻¹ := by -- Triangle inequality
       gcongr with J mJ y
-      exact (enorm_sum_le _ _).trans (Finset.sum_le_sum fun k mk ↦ enorm_sum_le _ _)
+      exact (eNorm_sum_le _ _).trans (Finset.sum_le_sum fun k mk ↦ eNorm_sum_le _ _)
     _ = (∑ J ∈ (𝓙₆ t u₁).toFinset, (volume (J : Set X))⁻¹ *
         (∑ k ∈ Finset.Icc ⌊C7_6_3 a n⌋ (2 * S), ∫⁻ y in J,
         ∑ p ∈ (t u₂ \ 𝔖₀ t u₁ u₂).toFinset with
@@ -477,7 +475,7 @@ lemma e763 (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠ u₂) (h2u :
         ‖adjointCarleson p f y‖ₑ) ^ 2) ^ (2 : ℝ)⁻¹ := by
       congr! with J mJ
       exact lintegral_finsetSum' _ fun k mk ↦ Finset.aemeasurable_fun_sum _ fun p mp ↦
-        hf.aestronglyMeasurable.adjointCarleson.aemeasurable.enorm.restrict
+        hf.aestronglyMeasurable.adjointCarleson.aemeasurable.eNorm.restrict
     _ = (∑ J ∈ (𝓙₆ t u₁).toFinset, (∑ k ∈ Finset.Icc ⌊C7_6_3 a n⌋ (2 * S),
         volume (J : Set X) ^ (-2 : ℝ)⁻¹ * ∫⁻ y in J, ∑ p ∈ (t u₂ \ 𝔖₀ t u₁ u₂).toFinset with
           ¬Disjoint ↑J (ball (𝔠 p) (8 * D ^ 𝔰 p)) ∧ 𝔰 p = s J - k,
@@ -554,7 +552,7 @@ lemma btp_integral_bound :
           omega
         refine le_of_eq_of_le ?_ (le_biSup _ this)
         have : y ∈ ball (c I) (2 ^ 3 * (D : ℝ) ^ s I) := by rwa [show (2 : ℝ) ^ 3 = 8 by norm_num]
-        simp_rw [c𝓑, r𝓑, Nat.cast_zero, add_zero, indicator_of_mem this, enorm_eq_nnnorm]
+        simp_rw [c𝓑, r𝓑, Nat.cast_zero, add_zero, indicator_of_mem this, eNorm_eq_nnNorm]
         norm_num
       · rw [indicator_of_notMem my, zero_mul]; exact zero_le
 
@@ -608,7 +606,7 @@ lemma e764_preCS (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠ u₂) 
         ‖adjointCarleson p f y‖ₑ) ^ 2) ^ (2 : ℝ)⁻¹ := by
       congr! with k mk J mJ
       exact lintegral_finsetSum' _ fun k mk ↦ Finset.aemeasurable_fun_sum _ fun p mp ↦
-        hf.aestronglyMeasurable.adjointCarleson.aemeasurable.enorm.restrict
+        hf.aestronglyMeasurable.adjointCarleson.aemeasurable.eNorm.restrict
     _ ≤ ∑ k ∈ Finset.Icc ⌊C7_6_3 a n⌋ (2 * S),
         (∑ J ∈ (𝓙₆ t u₁).toFinset, (volume (J : Set X))⁻¹ *
         (∑ I with s I = s J - k ∧ Disjoint (I : Set X) (𝓘 u₁) ∧
@@ -690,16 +688,19 @@ lemma e764_postCS (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠ u₂)
       congr; rw [← lintegral_biUnion_finset _ fun _ _ ↦ coeGrid_measurable]; swap
       · rw [coe_toFinset]; exact pairwiseDisjoint_𝓙₆
       simp_rw [mem_toFinset, union_𝓙₆ hu₁, ← lintegral_indicator coeGrid_measurable,
-        eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+        eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
           (measurable_maximalFunction.indicator coeGrid_measurable).aestronglyMeasurable,
         ENNReal.toReal_ofNat, one_div, show (2 : ℝ) = (2 : ℕ) by rfl, ENNReal.rpow_natCast,
-        enorm_eq_self]
+        eNorm_eq_self]
       congr! with x
       simp_rw [sq, ← inter_indicator_mul, inter_self]
 
 /-- The constant used in `bound_for_tree_projection`. -/
-irreducible_def C7_6_2 (a n : ℕ) : ℝ≥0 :=
+@[no_expose] def C7_6_2 (a n : ℕ) : ℝ≥0 :=
   C2_1_3 a * 2 ^ (21 * a + 5) * 2 ^ (-(𝕔 / ((4 * 𝕔 + 4) * a) * Z * n * κ))
+
+lemma C7_6_2_def (a n : ℕ) :
+    C7_6_2 a n = C2_1_3 a * 2 ^ (21 * a + 5) * 2 ^ (-(𝕔 / ((4 * 𝕔 + 4) * a) * Z * n * κ)) := by rfl
 
 omit [TileStructure Q D κ S o] in
 lemma btp_constant_bound :
@@ -740,7 +741,7 @@ lemma btp_constant_bound :
         · exact one_le_two
         · exact κ_nonneg
         · apply mul_le_mul_of_nonpos_left
-          · rw [show (3 : ℝ) = 2 + 1 by norm_num, ← sub_sub, ← C7_6_3_def, sub_le_iff_le_add]
+          · rw [show (3 : ℝ) = 2 + 1 by norm_num, ← sub_sub, ← C7_6_3, sub_le_iff_le_add]
             exact (Int.lt_floor_add_one _).le
           · rw [neg_mul, Left.neg_nonpos_iff, mul_nonneg_iff_of_pos_left
               (by norm_cast; linarith [seven_le_c])]
@@ -813,7 +814,9 @@ lemma cntp_approxOnCube_eq (hu₁ : u₁ ∈ t) :
 
 /-- The constant used in `correlation_near_tree_parts`.
 Has value `2 ^ (232 * a ^ 3 + 21 * a + 5- 25/(101a) * Z n κ)` in the blueprint. -/
-irreducible_def C7_4_6 (a n : ℕ) : ℝ≥0 := C7_2_1 a * C7_6_2 a n
+@[no_expose] def C7_4_6 (a n : ℕ) : ℝ≥0 := C7_2_1 a * C7_6_2 a n
+
+lemma C7_4_6_def (a n : ℕ) : C7_4_6 a n = C7_2_1 a * C7_6_2 a n := by rfl
 
 /-- Lemma 7.4.6 -/
 lemma correlation_near_tree_parts (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu : u₁ ≠ u₂) (h2u : 𝓘 u₁ ≤ 𝓘 u₂)
@@ -826,7 +829,7 @@ lemma correlation_near_tree_parts (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu 
   calc
     _ = ‖∫ x, conj (adjointCarlesonSum (t u₁) f₁ x) *
         adjointCarlesonSum (t u₂ \ 𝔖₀ t u₁ u₂) f₂ x‖ₑ := by
-      rw [← RCLike.enorm_conj, ← integral_conj]
+      rw [← RCLike.eNorm_conj, ← integral_conj]
       congr! 3 with x
       rw [map_mul, RingHomCompTriple.comp_apply, RingHom.id_apply]
     _ = ‖∫ x, conj (U.indicator (adjointCarlesonSum (t u₁) (U.indicator f₁)) x) *
@@ -858,14 +861,14 @@ lemma correlation_near_tree_parts (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu 
     _ ≤ _ := by
       conv_rhs => rw [mul_comm (C7_4_6 a n : ℝ≥0∞), mul_rotate]
       rw [C7_4_6, ENNReal.coe_mul, ← mul_assoc]; gcongr
-      · refine eLpNorm_mono_enorm
+      · refine eLpNorm_mono_eNorm
           (measurable_maximalFunction.indicator coeGrid_measurable).aestronglyMeasurable fun x ↦ ?_
-        simp only [enorm_eq_self, enorm_indicator_eq_indicator_enorm, adjointBoundaryOperator]
+        simp only [eNorm_eq_self, eNorm_indicator_eq_indicator_eNorm, adjointBoundaryOperator]
         apply indicator_le_indicator
         rw [← add_rotate]; exact le_add_self
-      · refine eLpNorm_mono_enorm
+      · refine eLpNorm_mono_eNorm
           (hf₁.indicator coeGrid_measurable.nullMeasurableSet).aestronglyMeasurable fun x ↦ ?_
-        simp only [enorm_eq_self, enorm_indicator_eq_indicator_enorm, adjointBoundaryOperator]
+        simp only [eNorm_eq_self, eNorm_indicator_eq_indicator_eNorm, adjointBoundaryOperator]
         apply indicator_le_indicator
         exact le_add_self
 

@@ -548,7 +548,7 @@ theorem holder_van_der_corput {z : X} {R : ℝ} {φ : X → ℂ}
   Lipschitz and the cancellativity assumption for the integral against Lipschitz functions. -/
   have : (ENNReal.ofReal t) ^ (-1 - a : ℝ) * (1 + edist_{z, R} f g) ^ (- τ) ≤
       (1 + edist_{z, R} f g) ^ (- τ ^ 2 / (2 + a)) := by
-    simp only [coe_nndist, defaultτ, t]
+    simp only [coe_nnDist, defaultτ, t]
     rw [← ENNReal.ofReal_rpow_of_pos (by positivity),
       ENNReal.ofReal_add zero_le_one (by positivity), ← edist_dist, ENNReal.ofReal_one]
     rw [← ENNReal.rpow_mul, ← ENNReal.rpow_add]; rotate_left
@@ -592,7 +592,7 @@ theorem holder_van_der_corput {z : X} {R : ℝ} {φ : X → ℂ}
     apply this.trans_eq
     rw [show - τ ^ 2 / (2 + a) = (-τ / (2 + a)) * τ by ring, ENNReal.rpow_mul]
     congr 1
-    simp only [coe_nndist, defaultτ, t]
+    simp only [coe_nnDist, defaultτ, t]
     rw [← ENNReal.ofReal_rpow_of_pos (by positivity),
       ENNReal.ofReal_add zero_le_one (by positivity), ← edist_dist, ENNReal.ofReal_one]
     congr
@@ -614,9 +614,9 @@ theorem holder_van_der_corput {z : X} {R : ℝ} {φ : X → ℂ}
         apply φ'_supp hx
       simp [A, A']
     _ ≤ ∫⁻ x in ball z (2 * R), ‖exp (I * (f x - g x)) * (φ x - φ' x)‖ₑ :=
-      enorm_integral_le_lintegral_enorm _
+      eNorm_integral_le_lintegral_eNorm _
     _ = ∫⁻ x in ball z (2 * R), ‖φ x - φ' x‖ₑ := by
-      simp only [enorm_mul, ← ofReal_sub, enorm_exp_I_mul_ofReal, one_mul]
+      simp only [eNorm_mul, ← ofReal_sub, eNorm_exp_I_mul_ofReal, one_mul]
     _ ≤ ∫⁻ x in ball z (2 * R), ENNReal.ofReal (t/2) ^ τ * iHolENorm φ z (2 * R) τ :=
       lintegral_mono (fun x ↦ enorm_holderApprox_sub_le hR t_pos t_one φ_supp x)
     _ = volume (ball z (2 * R)) * ENNReal.ofReal (t/2) ^ τ * iHolENorm φ z (2 * R) τ := by
@@ -643,7 +643,7 @@ theorem holder_van_der_corput {z : X} {R : ℝ} {φ : X → ℂ}
     · apply Continuous.integrable_of_hasCompactSupport (by fun_prop)
       exact φ'_comp.mul_left
   _ ≤ ‖∫ x, exp (I * (f x - g x)) * (φ x - φ' x)‖ₑ + ‖∫ x, exp (I * (f x - g x)) * φ' x‖ₑ :=
-    enorm_add_le _ _
+    eNorm_add_le _ _
   _ ≤ 2 ^ (6 * a) * volume (ball z R) * iHolENorm φ z (2 * R) τ *
         (1 + edist_{z, R} f g) ^ (- τ ^ 2 / (2 + a)) +
       2 ^ (6 * a) * volume (ball z R) * iHolENorm φ z (2 * R) τ *

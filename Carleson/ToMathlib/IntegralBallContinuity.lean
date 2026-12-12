@@ -150,7 +150,7 @@ lemma continuous_average_ball [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts �
   · have : ContinuousOn (fun x : X × ℝ ↦ ∫⁻ y in ball x.1 x.2, ‖f y‖ₑ ∂μ) (univ ×ˢ Ioi 0) := by
       apply continuous_integral_ball _ _ _ hμ
       · exact fun x r hr ↦ hf.integrableOn_ball.right
-      · exact hf.aestronglyMeasurable.enorm
+      · exact hf.aestronglyMeasurable.eNorm
     rw [(isOpen_univ.prod isOpen_Ioi).continuousOn_iff] at this
     exact this hx
   · exact Or.inr (inv_ne_top.mpr (measure_ball_pos μ x.1 hx_pos).ne')

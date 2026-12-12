@@ -74,9 +74,9 @@ theorem exceptional_set_carleson {f : ℝ → ℂ} (periodic_f : f.Periodic (2 *
     intro hN
     calc ‖f x - S_ N f x‖ₑ
       _ = ‖(f x - f₀ x) + (f₀ x - S_ N f₀ x) + (S_ N f₀ x - S_ N f x)‖ₑ := by ring_nf
-      _ ≤ ‖(f x - f₀ x) + (f₀ x - S_ N f₀ x)‖ₑ + ‖S_ N f₀ x - S_ N f x‖ₑ := enorm_add_le ..
+      _ ≤ ‖(f x - f₀ x) + (f₀ x - S_ N f₀ x)‖ₑ + ‖S_ N f₀ x - S_ N f x‖ₑ := eNorm_add_le ..
       _ ≤ ‖f x - f₀ x‖ₑ + ‖f₀ x - S_ N f₀ x‖ₑ + ‖S_ N f₀ x - S_ N f x‖ₑ :=
-        add_le_add_left (enorm_add_le ..) _
+        add_le_add_left (eNorm_add_le ..) _
       _ ≤ ‖f x - f₀ x‖ₑ + (⨆ N > N₀, ‖f₀ x - S_ N f₀ x‖ₑ) + ⨆ N, ‖S_ N (f₀ - f) x‖ₑ := by
         gcongr
         · exact le_iSup₂_of_le N hN (le_of_eq rfl)
@@ -105,7 +105,7 @@ theorem exceptional_set_carleson {f : ℝ → ℂ} (periodic_f : f.Periodic (2 *
       gcongr
       · norm_cast
         apply distribution_le_of_eLpNorm_le (p := p) (by positivity) (by positivity [hp.1])
-        rw [eLpNorm_enorm (fun x ↦ f x - f₀ x)
+        rw [eLpNorm_eNorm (fun x ↦ f x - f₀ x)
           (meas_f.sub contDiff_f₀.continuous.aestronglyMeasurable).restrict]
         apply hf₀.trans
         simp
@@ -114,9 +114,9 @@ theorem exceptional_set_carleson {f : ℝ → ℂ} (periodic_f : f.Periodic (2 *
         apply essSup_le_of_ae_le _
         rw [EventuallyLE, ae_restrict_iff' measurableSet_Ioc]
         filter_upwards with x hx
-        simp only [enorm_eq_self, iSup_le_iff]
+        simp only [eNorm_eq_self, iSup_le_iff]
         intro N hN
-        rw [enorm_eq_nnnorm, ← nnnorm_norm]
+        rw [eNorm_eq_nnNorm, ← nnNorm_norm]
         norm_cast
         calc _
           _ ≤ ‖((δ / 4) : ℝ)‖₊ := by
@@ -197,7 +197,7 @@ theorem carleson_hunt_two_pi {f : AddCircle (2 * π) → ℂ} {p : ℝ≥0∞} (
       convert hfg using 1
       exact (Measure.ae_ennreal_smul_measure_eq (ofReal_ne_zero_iff.mpr two_pi_pos)
         AddCircle.haarAddCircle).symm
-    rw [fourierCoeff_congr_ae hfg']
+    rw [AddCircle.fourierCoeff_congr_ae hfg']
   set g := fun (x : ℝ) ↦ f x
   have periodic_g : g.Periodic (2 * π) := by
     unfold g
@@ -206,8 +206,7 @@ theorem carleson_hunt_two_pi {f : AddCircle (2 * π) → ℂ} {p : ℝ≥0∞} (
   have hg : MemLp g p (volume.restrict (Set.Ioc 0 (2 * π))) := by
     unfold g
     nth_rw 2 [← zero_add (2 * π)]
-    rw [MemLp, eLpNorm_eq_eLpNorm_liftIoc' hf.aestronglyMeasurable]
-    exact hf
+    exact hf.comp_measurePreserving (AddCircle.measurePreserving_mk _ _)
   apply ae_tendsto_zero_of_distribution_le
   intro δ δpos ε εpos
   rcases exceptional_set_carleson periodic_g hp hg δpos εpos with ⟨N₀, hN₀⟩
@@ -218,7 +217,7 @@ theorem carleson_hunt_two_pi {f : AddCircle (2 * π) → ℂ} {p : ℝ≥0∞} (
     ← AddCircle.volume_preimage_equivIoc (by exact (measurableSet_superlevelSet (by fun_prop)))]
   apply measure_mono
   intro x
-  simp only [gt_iff_lt, enorm_eq_self, Set.mem_ofPred_eq]
+  simp only [gt_iff_lt, eNorm_eq_self, Set.mem_ofPred_eq]
   intro hx
   simp only [Set.preimage_ofPred_eq, Set.mem_ofPred_eq]
   convert hx using 5 with N hN

@@ -54,10 +54,10 @@ lemma dens1_antichain_rearrange (bg : BoundedCompactSupport g) :
       · exact fun p mp ↦ (BoundedCompactSupport.finset_sum fun p' mp' ↦
           bg.adjointCarleson.mul bg.adjointCarleson.conj).integrable
     _ ≤ ∑ p with p ∈ 𝔄, ‖∑ p' with p' ∈ 𝔄,
-          ∫ x, adjointCarleson p g x * conj (adjointCarleson p' g x)‖ₑ := enorm_sum_le _ _
+          ∫ x, adjointCarleson p g x * conj (adjointCarleson p' g x)‖ₑ := eNorm_sum_le _ _
     _ ≤ ∑ p with p ∈ 𝔄, ∑ p' with p' ∈ 𝔄,
           ‖∫ x, adjointCarleson p g x * conj (adjointCarleson p' g x)‖ₑ := by
-      gcongr; exact enorm_sum_le _ _
+      gcongr; exact eNorm_sum_le _ _
     _ = ∑ p with p ∈ 𝔄, ∑ p' with p' ∈ 𝔄 ∧ 𝔰 p' ≤ 𝔰 p,
           ‖∫ x, adjointCarleson p g x * conj (adjointCarleson p' g x)‖ₑ +
             ∑ p with p ∈ 𝔄, ∑ p' with p' ∈ 𝔄 ∧ 𝔰 p < 𝔰 p',
@@ -115,7 +115,7 @@ lemma dens1_antichain_dach (hg : Measurable g) (hgG : ∀ x, ‖g x‖ ≤ G.ind
               (E p').indicator (‖g ·‖ₑ) y := by
       rw [mul_assoc, Finset.mul_sum _ _ (Tile.C6_1_5 a : ℝ≥0∞)]; congr! 2 with p mp
       rw [Finset.mul_sum, Finset.mul_sum]; congr! 1 with p' mp'
-      rw [ENNReal.div_eq_inv_mul, lintegral_const_mul _ (hg.enorm.indicator measurableSet_E),
+      rw [ENNReal.div_eq_inv_mul, lintegral_const_mul _ (hg.eNorm.indicator measurableSet_E),
         lintegral_indicator measurableSet_E]
       ring
     _ ≤ 2 * Tile.C6_1_5 a * ∑ p with p ∈ 𝔄,
@@ -140,7 +140,7 @@ lemma dens1_antichain_dach (hg : Measurable g) (hgG : ∀ x, ‖g x‖ ≤ G.ind
       · rw [← mul_rotate, ← pow_succ, mul_comm]
       · congr! 1 with p mp; rw [mul_comm (lintegral ..), ← mul_assoc, dach]; congr 2
         exact (lintegral_finsetSum _ fun p' mp' ↦
-          (hg.enorm.indicator measurableSet_E).const_mul _).symm
+          (hg.eNorm.indicator measurableSet_E).const_mul _).symm
 
 /-- The `maximalFunction` instance that appears in Lemma 6.1.4's proof. -/
 def M14 (𝔄 : Set (𝔓 X)) (p : ℝ) (g : X → ℂ) : X → ℝ≥0∞ :=
@@ -159,12 +159,12 @@ lemma eLpNorm_le_M14 (hg : AEStronglyMeasurable g) {p : 𝔓 X} (mp : p ∈ 𝔄
   · exact Or.inl <| (by finiteness)
   rw [ENNReal.div_eq_inv_mul, ← ENNReal.rpow_neg_one, ← ENNReal.rpow_mul, mul_comm _ (-1),
     ENNReal.rpow_mul, ENNReal.rpow_neg_one,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa) (by finiteness) (by measurability)]
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa) (by finiteness) (by measurability)]
   simp_rw [ENNReal.toReal_ofReal hr.le, one_div]
   rw [← ENNReal.mul_rpow_of_nonneg _ _ (by positivity), M14, maximalFunction]
   conv_lhs =>
     enter [1, 2, 2, x]
-    rw [enorm_eq_self, ← Function.comp_apply (f := (· ^ r)),
+    rw [eNorm_eq_self, ← Function.comp_apply (f := (· ^ r)),
       ← indicator_comp_of_zero (g := fun x ↦ x ^ r) (by simpa using hr)]
   rw [lintegral_indicator measurableSet_ball, ← ENNReal.div_eq_inv_mul, ← setLAverage_eq]
   simp only [Function.comp_apply]; refine le_trans ?_ (le_iSup₂ p mp); rw [indicator_of_mem hx]
@@ -196,7 +196,7 @@ lemma dach_bound (h𝔄 : IsAntichain (· ≤ ·) 𝔄) {p : 𝔓 X} (mp : p ∈
       · rw [indicator_of_mem hx, Pi.one_apply, mul_one]
       · specialize hgG x; rw [indicator_of_notMem hx, norm_le_zero_iff] at hgG
         have : (E p').indicator (‖g ·‖ₑ) x = 0 := by
-          rw [indicator_apply_eq_zero, hgG, enorm_zero]; exact fun _ ↦ rfl
+          rw [indicator_apply_eq_zero, hgG, eNorm_zero]; exact fun _ ↦ rfl
         rw [this, zero_mul]
     _ ≤ (volume B)⁻¹ * eLpNorm (B.indicator (‖g ·‖ₑ)) (ENNReal.ofReal (q₆ a)) *
         eLpNorm (fun x ↦ ∑ p' with p' ∈ A,
@@ -245,7 +245,7 @@ lemma M14_bound (hg : MemLp g 2 volume) :
 
 /-- Constant appearing in Lemma 6.1.4.
 Has value `2 ^ (117 * a ^ 3)` in the blueprint. -/
-irreducible_def C6_1_4 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 5 + 𝕔 / 8) * a ^ 3)
+@[no_expose] def C6_1_4 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 5 + 𝕔 / 8) * a ^ 3)
 
 lemma le_C6_1_4 (a4 : 4 ≤ a) :
     Tile.C6_1_5 a * 2 ^ (6 * a + 1) * Antichain.C6_1_6 a * 2 ^ (a + 2) ≤ C6_1_4 a ^ 2 := by
@@ -267,7 +267,7 @@ lemma dens1_antichain_sq (h𝔄 : IsAntichain (· ≤ ·) 𝔄)
     _ ≤ _ := dens1_antichain_dach hg hgG
     _ ≤ Tile.C6_1_5 a * 2 ^ (6 * a + 1) * ∑ p with p ∈ 𝔄,
         ∫⁻ y in E p, C6_1_6 a * dens₁ 𝔄 ^ (p₆ a)⁻¹ * M14 𝔄 (q₆ a) g y * ‖g y‖ₑ := by
-      gcongr with p mp; rw [← lintegral_const_mul _ hg.enorm]
+      gcongr with p mp; rw [← lintegral_const_mul _ hg.eNorm]
       refine setLIntegral_mono' measurableSet_E fun x mx ↦ mul_le_mul_left ?_ _
       rw [Finset.mem_filter_univ] at mp
       refine dach_bound h𝔄 mp hg hgG <|
@@ -277,7 +277,7 @@ lemma dens1_antichain_sq (h𝔄 : IsAntichain (· ≤ ·) 𝔄)
         ∫⁻ y in ⋃ p ∈ 𝔄, E p, M14 𝔄 (q₆ a) g y * ‖g y‖ₑ := by
       rw [mul_assoc _ (C6_1_6 a : ℝ≥0∞), mul_assoc (_ * _), ← lintegral_const_mul'']; swap
       · exact (measurable_maximalFunction.aemeasurable.mul
-          hg.enorm.aemeasurable).restrict
+          hg.eNorm.aemeasurable).restrict
       congr 1; simp_rw [← mul_assoc]
       rw [← lintegral_biUnion_finset _ (fun _ _ ↦ measurableSet_E)]
       · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
@@ -288,10 +288,10 @@ lemma dens1_antichain_sq (h𝔄 : IsAntichain (· ≤ ·) 𝔄)
         ∫⁻ y, M14 𝔄 (q₆ a) g y * ‖g y‖ₑ := by gcongr; exact Measure.restrict_le_self
     _ ≤ Tile.C6_1_5 a * 2 ^ (6 * a + 1) * C6_1_6 a * dens₁ 𝔄 ^ (p₆ a)⁻¹ *
         (eLpNorm (M14 𝔄 (q₆ a) g) 2 * eLpNorm g 2) := by
-      rw [← eLpNorm_enorm _ hg.aestronglyMeasurable]
+      rw [← eLpNorm_eNorm _ hg.aestronglyMeasurable]
       gcongr
       exact ENNReal.lintegral_mul_le_eLpNorm_mul_eLqNorm inferInstance
-        measurable_maximalFunction.aemeasurable hg.enorm.aemeasurable
+        measurable_maximalFunction.aemeasurable hg.eNorm.aemeasurable
     _ ≤ Tile.C6_1_5 a * 2 ^ (6 * a + 1) * C6_1_6 a * dens₁ 𝔄 ^ (p₆ a)⁻¹ *
         (2 ^ (a + 2) * eLpNorm g 2 ^ 2) := by
       rw [sq, ← mul_assoc (_ ^ _)]
@@ -315,11 +315,11 @@ lemma dens1_antichain (h𝔄 : IsAntichain (· ≤ ·) 𝔄) (hf : Measurable f)
   calc
     _ ≤ ∫⁻ x, ‖adjointCarlesonSum 𝔄 g x‖ₑ * ‖f x‖ₑ := by
       rw [adjointCarlesonSum_adjoint bf bg]
-      conv_rhs => enter [2, x]; rw [← RCLike.enorm_conj, ← enorm_mul]
-      exact enorm_integral_le_lintegral_enorm _
+      conv_rhs => enter [2, x]; rw [← RCLike.eNorm_conj, ← eNorm_mul]
+      exact eNorm_integral_le_lintegral_eNorm _
     _ ≤ eLpNorm (adjointCarlesonSum 𝔄 g) 2 * eLpNorm f 2 := by
-      rw [← eLpNorm_enorm _ bg.adjointCarlesonSum.aestronglyMeasurable,
-        ← eLpNorm_enorm _ bf.aestronglyMeasurable]
+      rw [← eLpNorm_eNorm _ bg.adjointCarlesonSum.aestronglyMeasurable,
+        ← eLpNorm_eNorm _ bf.aestronglyMeasurable]
       exact ENNReal.lintegral_mul_le_eLpNorm_mul_eLqNorm inferInstance
         bg.adjointCarlesonSum.enorm.aestronglyMeasurable.aemeasurable
         bf.enorm.aestronglyMeasurable.aemeasurable

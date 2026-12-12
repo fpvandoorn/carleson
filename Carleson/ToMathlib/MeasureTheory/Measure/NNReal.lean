@@ -15,7 +15,7 @@ instance NNReal.MeasureSpace : MeasureSpace ℝ≥0 := ⟨Measure.comap Subtype.
 -- and refactored more (e.g., helper lemmas split out).
 
 lemma NNReal.volume_val {s : Set ℝ≥0} : volume s = volume (Subtype.val '' s) := by
-  apply comap_subtype_coe_apply measurableSet_Ici
+  apply comap_subtypeVal_apply measurableSet_Ici
 
 -- sanity check: this measure is what you expect
 example : volume (Ioo (3 : ℝ≥0) 5) = 2 := by
@@ -98,7 +98,7 @@ lemma Measure.Subtype.noAtoms {δ : Type*} [MeasureSpace δ] [NullSingletonClass
     intro x
     calc _
       _ = volume (Subtype.val '' {x}) := by
-        apply comap_subtype_coe_apply hp volume
+        apply comap_subtypeVal_apply hp volume
       _ = 0 := by
         simp
 
@@ -118,7 +118,7 @@ lemma Measure.Subtype.sigmaFinite {δ : Type*} [MeasureSpace δ] [sf : SigmaFini
     · intro n
       calc _
         _ = volume (Subtype.val '' set' n) := by
-          apply comap_subtype_coe_apply hp volume (set' n)
+          apply comap_subtypeVal_apply hp volume (set' n)
         _ ≤ volume (set n) := by
           apply measure_mono
           unfold set'
@@ -153,12 +153,12 @@ theorem NNReal.smul_map_volume_mul_left {a : ℝ≥0} (h : a ≠ 0) :
     a • Measure.map (a * ·) volume = volume := by
   ext s hs
   rw [NNReal.volume_val, ← Real.smul_map_volume_mul_left (a := a) (by simpa)]
-  simp only [Measure.smul_apply, Measure.nnreal_smul_coe_apply, NNReal.abs_eq, ofReal_coe_nnreal,
+  simp only [smul_apply, Measure.nnreal_smul_coe_apply, NNReal.abs_eq, ofReal_coe_nnreal,
     val_eq_coe, smul_eq_mul]
   congr 1
   rw [Measure.map_apply (by fun_prop) hs, Measure.map_apply (by fun_prop), NNReal.volume_val]
   rotate_left
-  · exact (MeasurableEmbedding.subtype_coe measurableSet_Ici).measurableSet_image.mpr hs
+  · exact (MeasurableEmbedding.subtypeVal measurableSet_Ici).measurableSet_image.mpr hs
   congr 1
   ext x
   simp only [val_eq_coe, mem_image, mem_preimage, Subtype.exists]
@@ -200,9 +200,8 @@ lemma Ioo_zero_top_ae_eq_univ : Ioo 0 ∞ =ᶠ[ae volume] Set.univ := by
       simp [this]
     · measurability
 
-lemma ae_in_Ioo_zero_top : ∀ᵐ x : ℝ≥0∞, x ∈ Ioo 0 ∞ := by
-  filter_upwards [Ioo_zero_top_ae_eq_univ] with a ha
-  simp only [eq_iff_iff] at ha; exact ha.mpr trivial
+lemma ae_in_Ioo_zero_top : ∀ᵐ x : ℝ≥0∞, x ∈ Ioo 0 ∞ :=
+  Filter.eventuallyEqSet_univ.mp Ioo_zero_top_ae_eq_univ
 
 lemma map_restrict_Ioi_eq_restrict_Ioi :
     (volume.restrict (Ioi 0)).map ENNReal.ofReal = volume.restrict (Ioi 0) := by

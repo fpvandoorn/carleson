@@ -52,9 +52,9 @@ theorem exceptional_set_carleson' {f : ℝ → ℂ} (cont_f : Continuous f)
     intro hN
     calc ‖f x - S_ N f x‖ₑ
       _ = ‖(f x - f₀ x) + (f₀ x - S_ N f₀ x) + (S_ N f₀ x - S_ N f x)‖ₑ := by ring_nf
-      _ ≤ ‖(f x - f₀ x) + (f₀ x - S_ N f₀ x)‖ₑ + ‖S_ N f₀ x - S_ N f x‖ₑ := enorm_add_le ..
+      _ ≤ ‖(f x - f₀ x) + (f₀ x - S_ N f₀ x)‖ₑ + ‖S_ N f₀ x - S_ N f x‖ₑ := eNorm_add_le ..
       _ ≤ ‖f x - f₀ x‖ₑ + ‖f₀ x - S_ N f₀ x‖ₑ + ‖S_ N f₀ x - S_ N f x‖ₑ :=
-        add_le_add_left (enorm_add_le ..) _
+        add_le_add_left (eNorm_add_le ..) _
       _ ≤ ‖f x - f₀ x‖ₑ + (⨆ N > N₀, ‖f₀ x - S_ N f₀ x‖ₑ) + ⨆ N, ‖S_ N (f₀ - f) x‖ₑ := by
         gcongr
         · refine le_iSup₂_of_le N hN ?_
@@ -69,7 +69,7 @@ theorem exceptional_set_carleson' {f : ℝ → ℂ} (cont_f : Continuous f)
         ((δ / 4) + (δ / 4) + (δ / 2)) (volume.restrict (Set.Ioc 0 (2 * π))) := by
       apply distribution_mono
       · filter_upwards [this] with x hx
-        simp only [gt_iff_lt, enorm_eq_self, hx]
+        simp only [gt_iff_lt, eNorm_eq_self, hx]
       · norm_cast
         ring_nf
         rfl
@@ -84,12 +84,12 @@ theorem exceptional_set_carleson' {f : ℝ → ℂ} (cont_f : Continuous f)
       · norm_cast
         convert! zero_le (α := ℝ≥0∞)
         rw [distribution_eq_zero_iff]
-        apply eLpNormEssSup_le_of_ae_enorm_bound
+        apply eLpNormEssSup_le_of_ae_eNorm_bound
         filter_upwards with x
-        simp only [enorm_eq_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, coe_div, coe_ofNat]
+        simp only [eNorm_eq_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, coe_div, coe_ofNat]
         have : ENNReal.ofNNReal δ / 4 = ↑(δ / 4) := by norm_num
-        rw [this, enorm_le_coe]
-        rw [← nnnorm_norm]
+        rw [this, eNorm_le_coe]
+        rw [← nnNorm_norm]
         calc _
           _ ≤ ‖((δ / 4) : ℝ)‖₊ := nnnorm_le_nnnorm (by simp) ((hf₀ x).trans (min_le_left _ _))
           _ = δ / 4 := by simp
@@ -98,9 +98,9 @@ theorem exceptional_set_carleson' {f : ℝ → ℂ} (cont_f : Continuous f)
         apply essSup_le_of_ae_le _
         rw [EventuallyLE, ae_restrict_iff' measurableSet_Ioc]
         filter_upwards with x hx
-        simp only [enorm_eq_self, iSup_le_iff]
+        simp only [eNorm_eq_self, iSup_le_iff]
         intro N hN
-        rw [enorm_eq_nnnorm, ← nnnorm_norm]
+        rw [eNorm_eq_nnNorm, ← nnNorm_norm]
         norm_cast
         calc _
           _ ≤ ‖((δ / 4) : ℝ)‖₊ :=

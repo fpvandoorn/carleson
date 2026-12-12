@@ -43,7 +43,7 @@ lemma abs_ψ_le_one (D : ℕ) (x : ℝ) : |ψ D x| ≤ 1 :=
   abs_le.2 ⟨by linarith [zero_le_ψ D x], ψ_le_one D x⟩
 
 lemma enorm_ψ_le_one (D : ℕ) (x : ℝ) : ‖ψ D x‖ₑ ≤ 1 := by
-  rw [← enorm_one (G := ℝ)]; exact enorm_le_enorm (zero_le_ψ ..) (ψ_le_one ..)
+  rw [← eNorm_one (G := ℝ)]; exact enorm_le_enorm (zero_le_ψ ..) (ψ_le_one ..)
 
 ---------------------------------------------
 /- `ψ_formula₀` through `ψ_formula₄` establish the piecewise formula for `ψ`. -/
@@ -394,7 +394,7 @@ def D2_1_3 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 2 + 𝕔 / 4) * a ^ 3)
 lemma kernel_bound {s : ℤ} {x y : X} : ‖Ks s x y‖ₑ ≤ C_K a / vol x y := by
   unfold Ks vol
   calc _
-    _ = ‖K x y‖ₑ * ‖(ψ (D ^ (-s) * dist x y) : ℂ)‖ₑ := enorm_mul ..
+    _ = ‖K x y‖ₑ * ‖(ψ (D ^ (-s) * dist x y) : ℂ)‖ₑ := eNorm_mul ..
     _ ≤ ‖K x y‖ₑ * 1 := by
         gcongr; rw [← ofReal_norm, norm_real]; exact_mod_cast abs_ψ_le_one D _
     _ ≤ ‖K x y‖ₑ := by rw [mul_one]
@@ -532,20 +532,20 @@ lemma enorm_Ks_le {s : ℤ} {x y : X} :
     ‖Ks s x y‖ₑ ≤ C2_1_3 a / volume (ball x (D ^ s)) := by
   calc
     _ ≤ ‖C2_1_3 a / volume.real (ball x (D ^ s))‖ₑ := by
-      rw [← enorm_norm]; exact Real.enorm_le_enorm (norm_nonneg _) norm_Ks_le
+      rw [← eNorm_norm]; exact Real.enorm_le_enorm (norm_nonneg _) norm_Ks_le
     _ = _ := by
-      rw [div_eq_mul_inv, enorm_mul, enorm_inv]; swap
+      rw [div_eq_mul_inv, eNorm_mul, eNorm_inv]; swap
       · exact ENNReal.toReal_ne_zero.mpr
           ⟨(measure_ball_pos volume _ (defaultD_pow_pos a s)).ne', by finiteness⟩
-      rw [enorm_eq, ← div_eq_mul_inv, Real.enorm_eq_ofReal measureReal_nonneg]; congr 1
+      rw [eNorm_eq, ← div_eq_mul_inv, Real.eNorm_eq_ofReal measureReal_nonneg]; congr 1
       exact ENNReal.ofReal_toReal (by finiteness)
 
 /-- Needed for Lemma 7.5.5. -/
 lemma enorm_Ks_le' {s : ℤ} {x y : X} :
     ‖Ks s x y‖ₑ ≤ C2_1_3 a / volume (ball x (D ^ s)) * ‖ψ (D ^ (-s) * dist x y)‖ₑ := by
   by_cases hK : Ks s x y = 0
-  · rw [hK, enorm_zero]; exact zero_le
-  rw [Ks, enorm_mul]; nth_rw 2 [← enorm_norm]; rw [norm_real, enorm_norm]
+  · rw [hK, eNorm_zero]; exact zero_le
+  rw [Ks, eNorm_mul]; nth_rw 2 [← eNorm_norm]; rw [norm_real, eNorm_norm]
   gcongr
   apply le_trans <| enorm_K_le 0 (mem_Icc.1 (dist_mem_Icc_of_Ks_ne_zero hK)).1
   rw [pow_zero, one_mul]; norm_cast; rw [add_zero, C2_1_3]; gcongr; norm_cast
@@ -586,8 +586,8 @@ lemma _root_.Bornology.IsBounded.exists_bound_of_norm_Ks
 
 -- Needed to prove `ψ_ineq`
 private lemma enorm_ψ_sub_ψ_le_two {r s : ℝ} : ‖ψ r - ψ s‖ₑ ≤ 2 := by
-  rw [show 2 = ‖(2 : ℝ)‖ₑ by rw [Real.enorm_eq_ofReal zero_le_two]; simp,
-    enorm_le_iff_norm_le, Real.norm_ofNat]
+  rw [show 2 = ‖(2 : ℝ)‖ₑ by rw [Real.eNorm_eq_ofReal zero_le_two]; simp,
+    eNorm_le_iff_norm_le, Real.norm_ofNat]
   exact norm_sub_le _ _ |>.trans <|
     add_le_add (abs_ψ_le_one D r) (abs_ψ_le_one D s) |>.trans_eq one_add_one_eq_two
 
@@ -605,18 +605,18 @@ private lemma ψ_ineq {x y y' : X} :
   -- If `dist y y'` is small, then `(dist y y') ^ (a : ℝ)⁻¹` is comparable with `dist y y'`,
   -- so the Lipschitz bound for `ψ` is enough to finish the proof.
   have D1 : 1 ≤ D := by exact_mod_cast one_le_realD (a := a)
-  rw [← edist_eq_enorm_sub]
+  rw [← eDist_eq_eNorm_sub]
   apply le_trans <| lipschitzWith_ψ D1 _ _
   norm_cast
   gcongr
-  simp_rw [zpow_neg, ← smul_eq_mul, edist_smul₀, ENNReal.smul_def, ← enorm_eq_nnnorm, smul_eq_mul]
+  simp_rw [zpow_neg, ← smul_eq_mul, edist_smul₀, ENNReal.smul_def, ← eNorm_eq_nnNorm, smul_eq_mul]
   calc _
     _ ≤ ‖((D : ℝ) ^ s)⁻¹‖ₑ * edist y y' := by
       apply mul_le_mul_right
       rw [edist_dist, edist_dist, ENNReal.ofReal_le_ofReal_iff (by positivity)]
       exact dist_dist_dist_le_right ..
     _ = (edist y y' / D ^ s) ^ (1 : ℝ) := by
-      rw [ENNReal.rpow_one, ENNReal.div_eq_inv_mul, Real.enorm_of_nonneg, ENNReal.ofReal_inv_of_pos,
+      rw [ENNReal.rpow_one, ENNReal.div_eq_inv_mul, Real.eNorm_of_nonneg, ENNReal.ofReal_inv_of_pos,
         ENNReal.ofReal_zpow, ENNReal.ofReal_natCast]
       all_goals positivity
     _ ≤ _ := ENNReal.rpow_le_rpow_of_exponent_ge h.le (Nat.cast_inv_le_one a)
@@ -716,10 +716,10 @@ private lemma enorm_Ks_sub_Ks_le_close {s : ℤ} {x y y' : X} (hK : Ks s x y ≠
   unfold Ks
   apply le_of_eq_of_le <| show _ = ‖(K x y - K x y') * ψ (D ^ (-s) * dist x y') +
           K x y * (ψ (D ^ (-s) * dist x y) - ψ (D ^ (-s) * dist x y'))‖ₑ by congr; ring
-  apply le_trans <| enorm_add_le _ _
-  simp_rw [enorm_mul, ← Complex.ofReal_sub]
-  nth_rw 2 [← enorm_norm]; nth_rw 4 [← enorm_norm]
-  simp_rw [norm_real, enorm_norm]
+  apply le_trans <| eNorm_add_le _ _
+  simp_rw [eNorm_mul, ← Complex.ofReal_sub]
+  nth_rw 2 [← eNorm_norm]; nth_rw 4 [← eNorm_norm]
+  simp_rw [norm_real, eNorm_norm]
   apply le_trans <| add_le_add (enorm_Ks_sub_Ks_le_close_pt1 hK h)
     (enorm_Ks_sub_Ks_le_close_pt2 hK (y' := y'))
   rw [← add_mul, ← ENNReal.add_div]
@@ -751,7 +751,7 @@ private lemma enorm_Ks_sub_Ks_le_far {s : ℤ} {x y y' : X} (hK : Ks s x y ≠ 0
     (h : ¬ 2 * edist y y' ≤ edist x y) : ‖Ks s x y - Ks s x y'‖ₑ ≤
       D2_1_3 a / volume (ball x (D ^ s)) * (edist y y' / D ^ s) ^ (a : ℝ)⁻¹ := by
   -- triangle inequality combined with 2.1.3 (`enorm_Ks_le`)
-  apply enorm_sub_le.trans <| add_le_add enorm_Ks_le enorm_Ks_le |>.trans _
+  apply eNorm_sub_le.trans <| add_le_add enorm_Ks_le enorm_Ks_le |>.trans _
   rw [← ENNReal.mul_div_right_comm,
     ENNReal.div_add_div_same, ← two_mul, ← pow_one 2]
   apply ENNReal.div_le_div_right
@@ -824,10 +824,10 @@ lemma enorm_Ks_sub_Ks_le {s : ℤ} {x y y' : X} :
   by_cases h : Ks s x y ≠ 0 ∨ Ks s x y' ≠ 0
   · rcases h with hy | hy'
     · exact enorm_Ks_sub_Ks_le_of_nonzero hy
-    · rw [← neg_sub, enorm_neg, edist_comm]
+    · rw [← neg_sub, eNorm_neg, edist_comm]
       exact enorm_Ks_sub_Ks_le_of_nonzero hy'
   · simp only [ne_eq, not_or, Decidable.not_not] at h
-    rw [h.1, h.2, sub_zero, enorm_zero]
+    rw [h.1, h.2, sub_zero, eNorm_zero]
     positivity
 
 lemma stronglyMeasurable_Ks {s : ℤ} : StronglyMeasurable (fun x : X × X ↦ Ks s x.1 x.2) := by

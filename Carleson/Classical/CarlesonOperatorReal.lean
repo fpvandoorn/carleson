@@ -114,7 +114,7 @@ lemma carlesonOperatorReal_measurable {f : ℝ → ℂ} (meas_f : AEStronglyMeas
     rw [sup_eq_sup_dense_of_continuous Qᵣ isOpen_Ioo Qᵣ_dense]
     refine fun r ⟨hr, _⟩ ↦
       (((EReal.continuous_coe_ennreal_iff.mp (EReal.continuous_coe_iff.mpr
-          (continuous_iff_le_induced.mpr fun _ ↦ id))).continuousAt).comp (ContinuousAt.nnnorm ?_)
+          (continuous_iff_le_induced.mpr fun _ ↦ id))).continuousAt).comp (ContinuousAt.nnNorm ?_)
         ).continuousWithinAt
     set S := Set.Ioo (r / 2) (2 * r) with Sdef
     set bound := fun y ↦ ‖F x (r / 2) y‖ with bound_def
@@ -230,7 +230,7 @@ lemma carlesonOperatorReal_measurable {f : ℝ → ℂ} (meas_f : AEStronglyMeas
       · fun_prop
   rw [hGr]
   refine Measurable.biSup _ (Set.Countable.mono Set.inter_subset_right Qᵣ_countable) (fun r _ ↦ ?_)
-  apply measurable_coe_nnreal_ennreal.comp (measurable_nnnorm.comp _)
+  apply measurable_coe_nnreal_ennreal.comp (measurable_nnNorm.comp _)
   rw [← stronglyMeasurable_iff_measurable]
   apply StronglyMeasurable.integral_prod_right
   rw [stronglyMeasurable_iff_measurable, Fdef]
@@ -271,13 +271,13 @@ lemma carlesonOperatorReal_mul {f : ℝ → ℂ} {x : ℝ} {a : ℝ} (ha : 0 < a
   rw [ENNReal.mul_iSup]
   congr with rle1
   norm_cast
-  rw [← Real.enorm_eq_ofReal ha.le]
+  rw [← Real.eNorm_eq_ofReal ha.le]
   simp_rw [
     mul_assoc,
     show ∫ _ in _, _ = _ * ∫ y in _, f y * _ from integral_const_mul _ _,
-    enorm_mul, ← mul_assoc,
-    ← enorm_norm (Complex.ofReal (1 / a)), Complex.norm_real, enorm_norm, ← enorm_mul,
-    mul_one_div_cancel ha.ne', enorm_one, one_mul
+    eNorm_mul, ← mul_assoc,
+    ← eNorm_norm (Complex.ofReal (1 / a)), Complex.norm_real, eNorm_norm, ← eNorm_mul,
+    mul_one_div_cancel ha.ne', eNorm_one, one_mul
   ]
 
 lemma carlesonOperatorReal_eq_of_restrict_interval {f : ℝ → ℂ} {a b : ℝ} {x : ℝ}

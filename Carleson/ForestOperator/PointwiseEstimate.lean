@@ -117,7 +117,7 @@ lemma integrable_approxOnCube (C : Set (Grid X)) {f : X → E'} : Integrable (ap
   refine integrable_finsetSum _ (fun i hi ↦ ?_)
   constructor
   · exact (aestronglyMeasurable_indicator_iff coeGrid_measurable).mpr aestronglyMeasurable_const
-  · simp_rw [hasFiniteIntegral_iff_enorm, enorm_indicator_eq_indicator_enorm]
+  · simp_rw [hasFiniteIntegral_iff_eNorm, eNorm_indicator_eq_indicator_eNorm]
     apply lt_of_le_of_lt <| lintegral_indicator_const_le (i : Set X) _
     exact ENNReal.mul_lt_top ENNReal.coe_lt_top volume_coeGrid_lt_top
 
@@ -350,16 +350,16 @@ lemma pairwiseDisjoint_𝓛 : (𝓛 𝔖).PairwiseDisjoint (fun I ↦ (I : Set X
 /-- The constant used in `first_tree_pointwise`.
 Has value `10 * 2 ^ (104 * a ^ 3)` in the blueprint. -/
 -- Todo: define this recursively in terms of previous constants
-irreducible_def C7_1_4 (a : ℕ) : ℝ≥0 := 10 * 2 ^ ((𝕔 + 4) * a ^ 3)
+@[no_expose] def C7_1_4 (a : ℕ) : ℝ≥0 := 10 * 2 ^ ((𝕔 + 4) * a ^ 3)
 
 -- Used in the proof of `exp_sub_one_le`, which is used to prove Lemma 7.1.4
 private lemma exp_Lipschitz : LipschitzWith 1 (fun (t : ℝ) ↦ exp (.I * t)) := by
   have mul_I : Differentiable ℝ fun (t : ℝ) ↦ I * t := Complex.ofRealCLM.differentiable.const_mul I
-  refine lipschitzWith_of_nnnorm_deriv_le mul_I.cexp (fun x ↦ ?_)
+  refine lipschitzWith_of_nnNorm_deriv_le mul_I.cexp (fun x ↦ ?_)
   have key : HasDerivAt (fun t : ℝ ↦ cexp (I * ↑t)) (cexp (I * ↑x) * I) x := by
     simpa using! (Complex.hasDerivAt_exp _).comp x
       (by simpa using Complex.ofRealCLM.hasDerivAt.const_mul I)
-  rw [key.deriv, nnnorm_mul, nnnorm_I, mul_one, ← norm_toNNReal, mul_comm, Complex.norm_exp_ofReal_mul_I]
+  rw [key.deriv, nnNorm_mul, nnNorm_I, mul_one, ← norm_toNNReal, mul_comm, Complex.norm_exp_ofReal_mul_I]
   exact Real.toNNReal_one.le
 
 -- Used in the proof of Lemma 7.1.4
@@ -380,13 +380,13 @@ set_option backward.isDefEq.respectTransparency.types false in
 private lemma L7_1_4_bound (hu : u ∈ t) {s : ℤ} (hs : s ∈ t.σ u x) {y : X} (hKxy : Ks s x y ≠ 0) :
     ‖exp (.I * (-𝒬 u y + Q x y + 𝒬 u x - Q x x)) - 1‖ₑ ≤
     5 * 2 ^ (4 * a) * 2 ^ (s - σMax t u x ⟨s, hs⟩) := by
-  rw [← enorm_norm]
+  rw [← eNorm_norm]
   have tr : 5 * 2 ^ (4 * a) * 2 ^ (s - t.σMax u x ⟨s, hs⟩) =
       ‖(5 : ℝ) * 2 ^ (4 * a) * 2 ^ (s - t.σMax u x ⟨s, hs⟩)‖ₑ := by
-    simp_rw [enorm_mul, enorm_pow]; congr <;> rw [enorm_eq_nnnorm]
+    simp_rw [eNorm_mul, eNorm_pow]; congr <;> rw [eNorm_eq_nnNorm]
     · norm_num
     · norm_num
-    · rw [nnnorm_zpow, ENNReal.coe_zpow (by simp), Real.nnnorm_ofNat, ENNReal.coe_ofNat]
+    · rw [nnNorm_zpow, ENNReal.coe_zpow (by simp), Real.nnNorm_ofNat, ENNReal.coe_ofNat]
   rw [tr]; apply Real.enorm_le_enorm (norm_nonneg _)
   have ⟨pₛ, pu, xpₛ, hpₛ⟩ := t.exists_p_of_mem_σ u x hs
   have ⟨p', p'u, xp', hp'⟩ := t.exists_p_of_mem_σ u x (t.σMax_mem_σ u x ⟨s, hs⟩)
@@ -440,8 +440,8 @@ private lemma L7_1_4_integrand_bound (hu : u ∈ t) {s : ℤ} (hs : s ∈ t.σ u
     5 * 2 ^ (s - σMax t u x ⟨s, hs⟩) *
       (2 ^ ((𝕔 + 3) * a ^ 3) / volume (ball x (D ^ s))) * ‖f y‖ₑ := by
   by_cases hKxy : Ks s x y = 0
-  · rw [hKxy, mul_zero, zero_mul, enorm_zero]; positivity
-  · rw [enorm_mul, enorm_mul]; refine mul_le_mul_left ?_ _
+  · rw [hKxy, mul_zero, zero_mul, eNorm_zero]; positivity
+  · rw [eNorm_mul, eNorm_mul]; refine mul_le_mul_left ?_ _
     apply mul_le_mul' (L7_1_4_bound hu hs hKxy) enorm_Ks_le |>.trans
     rw [mul_assoc 5, mul_comm (2 ^ (4 * a)), ← mul_assoc, mul_assoc, mul_div, C2_1_3]
     gcongr; norm_cast; rw [← pow_add]
@@ -564,12 +564,12 @@ private lemma L7_1_4_integral_le_integral (hu : u ∈ t) (hf : BoundedCompactSup
       have vJn0 : volume (J : Set X) ≠ 0 := (volume_coeGrid_pos (defaultD_pos a)).ne'
       have vJnt : volume (J : Set X) ≠ ⊤ := volume_coeGrid_lt_top.ne
       rw [setLIntegral_congr_fun coeGrid_measurable eo, setLIntegral_const, setAverage_eq,
-        enorm_smul, Measure.real, enorm_inv]; swap
+        eNorm_smul, Measure.real, eNorm_inv]; swap
       · exact ENNReal.toReal_ne_zero.mpr ⟨vJn0, vJnt⟩
-      rw [Real.enorm_eq_ofReal ENNReal.toReal_nonneg, ENNReal.ofReal_toReal vJnt, ← mul_rotate,
+      rw [Real.eNorm_eq_ofReal ENNReal.toReal_nonneg, ENNReal.ofReal_toReal vJnt, ← mul_rotate,
         ENNReal.mul_inv_cancel vJn0 vJnt, one_mul,
-        integral_norm_eq_lintegral_enorm hf.aestronglyMeasurable.restrict,
-        Real.enorm_eq_ofReal ENNReal.toReal_nonneg, ENNReal.ofReal_toReal]
+        integral_norm_eq_lintegral_eNorm hf.aestronglyMeasurable.restrict,
+        Real.eNorm_eq_ofReal ENNReal.toReal_nonneg, ENNReal.ofReal_toReal]
       have := (hf.integrable.integrableOn (s := J)).2
       unfold HasFiniteIntegral at this; exact this.ne
     _ = ∫⁻ y in (⋃ J ∈ Js, (J : Set X)), ‖approxOnCube (𝓙 (t u)) (‖f ·‖) y‖ₑ := by
@@ -610,11 +610,11 @@ lemma first_tree_pointwise (hu : u ∈ t) (hL : L ∈ 𝓛 (t u)) (hx : x ∈ L)
   rcases (t.σ u x).eq_empty_or_nonempty with hσ | hσ; · simp [hσ]
   have : ∀ s ∈ t.σ u x, ‖∫ y, (cexp (I * (q y)) - 1) * Ks s x y * f y‖ₑ ≤
       ∫⁻ y, ‖(exp (I * q y) - 1) * Ks s x y * f y‖ₑ := fun s hs ↦
-    (enorm_integral_le_lintegral_enorm _).trans (by simp)
+    (eNorm_integral_le_lintegral_eNorm _).trans (by simp)
   conv_lhs =>
     enter [1, 2, s, 2, y]
     rw [← Complex.ofReal_neg, ← Complex.ofReal_add, ← Complex.ofReal_add, ← Complex.ofReal_sub]
-  refine (enorm_sum_le _ _).trans <| ((t.σ u x).sum_le_sum this).trans ?_
+  refine (eNorm_sum_le _ _).trans <| ((t.σ u x).sum_le_sum this).trans ?_
   suffices ∀ s ∈ t.σ u x, ∫⁻ y, ‖(exp (I * q y) - 1) * Ks s x y * f y‖ₑ ≤
       (5 * 2 ^ ((𝕔 + 4) * a ^ 3) * maximalFunction volume 𝓑 c𝓑 r𝓑 1 g x')
       * 2 ^ (s - t.σMax u x hσ) by
@@ -636,7 +636,7 @@ lemma first_tree_pointwise (hu : u ∈ t) (hL : L ∈ 𝓛 (t u)) (hx : x ∈ L)
       ∫⁻ y in ball x (D ^ s / 2), ‖f y‖ₑ := by
     convert! (lintegral_mono (L7_1_4_integrand_bound f hu hs)).trans ?_
     · norm_cast
-    · rw [lintegral_const_mul'' _ hf.aestronglyMeasurable.enorm.restrict]
+    · rw [lintegral_const_mul'' _ hf.aestronglyMeasurable.eNorm.restrict]
   apply le_of_eq_of_le eq1 ∘ eq2.trans
   rw [← mul_rotate _ (5 * 2 ^ ((𝕔 + 4) * a ^ 3)), ← mul_assoc, mul_comm _ 5]
   simp_rw [mul_assoc]; gcongr _ * (_ * ?_)
@@ -753,7 +753,7 @@ lemma second_tree_pointwise (hu : u ∈ t) (hL : L ∈ 𝓛 (t u)) (hx : x ∈ L
 
 /-- The constant used in `third_tree_pointwise`.
 Has value `2 ^ (128 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_1_6 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 3 + 𝕔 / 4) * a ^ 3)
+@[no_expose] def C7_1_6 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 3 + 𝕔 / 4) * a ^ 3)
 
 set_option backward.isDefEq.respectTransparency.types false in
 -- Used in the proof of Lemmas 7.1.3 and 7.1.6 to translate between `∑ p` into `∑ s`
@@ -809,7 +809,7 @@ private lemma L7_1_6_integral_eq {J : Grid X} (hJ : J ∈ 𝓙 (t.𝔗 u)) {i : 
       ((integrable_Ks_x (one_lt_realD (X := X))).smul_const _).restrict.to_average
   have μJ_neq_0 : NeZero (volume.restrict (J : Set X)) :=
     NeZero.mk fun h ↦ (volume_coeGrid_pos (defaultD_pos a) (i := J)).ne <|
-      by rw [← Measure.restrict_apply_univ, h, Measure.coe_zero, Pi.zero_apply]
+      by rw [← Measure.restrict_apply_univ, h, FunLike.coe_zero, Pi.zero_apply]
   have μJ_finite := Restrict.isFiniteMeasure volume (hs := ⟨volume_coeGrid_lt_top (i := J)⟩)
   -- Split both sides into two separate integrals
   rw [setIntegral_congr_fun coeGrid_measurable eq1]
@@ -846,21 +846,21 @@ private lemma L7_1_6_integral_le {J : Grid X} (hJ : J ∈ 𝓙 (t u)) {i : ℤ}
   let h : X → ℝ≥0∞ := (D2_1_3 a / volume (ball x (D ^ i)) * 2 ^ (3 / a : ℝ) *
     D ^ ((s J - i : ℝ) / a)) • (‖f ·‖ₑ)
   simp_rw [L7_1_6_integral_eq hJ hf]
-  apply le_trans <| enorm_integral_le_lintegral_enorm _
+  apply le_trans <| eNorm_integral_le_lintegral_eNorm _
   refine le_of_le_of_eq (setLIntegral_mono' (f := g) (g := h) coeGrid_measurable fun y hy ↦ ?_) (by
     simp_rw [h, Pi.smul_apply, smul_eq_mul]
-    rw [lintegral_const_mul'' _ hf.aestronglyMeasurable.enorm.restrict, mul_assoc])
-  simp_rw [g, h, enorm_mul, Pi.smul_apply, smul_eq_mul]
+    rw [lintegral_const_mul'' _ hf.aestronglyMeasurable.eNorm.restrict, mul_assoc])
+  simp_rw [g, h, eNorm_mul, Pi.smul_apply, smul_eq_mul]
   refine mul_le_mul_left ?_ _
   have ⟨z₀, z₀J, hz₀⟩ : ∃ z₀ ∈ (J : Set X),
       ⨍⁻ z in J, ‖Ks i x y - Ks i x z‖ₑ ∂volume ≤ ‖Ks i x y - Ks i x z₀‖ₑ := by
     apply exists_setLAverage_le (volume_coeGrid_pos (defaultD_pos a)).ne.symm
     · exact coeGrid_measurable.nullMeasurableSet
-    · simp_rw [← edist_eq_enorm_sub]; refine (lintegral_edist_lt_top ?_ ?_).ne
+    · simp_rw [← eDist_eq_eNorm_sub]; refine (lintegral_edist_lt_top ?_ ?_).ne
       · exact integrable_const_iff.mpr (by simp [volume_coeGrid_lt_top, isFiniteMeasure_iff])
       · exact (integrable_Ks_x (one_lt_realD (X := X))).restrict
   calc
-    _ ≤ _ := enorm_integral_le_lintegral_enorm _
+    _ ≤ _ := eNorm_integral_le_lintegral_eNorm _
     _ ≤ _ := hz₀
     _ ≤ _ := enorm_Ks_sub_Ks_le
     _ ≤ _ := by
@@ -918,7 +918,7 @@ private lemma L7_1_6_I_le (hu : u ∈ t) (hf : BoundedCompactSupport f) {p : �
       · exact hf.sub boundedCompactSupport_approxOnCube
       · exact integrable_Ks_x (one_lt_realD (X := X))
   _ ≤ ∑ J ∈ 𝓙' t u (𝔠 p) (𝔰 p), ‖∫ y in J, Ks (𝔰 p) x y * (f y - approxOnCube (𝓙 (t u)) f y)‖ₑ :=
-    enorm_sum_le (𝓙' t u (𝔠 p) (𝔰 p)) _
+    eNorm_sum_le (𝓙' t u (𝔠 p) (𝔰 p)) _
   _ ≤ _ := Finset.sum_le_sum (fun J hJ ↦ L7_1_6_integral_le (mem_𝓙_of_mem_𝓙' hJ) hf)
   _ = _ := by rw [Finset.mul_sum]
 
@@ -983,7 +983,7 @@ lemma third_tree_pointwise (hu : u ∈ t) (hL : L ∈ 𝓛 (t u)) (hx : x ∈ L)
   have A5_pos : (defaultA a : ℝ) ^ 5 > 0 := pow_pos (by norm_num) 5
   calc
     _ ≤ ∑ i ∈ t.σ u x, ‖∫ y, Ks i x y * (f y - approxOnCube (𝓙 (t u)) f y)‖ₑ :=
-      enorm_sum_le (t.σ u x) _
+      eNorm_sum_le (t.σ u x) _
     _ = ∑ p ∈ 𝔗_fin, (E p).indicator 1 x * I (𝔰 p) x := by
       rw [← p_sum_eq_s_sum I]
       simp_rw [indicator_eq_indicator_one_mul _ (I _), 𝔗_fin]
@@ -1066,17 +1066,19 @@ lemma third_tree_pointwise (hu : u ∈ t) (hL : L ∈ 𝓛 (t u)) (hx : x ∈ L)
 
 /-- The constant used in `pointwise_tree_estimate`.
 Has value `2 ^ (129 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_1_3 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 4 + 𝕔 / 4) * a ^ 3)
+@[no_expose] def C7_1_3 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 4 + 𝕔 / 4) * a ^ 3)
+
+lemma C7_1_3_def (a : ℕ) : C7_1_3 a = 2 ^ ((𝕔 + 4 + 𝕔 / 4) * a ^ 3) := by rfl
 
 lemma C7_1_6_le_C7_1_3 {a : ℕ} : C7_1_6 a ≤ C7_1_3 a := by
-  rw [C7_1_6_def, C7_1_3_def]
+  rw [C7_1_6, C7_1_3_def]
   gcongr
   · norm_num
   · lia
 
 lemma C7_1_4_le_C7_1_3 {a : ℕ} (ha : 4 ≤ a) : C7_1_4 a ≤ C7_1_3 a := by
   have : (10 : ℝ≥0) ≤ 2 ^ 4 := by norm_num
-  grw [C7_1_4_def, C7_1_3_def, this, ← pow_add]
+  grw [C7_1_4, C7_1_3_def, this, ← pow_add]
   gcongr
   · norm_num
   suffices 4 ≤ (𝕔 / 4) * a ^ 3 by linarith
@@ -1102,7 +1104,7 @@ lemma pointwise_tree_estimate (hu : u ∈ t) (hL : L ∈ 𝓛 (t u)) (hx : x ∈
         (fun y ↦ cexp (I * -𝒬 u y) * f y) y]
   -- Next introduce an extra factor of `‖cexp (I * 𝒬 u x)‖ₑ`, i.e., 1. Then simplify.
   have : 1 = ‖cexp (I * 𝒬 u x)‖ₑ := by simp
-  rw [← one_mul ‖_‖ₑ, this, ← enorm_mul, Finset.mul_sum]
+  rw [← one_mul ‖_‖ₑ, this, ← eNorm_mul, Finset.mul_sum]
   have : ∑ i ∈ t.σ u x, cexp (I * 𝒬 u x) * ∫ (y : X), (cexp (I * (Q x y - Q x x)) * Ks i x y *
             (cexp (I * -𝒬 u y) * f y)) =
           ∑ i ∈ t.σ u x, ∫ (y : X),
@@ -1124,8 +1126,8 @@ lemma pointwise_tree_estimate (hu : u ∈ t) (hL : L ∈ 𝓛 (t u)) (hx : x ∈
              (∫ (y : X), (f y - g y) * Ks i x y) + (∫ (y : X), g y * Ks i x y)) by
     -- Separate the LHS into three pieces
     rw [this, Finset.sum_add_distrib, Finset.sum_add_distrib]
-    apply le_trans <| ENNReal.coe_strictMono.monotone <| (nnnorm_add_le _ _).trans
-      (add_le_add_left (nnnorm_add_le _ _) _)
+    apply le_trans <| ENNReal.coe_strictMono.monotone <| (nnNorm_add_le _ _).trans
+      (add_le_add_left (nnNorm_add_le _ _) _)
     rw [ENNReal.coe_add, ENNReal.coe_add, mul_add]
     -- Apply Lemmas 7.1.4, 7.1.5, and 7.1.6
     simp_rw [← mul_comm (Ks _ x _)]

@@ -26,7 +26,7 @@ namespace TileStructure.Forest
 
 lemma estimate_C7_4_5 {a : ℕ} (n : ℕ) (ha : 4 ≤ a) :
     C7_4_5 a n ≤ 2 ^ ((4 * 𝕔 + 11 + 4 * (𝕔 / 4)) * a ^ 3) * 2 ^ (-(4 * n : ℝ)) := by
-  simp_rw [C7_4_5, neg_div, NNReal.rpow_neg, ← div_eq_mul_inv]
+  simp_rw [C7_4_5_def, neg_div, NNReal.rpow_neg, ← div_eq_mul_inv]
   gcongr _ / 2 ^ ?_
   · exact one_le_two
   · rw [mul_div_right_comm]; gcongr
@@ -42,7 +42,7 @@ lemma estimate_C7_4_5 {a : ℕ} (n : ℕ) (ha : 4 ≤ a) :
 
 lemma estimate_C7_4_6 {a : ℕ} (n : ℕ) (ha : 4 ≤ a) :
     C7_4_6 a n ≤ 2 ^ ((2 * 𝕔 + 9 + 𝕔 / 4) * a ^ 3) * 2 ^ (-(4 * n : ℝ)) := by
-  simp_rw [C7_4_6, C7_2_1, C7_6_2, C2_1_3, ← mul_assoc, ← pow_add, NNReal.rpow_neg,
+  simp_rw [C7_4_6_def, C7_2_1_def, C7_6_2_def, C2_1_3, ← mul_assoc, ← pow_add, NNReal.rpow_neg,
     ← div_eq_mul_inv]
   gcongr 2 ^ ?_ / 2 ^ ?_
   · exact one_le_two
@@ -75,7 +75,7 @@ lemma estimate_C7_4_6 {a : ℕ} (n : ℕ) (ha : 4 ≤ a) :
 
 /-- The constant used in `correlation_separated_trees`.
 Has value `2 ^ (512 * a ^ 3 - 4 * n)` in the blueprint. -/
-irreducible_def C7_4_4 (a n : ℕ) : ℝ≥0 :=
+@[no_expose] def C7_4_4 (a n : ℕ) : ℝ≥0 :=
     2 ^ ((4 * 𝕔 + 12 + 4 * (𝕔 / 4)) * a ^ 3) * 2 ^ (-(4 * n : ℝ))
 
 lemma le_C7_4_4 (ha : 4 ≤ a) : C7_4_5 a n + C7_4_6 a n ≤ C7_4_4 a n := by
@@ -105,7 +105,7 @@ lemma correlation_separated_trees_of_subset (hu₁ : u₁ ∈ t) (hu₂ : u₂ �
     _ ≤ ‖∫ x, adjointCarlesonSum (t u₁) g₁ x *
           conj (adjointCarlesonSum (t u₂ ∩ 𝔖₀ t u₁ u₂) g₂ x)‖ₑ +
         ‖∫ x, adjointCarlesonSum (t u₁) g₁ x *
-          conj (adjointCarlesonSum (t u₂ \ 𝔖₀ t u₁ u₂) g₂ x)‖ₑ := enorm_add_le _ _
+          conj (adjointCarlesonSum (t u₂ \ 𝔖₀ t u₁ u₂) g₂ x)‖ₑ := eNorm_add_le _ _
     _ ≤ (C7_4_5 a n + C7_4_6 a n) *
         eLpNorm ((𝓘 u₁ : Set X).indicator (adjointBoundaryOperator t u₁ g₁) ·) 2 volume *
         eLpNorm ((𝓘 u₁ : Set X).indicator (adjointBoundaryOperator t u₂ g₂) ·) 2 volume := by
@@ -136,7 +136,7 @@ lemma correlation_separated_trees (hu₁ : u₁ ∈ t) (hu₂ : u₂ ∈ t) (hu 
   · have hl := (le_or_ge_or_disjoint.resolve_left h2u).resolve_right hd
     rw [disjoint_comm] at hd
     convert this hu₂ hu₁ hu.symm hg₂ hg₁ hd hl using 1
-    · rw [← RCLike.enorm_conj (z := ∫ x, adjointCarlesonSum _ g₂ x * _)]
+    · rw [← RCLike.eNorm_conj (z := ∫ x, adjointCarlesonSum _ g₂ x * _)]
       rw [← integral_conj]
       congr
       simp [mul_comm]
@@ -399,7 +399,7 @@ lemma row_bound_common (hg : BoundedCompactSupport g) {A : Set X} (mA : NullMeas
     _ = ∑ u with u ∈ t.rowDecomp j, eLpNorm (AT u) 2 ^ 2 := by
       conv_rhs => rw [← add_zero (Finset.sum ..)]
       congr 1; refine Finset.sum_eq_zero fun u mu ↦ Finset.sum_eq_zero fun v mv ↦ ?_
-      rw [enorm_eq_zero]; refine integral_eq_zero_of_ae (.of_forall fun x ↦ ?_)
+      rw [eNorm_eq_zero]; refine integral_eq_zero_of_ae (.of_forall fun x ↦ ?_)
       rw [Finset.mem_filter] at mv; obtain ⟨mv, hn⟩ := mv; rw [Finset.mem_filter_univ] at mu mv
       have : (𝓘 u : Set X) ∩ (𝓘 v) = ∅ := (t.rowDecomp_𝔘_pairwiseDisjoint j mu mv hn).inter_eq
       simp_rw [AT, indicator_indicator, conj_indicator, ← inter_indicator_mul]
@@ -416,7 +416,7 @@ lemma row_bound_common (hg : BoundedCompactSupport g) {A : Set X} (mA : NullMeas
 
 /-- The constant used in `row_bound`.
 Has value `2 ^ (182 * a ^ 3 - n / 2)` in the blueprint. -/
-irreducible_def C7_7_2_1 (a n : ℕ) : ℝ≥0 :=
+@[no_expose] def C7_7_2_1 (a n : ℕ) : ℝ≥0 :=
   2 ^ ((𝕔 + 7 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3) * 2 ^ (- (n / 2 : ℝ))
 
 lemma le_C7_7_2_1 (a4 : 4 ≤ a) :
@@ -425,7 +425,7 @@ lemma le_C7_7_2_1 (a4 : 4 ≤ a) :
   conv_lhs => enter [2, 2]; rw [← NNReal.rpow_mul, ← div_eq_mul_inv, neg_div]
   conv_rhs => rw [C7_7_2_1]
   rw [← mul_assoc]; gcongr
-  rw [C7_3_1_1, ← NNReal.rpow_mul, ← NNReal.rpow_natCast, ← NNReal.rpow_add two_ne_zero,
+  rw [C7_3_1_1_def, ← NNReal.rpow_mul, ← NNReal.rpow_natCast, ← NNReal.rpow_add two_ne_zero,
     ← NNReal.rpow_natCast]
   gcongr
   · exact one_le_two
@@ -441,7 +441,7 @@ lemma le_C7_7_2_1 (a4 : 4 ≤ a) :
 
 /-- The constant used in `indicator_row_bound`.
 Has value `2 ^ (283 * a ^ 3 - n / 2)` in the blueprint. -/
-irreducible_def C7_7_2_2 (a n : ℕ) : ℝ≥0 :=
+@[no_expose] def C7_7_2_2 (a n : ℕ) : ℝ≥0 :=
   2 ^ ((2 * 𝕔 + 8 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3) * 2 ^ (- (n / 2 : ℝ))
 
 lemma le_C7_7_2_2 (a4 : 4 ≤ a) :
@@ -450,7 +450,7 @@ lemma le_C7_7_2_2 (a4 : 4 ≤ a) :
   conv_lhs => enter [2, 2]; rw [← NNReal.rpow_mul, ← div_eq_mul_inv, neg_div]
   conv_rhs => rw [C7_7_2_2, ← NNReal.rpow_natCast]
   rw [← mul_assoc]; gcongr
-  rw [C7_3_1_2, ← NNReal.rpow_mul, ← NNReal.rpow_natCast, ← NNReal.rpow_add two_ne_zero]
+  rw [C7_3_1_2_def, ← NNReal.rpow_mul, ← NNReal.rpow_natCast, ← NNReal.rpow_add two_ne_zero]
   gcongr
   · exact one_le_two
   · simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat, Nat.cast_pow]
@@ -514,15 +514,15 @@ lemma row_correlation_aux (hf : BoundedCompactSupport f) (nf : f.support ⊆ G) 
   have hm (u : 𝔓 X) :
       AEStronglyMeasurable (adjointBoundaryOperator t u ((𝓘 u : Set X).indicator f)) := by
     have hf' := hf.indicator (coeGrid_measurable (i := 𝓘 u)).nullMeasurableSet
-    exact ((hf'.aestronglyMeasurable.adjointCarlesonSum.enorm.add
-      measurable_maximalFunction.aemeasurable).add hf'.aestronglyMeasurable.enorm).aestronglyMeasurable
+    exact ((hf'.aestronglyMeasurable.adjointCarlesonSum.eNorm.add
+      measurable_maximalFunction.aemeasurable).add hf'.aestronglyMeasurable.eNorm).aestronglyMeasurable
   calc
     _ = (∑ u ∈ U, ∑ u' ∈ U', ∫⁻ x in 𝓘 u', (𝓘 u : Set X).indicator
         (adjointBoundaryOperator t u ((𝓘 u : Set X).indicator f) · ^ 2) x) ^ (2 : ℝ)⁻¹ := by
       congr! with u mu u' mu'
       rw [show (2 : ℝ) = (2 : ℕ) by rfl, ENNReal.rpow_natCast,
         sq_eLpNorm_two ((hm u).indicator (coeGrid_measurable.inter coeGrid_measurable))]
-      simp_rw [enorm_eq_self]
+      simp_rw [eNorm_eq_self]
       rw [← lintegral_indicator coeGrid_measurable]; congr with x
       simp_rw [sq, ← inter_indicator_mul, inter_self, indicator_indicator, inter_comm]
     _ = (∑ u ∈ U, ∫⁻ x in ⋃ u' ∈ U', 𝓘 u', (𝓘 u : Set X).indicator
@@ -536,7 +536,7 @@ lemma row_correlation_aux (hf : BoundedCompactSupport f) (nf : f.support ⊆ G) 
       gcongr with u mu; exact Measure.restrict_le_self
     _ ≤ (∑ u ∈ U, eLpNorm (adjointBoundaryOperator t u
         ((𝓘 u : Set X).indicator f)) 2 volume ^ 2) ^ (2 : ℝ)⁻¹ := by
-      gcongr with u mu; rw [sq_eLpNorm_two (hm u)]; simp_rw [enorm_eq_self]
+      gcongr with u mu; rw [sq_eLpNorm_two (hm u)]; simp_rw [eNorm_eq_self]
       exact setLIntegral_le_lintegral _ _
     _ ≤ (∑ u ∈ U, (C7_4_3 a * eLpNorm ((𝓘 u : Set X).indicator f) 2 volume) ^ 2) ^ (2 : ℝ)⁻¹ := by
       gcongr with u mu
@@ -559,7 +559,7 @@ lemma row_correlation_aux (hf : BoundedCompactSupport f) (nf : f.support ⊆ G) 
 
 /-- The constant used in `row_correlation`.
 Has value `2 ^ (876 * a ^ 3 - 4 * n)` in the blueprint. -/
-irreducible_def C7_7_3 (a n : ℕ) : ℝ≥0 := C7_4_3 a ^ 2 * C7_4_4 a n
+@[no_expose] def C7_7_3 (a n : ℕ) : ℝ≥0 := C7_4_3 a ^ 2 * C7_4_4 a n
 
 /-- Lemma 7.7.3. -/
 lemma row_correlation (lj : j < 2 ^ n) (lj' : j' < 2 ^ n) (hn : j ≠ j')
@@ -597,10 +597,10 @@ lemma row_correlation (lj : j < 2 ^ n) (lj' : j' < 2 ^ n) (hn : j ≠ j')
       exact integral_finsetSum _ fun u' mu' ↦
         (hf₁.adjointCarlesonSum.mul hf₂.adjointCarlesonSum.conj).integrable
     _ ≤ ∑ u with u ∈ rowDecomp t j, ‖∑ u' with u' ∈ rowDecomp t j', ∫ x,
-        adjointCarlesonSum (t u) f₁ x * conj (adjointCarlesonSum (t u') f₂ x)‖ₑ := enorm_sum_le _ _
+        adjointCarlesonSum (t u) f₁ x * conj (adjointCarlesonSum (t u') f₂ x)‖ₑ := eNorm_sum_le _ _
     _ ≤ ∑ u with u ∈ rowDecomp t j, ∑ u' with u' ∈ rowDecomp t j',
         ‖∫ x, adjointCarlesonSum (t u) f₁ x * conj (adjointCarlesonSum (t u') f₂ x)‖ₑ := by
-      gcongr with u mu; exact enorm_sum_le _ _
+      gcongr with u mu; exact eNorm_sum_le _ _
     _ ≤ ∑ u with u ∈ rowDecomp t j, ∑ u' with u' ∈ rowDecomp t j',
         ‖∫ x, adjointCarlesonSum (t u) ((𝓘 u : Set X).indicator f₁) x *
         conj (adjointCarlesonSum (t u') ((𝓘 u' : Set X).indicator f₂) x)‖ₑ := by
@@ -707,9 +707,9 @@ lemma forest_operator_g_prelude
         fun_prop
       simp_rw [Finset.mul_sum, mul_comm (f _)]
     _ ≤ ∫⁻ x, ‖f x‖ₑ * ‖∑ u with u ∈ t, conj (adjointCarlesonSum (t u) g x)‖ₑ := by
-      simp_rw [← enorm_mul]; exact enorm_integral_le_lintegral_enorm _
+      simp_rw [← eNorm_mul]; exact eNorm_integral_le_lintegral_eNorm _
     _ ≤ _ := by
-      simp_rw [← map_sum, RCLike.enorm_conj, ← eLpNorm_enorm _ bf.aestronglyMeasurable, ← eLpNorm_enorm _ (BoundedCompactSupport.finset_sum fun _ _ ↦ bg.adjointCarlesonSum).aestronglyMeasurable]
+      simp_rw [← map_sum, RCLike.eNorm_conj, ← eLpNorm_eNorm _ bf.aestronglyMeasurable, ← eLpNorm_eNorm _ (BoundedCompactSupport.finset_sum fun _ _ ↦ bg.adjointCarlesonSum).aestronglyMeasurable]
       exact ENNReal.lintegral_mul_le_eLpNorm_mul_eLqNorm inferInstance (by fun_prop) (by fun_prop)
 
 lemma adjointCarlesonRowSum_rowSupport :
@@ -725,7 +725,7 @@ Has value `2 ^ (440 * a ^ 3)` in the blueprint. -/
 def G2_0_4 (a n : ℕ) : ℝ≥0 := 2 ^ ((3 * 𝕔 + 15 + 5 * (𝕔 / 4)) * a ^ 3) * 2 ^ (-(n / 2 : ℝ))
 
 lemma le_sq_G2_0_4 (a4 : 4 ≤ a) : C7_7_2_1 a n ^ 2 + C7_7_3 a n * 2 ^ n ≤ G2_0_4 a n ^ 2 := by
-  simp only [C7_7_2_1, mul_pow, C7_7_3, C7_4_3, C7_4_4, G2_0_4]
+  simp only [C7_7_2_1, mul_pow, C7_7_3, C7_4_3_def, C7_4_4, G2_0_4]
   have : (2 : ℝ≥0) ^ (- (4 * n : ℝ)) ≤ 2 ^ (- (2 * n : ℝ)) := by gcongr <;> norm_num
   grw [this]
   simp only [← pow_mul, mul_assoc]
@@ -858,11 +858,11 @@ lemma forest_operator_f_prelude
   have bg := bcs_of_measurable_of_le_indicator_g hg h2g
   calc
     _ ≤ ∫⁻ x, ‖g x‖ₑ * ‖∑ u with u ∈ t, carlesonSum (t u) f x‖ₑ := by
-      conv_rhs => enter [2, x]; rw [← RCLike.enorm_conj, ← enorm_mul]
-      exact enorm_integral_le_lintegral_enorm _
+      conv_rhs => enter [2, x]; rw [← RCLike.eNorm_conj, ← eNorm_mul]
+      exact eNorm_integral_le_lintegral_eNorm _
     _ = ∫⁻ x, ‖g x‖ₑ * ‖G.indicator (∑ u with u ∈ t, carlesonSum (t u) f ·) x‖ₑ := by
-      congr! 2 with x; rw [indicator_eq_indicator_one_mul, enorm_mul, ← mul_assoc]
-      nth_rw 2 [← enorm_mul]; congr 2
+      congr! 2 with x; rw [indicator_eq_indicator_one_mul, eNorm_mul, ← mul_assoc]
+      nth_rw 2 [← eNorm_mul]; congr 2
       by_cases hx : x ∈ G
       · simp [indicator_of_mem hx]
       · specialize h2g x
@@ -872,9 +872,9 @@ lemma forest_operator_f_prelude
       have hm : BoundedCompactSupport (G.indicator (∑ u with u ∈ t, carlesonSum (t u) f ·)) :=
         (BoundedCompactSupport.finset_sum fun _ _ ↦ bf.carlesonSum).indicator
           measurableSet_G.nullMeasurableSet
-      rw [← eLpNorm_enorm _ hg.aestronglyMeasurable, ← eLpNorm_enorm _ hm.aestronglyMeasurable]
+      rw [← eLpNorm_eNorm _ hg.aestronglyMeasurable, ← eLpNorm_eNorm _ hm.aestronglyMeasurable]
       exact ENNReal.lintegral_mul_le_eLpNorm_mul_eLqNorm inferInstance (by fun_prop)
-        hm.aestronglyMeasurable.enorm
+        hm.aestronglyMeasurable.eNorm
 
 /-- https://leanprover.zulipchat.com/#narrow/channel/442935-Carleson/topic/Problems.20in.20the.20forest.20operator.20proposition/near/522771057 -/
 lemma forest_operator_f_inner (hf : Measurable f) (h2f : ∀ x, ‖f x‖ ≤ F.indicator 1 x) :
@@ -909,15 +909,15 @@ lemma forest_operator_f_inner (hf : Measurable f) (h2f : ∀ x, ‖f x‖ ≤ F.
         rw [indicator_of_notMem hx, norm_le_zero_iff] at h2f
         rw [h2f, zero_mul]
     _ ≤ ∫⁻ x, ‖F.indicator (adjointCarlesonRowSum t j IGTf) x‖ₑ * ‖f x‖ₑ := by
-      conv_rhs => enter [2, x]; rw [← RCLike.enorm_conj, ← enorm_mul]
-      exact enorm_integral_le_lintegral_enorm _
+      conv_rhs => enter [2, x]; rw [← RCLike.eNorm_conj, ← eNorm_mul]
+      exact eNorm_integral_le_lintegral_eNorm _
     _ ≤ eLpNorm (F.indicator (adjointCarlesonRowSum t j IGTf)) 2 * eLpNorm f 2 := by
       have hm : BoundedCompactSupport (F.indicator (adjointCarlesonRowSum t j IGTf)) :=
         (BoundedCompactSupport.finset_sum fun _ _ ↦ bIGTf.adjointCarlesonSum).indicator
           measurableSet_F.nullMeasurableSet
-      rw [← eLpNorm_enorm _ hm.aestronglyMeasurable, ← eLpNorm_enorm _ bf.aestronglyMeasurable]
+      rw [← eLpNorm_eNorm _ hm.aestronglyMeasurable, ← eLpNorm_eNorm _ bf.aestronglyMeasurable]
       exact ENNReal.lintegral_mul_le_eLpNorm_mul_eLqNorm inferInstance
-        hm.aestronglyMeasurable.enorm (by fun_prop)
+        hm.aestronglyMeasurable.eNorm (by fun_prop)
     _ ≤ _ := by gcongr; exact indicator_row_bound bIGTf support_indicator_subset
 
 /-- The constant in the `f` side of Proposition 2.0.4.
@@ -962,18 +962,18 @@ lemma forest_operator_f_main (hf : Measurable f) (h2f : ∀ x, ‖f x‖ ≤ F.i
     _ = ∑ j ∈ Finset.range (2 ^ n), eLpNorm (TR j) 2 ^ 2 := by
       conv_rhs => rw [← add_zero (Finset.sum ..)]
       congr 1; refine Finset.sum_eq_zero fun j mj ↦ Finset.sum_eq_zero fun j' mj' ↦ ?_
-      rw [enorm_eq_zero]; refine integral_eq_zero_of_ae (.of_forall fun x ↦ ?_)
+      rw [eNorm_eq_zero]; refine integral_eq_zero_of_ae (.of_forall fun x ↦ ?_)
       simp only [Finset.mem_filter, Finset.mem_range] at mj mj'
       have : rowSupport t j ∩ rowSupport t j' = ∅ :=
         (pairwiseDisjoint_rowSupport mj mj'.1 mj'.2).inter_eq
       simp_rw [TR, indicator_indicator, conj_indicator, ← inter_indicator_mul]
       rw [inter_inter_inter_comm, this, inter_empty, indicator_empty, Pi.zero_apply]
     _ ≤ ∑ j ∈ Finset.range (2 ^ n), eLpNorm (G.indicator (carlesonRowSum t j f) ·) 2 ^ 2 := by
-      gcongr with j mj; refine eLpNorm_mono_enorm (bcsTR j).aestronglyMeasurable fun x ↦ ?_
+      gcongr with j mj; refine eLpNorm_mono_eNorm (bcsTR j).aestronglyMeasurable fun x ↦ ?_
       unfold TR
       rw [indicator_eq_indicator_one_mul, indicator_eq_indicator_one_mul (rowSupport t j),
         ← mul_assoc, mul_comm (G.indicator 1 x), mul_assoc, ← indicator_eq_indicator_one_mul]
-      nth_rw 2 [← one_mul ‖_‖ₑ]; rw [enorm_mul]; gcongr
+      nth_rw 2 [← one_mul ‖_‖ₑ]; rw [eNorm_mul]; gcongr
       by_cases hx : x ∈ rowSupport t j
       · simp [indicator_of_mem hx]
       · simp [indicator_of_notMem hx]
@@ -1014,11 +1014,16 @@ end TileStructure.Forest
 
 /-! ## Proposition 2.0.4 -/
 
-irreducible_def C2_0_4_base (a : ℕ) : ℝ≥0 := 2 ^ ((3 * 𝕔 + 15 + 5 * (𝕔 / 4)) * a ^ 3)
+@[no_expose] def C2_0_4_base (a : ℕ) : ℝ≥0 := 2 ^ ((3 * 𝕔 + 15 + 5 * (𝕔 / 4)) * a ^ 3)
+
+lemma C2_0_4_base_def (a : ℕ) : C2_0_4_base a = 2 ^ ((3 * 𝕔 + 15 + 5 * (𝕔 / 4)) * a ^ 3) := by rfl
 
 /-- The constant used in `forest_operator`.
 Has value `2 ^ (440 * a ^ 3 - (q - 1) / q * n)` in the blueprint. -/
-irreducible_def C2_0_4 (a : ℕ) (q : ℝ) (n : ℕ) : ℝ≥0 := C2_0_4_base a * 2 ^ (-(q - 1) / q * n)
+@[no_expose] def C2_0_4 (a : ℕ) (q : ℝ) (n : ℕ) : ℝ≥0 := C2_0_4_base a * 2 ^ (-(q - 1) / q * n)
+
+lemma C2_0_4_def (a : ℕ) (q : ℝ) (n : ℕ) :
+    C2_0_4 a q n = C2_0_4_base a * 2 ^ (-(q - 1) / q * n) := by rfl
 
 open scoped Classical in
 theorem forest_operator {n : ℕ} (𝔉 : Forest X n) {f g : X → ℂ}

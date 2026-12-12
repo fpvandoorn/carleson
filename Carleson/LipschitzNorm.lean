@@ -47,7 +47,7 @@ lemma iLipENorm_le_add (h : ∀ x ∈ ball z R, ‖φ x‖ ≤ C)
     (h' : ∀ x ∈ ball z R, ∀ x' ∈ ball z R, x ≠ x' → ‖φ x - φ x'‖ ≤ C' * dist x x' / R) :
     iLipENorm φ z R ≤ C + C' := by
   apply add_le_add
-  · simp only [iSup_le_iff, enorm_le_coe]
+  · simp only [iSup_le_iff, eNorm_le_coe]
     exact h
   · apply ENNReal.mul_le_of_le_div'
     simp only [ne_eq, iSup_le_iff]
@@ -88,7 +88,7 @@ lemma LipschitzOnWith.of_iLipENorm_ne_top (hφ : iLipENorm φ z R ≠ ⊤) :
       simp only [ne_eq, le_iSup_iff, iSup_le_iff]
       tauto
     _ ≤ _ := le_add_self
-  rw [edist_eq_enorm_sub, ENNReal.coe_div (by simp [hR]), iLipNNNorm, coe_toNNReal hφ]
+  rw [eDist_eq_eNorm_sub, ENNReal.coe_div (by simp [hR]), iLipNNNorm, coe_toNNReal hφ]
   rw [← ENNReal.div_le_iff_le_mul]; rotate_left
   · have : edist x y ≠ 0 := by simp [hne]
     simp [this]

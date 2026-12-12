@@ -71,7 +71,7 @@ lemma ae_tendsto_zero_of_distribution_le {α : Type*} {m : MeasurableSpace α} {
   have Eδmeasure (k : ℕ) : μ (Eδ k) ≤ δ' k := by
     apply le_trans (measure_iUnion_le _)
     rw [δ'_eq]
-    exact ENNReal.tsum_le_tsum (fun n ↦ Eεmeasure (by simp [εpos k n]))
+    exact tsum_le_tsum (fun n ↦ Eεmeasure (by simp [εpos k n]))
   -- Define final exceptional set.
   let E := ⋂ (k : ℕ), Eδ k
   -- Show that it has the desired property.
@@ -91,8 +91,8 @@ lemma ae_tendsto_zero_of_distribution_le {α : Type*} {m : MeasurableSpace α} {
     apply lt_e.trans_le'
     have := hk n
     unfold Eε superlevelSet at this
-    simp only [gt_iff_lt, enorm_eq_self, Set.mem_ofPred_eq, not_lt, iSup_le_iff,
-      enorm_le_coe] at this
+    simp only [gt_iff_lt, eNorm_eq_self, Set.mem_ofPred_eq, not_lt, iSup_le_iff,
+      eNorm_le_coe] at this
     have := this N hN
     rw [← toNNReal_le_toNNReal_iff (εpos _ _).le]
     apply this.trans'

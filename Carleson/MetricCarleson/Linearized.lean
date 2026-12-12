@@ -27,7 +27,7 @@ lemma monotone_lcoConvergent : Monotone (lcoConvergent K Q f) := fun i j hl x �
   have mR₂' : R₂ ∈ Ioo R₁ (2 ^ j) := Ioo_subset_Ioo le_rfl ub mR₂
   calc
     _ ≤ ‖T_R K Q R₁ R₂ (2 ^ j) f x‖ₑ := by
-      simp_rw [T_R, enorm_indicator_eq_indicator_enorm]
+      simp_rw [T_R, eNorm_indicator_eq_indicator_eNorm]
       exact indicator_le_indicator_of_subset (Metric.ball_subset_ball ub) zero_le _
     _ ≤ ⨆ R₂ ∈ Ioo R₁ (2 ^ j), ‖T_R K Q R₁ R₂ (2 ^ j) f x‖ₑ := by apply le_biSup _ mR₂'
     _ ≤ _ := by apply le_biSup _ mR₁'
@@ -36,12 +36,12 @@ lemma iSup_lcoConvergent : ⨆ n, lcoConvergent K Q f n = linearizedCarlesonOper
   ext x; rw [iSup_apply]; unfold lcoConvergent linearizedCarlesonOperator
   apply le_antisymm
   · refine iSup_le fun n ↦ iSup₂_le fun R₁ mR₁ ↦ iSup₂_le fun R₂ mR₂ ↦ ?_
-    rw [T_R, enorm_indicator_eq_indicator_enorm]
+    rw [T_R, eNorm_indicator_eq_indicator_eNorm]
     conv_rhs => enter [1, R₁]; rw [iSup_comm]
     have b₁ : 0 < R₁ := lt_trans (by positivity) mR₁.1
     have b₂ := mR₂.1
     calc
-      _ ≤ _ := indicator_enorm_le_enorm_self _ x
+      _ ≤ _ := indicator_eNorm_le_eNorm_self _ x
       _ ≤ ⨆ R₂, ⨆ (_ : R₁ < R₂), ‖carlesonOperatorIntegrand K (Q x) R₁ R₂ f x‖ₑ := by
         apply le_iSup₂ R₂ b₂
       _ ≤ _ := by apply le_iSup₂ R₁ b₁
@@ -52,7 +52,7 @@ lemma iSup_lcoConvergent : ⨆ n, lcoConvergent K Q f n = linearizedCarlesonOper
       have b₂ : R₂ ∈ Ioo R₁ (2 ^ n) := ⟨lR₂, hn₂⟩
       calc
         _ = ‖T_R K Q R₁ R₂ (2 ^ n) f x‖ₑ := by
-          rw [T_R, enorm_indicator_eq_indicator_enorm, indicator_of_mem (Metric.mem_ball.mpr hn₃)]
+          rw [T_R, eNorm_indicator_eq_indicator_eNorm, indicator_of_mem (Metric.mem_ball.mpr hn₃)]
         _ ≤ ⨆ R₂ ∈ Ioo R₁ (2 ^ n), ‖T_R K Q R₁ R₂ (2 ^ n) f x‖ₑ := by apply le_iSup₂ _ b₂
         _ ≤ ⨆ R₁ ∈ Ioo (2 ^ n)⁻¹ (2 ^ n), ⨆ R₂ ∈ Ioo R₁ (2 ^ n), ‖T_R K Q R₁ R₂ (2 ^ n) f x‖ₑ := by
           apply le_iSup₂ _ b₁
@@ -75,7 +75,7 @@ lemma measurable_lcoConvergent {n : ℕ} (mf : Measurable f) (nf : (‖f ·‖) 
   suffices lcoConvergent K Q f n ⁻¹' Ioi c = ⋃ j ∈ J, {x | c < ‖T_R K Q j.1 j.2 (2 ^ n) f x‖ₑ} by
     rw [this]; refine MeasurableSet.biUnion J.to_countable fun j mj ↦ ?_
     exact measurableSet_lt measurable_const
-      ((measurable_carlesonOperatorIntegrand mf).indicator measurableSet_ball).enorm
+      ((measurable_carlesonOperatorIntegrand mf).indicator measurableSet_ball).eNorm
   ext x
   simp_rw [mem_preimage, mem_Ioi, lcoConvergent, lt_biSup_iff, mem_iUnion₂, mem_ofPred_eq,
     exists_prop]
@@ -85,7 +85,7 @@ lemma measurable_lcoConvergent {n : ℕ} (mf : Measurable f) (nf : (‖f ·‖) 
     · simp [indicator_of_notMem mx] at hR
     simp_rw [indicator_of_mem mx] at hR ⊢
     lift c to ℝ≥0 using hR.ne_top
-    simp_rw [coe_lt_enorm, ← NNReal.coe_lt_coe, coe_nnnorm] at hR ⊢
+    simp_rw [coe_lt_eNorm, ← NNReal.coe_lt_coe, coe_nnNorm] at hR ⊢
     let ε := ‖carlesonOperatorIntegrand K (Q x) R₁ R₂ f x‖ - c
     have εpos : 0 < ε := by linarith only [hR]
     have hR₁ : 0 < R₁ := lt_of_le_of_lt (by positivity) mR₁.1

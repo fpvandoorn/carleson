@@ -386,7 +386,7 @@ theorem lintegral_comp_eq_lintegral_distribution_mul (μ : Measure α)
       simp only [SimpleFunc.const_zero, SimpleFunc.coe_piecewise, SimpleFunc.coe_const,
         FunLike.coe_zero, piecewise_eq_indicator]
       simp_rw [distribution_indicator_const, ← indicator_mul_left]
-      rw [lintegral_indicator measurableSet_Iio, enorm_eq_self,
+      rw [lintegral_indicator measurableSet_Iio, eNorm_eq_self,
         lintegral_const_mul'' _ g_mble.restrict]
       calc _
         _ = ∫⁻ (ω : α) in s, (∫⁻ (t : ℝ≥0∞) in Iio c, g t) ∂μ := by
@@ -442,7 +442,7 @@ theorem lintegral_comp_eq_lintegral_distribution_mul (μ : Measure α)
       rw [← ENNReal.iSup_mul]
       congr
       unfold distribution
-      simp only [enorm_eq_self]
+      simp only [eNorm_eq_self]
       rw [← Directed.measure_iUnion]
       · congr 1
         ext ω
@@ -466,7 +466,7 @@ theorem lintegral_comp_eq_lintegral_distribution_mul (μ : Measure α)
       dsimp only
       gcongr
       filter_upwards [] with ω
-      simp only [enorm_eq_self]
+      simp only [eNorm_eq_self]
       apply hfs hmn
     · intro n
       --TODO: maybe this can be done by fun_prop once `SimpleFunc.measurable_comp'` is tagged?
@@ -534,7 +534,7 @@ theorem lintegral_comp_eq_lintegral_meas_le_mul' (μ : Measure α)
       ∫⁻ t, μ {a : α | t ≤ f a} * g t := by
   rw [lintegral_comp_eq_lintegral_distribution_mul' μ f_mble g_mble]
   unfold distribution
-  simp only [enorm_eq_self]
+  simp only [eNorm_eq_self]
   apply lintegral_congr_ae
   filter_upwards [meas_le_ae_eq_meas_lt μ volume f]
     with t ht
@@ -552,7 +552,7 @@ theorem lintegral_eq_lintegral_meas_le' (μ : Measure α)
     ∫⁻ ω, f ω ∂μ = ∫⁻ t, μ {a : α | t ≤ f a} := by
   rw [lintegral_eq_lintegral_distribution μ f_mble]
   unfold distribution
-  simp only [enorm_eq_self]
+  simp only [eNorm_eq_self]
   apply lintegral_congr_ae
   filter_upwards [meas_le_ae_eq_meas_lt μ volume f]
     with t ht
@@ -573,7 +573,7 @@ lemma lintegral_norm_pow_eq_distribution {f : α → ε} (hf : AEStronglyMeasura
     ∫⁻ x, ‖f x‖ₑ ^ p ∂μ =
     ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (p * t ^ (p - 1)) * distribution f (.ofReal t) μ := by
   have := lintegral_rpow_eq_lintegral_meas_lt_mul μ (f := fun x ↦ ENNReal.toReal ‖f x‖ₑ)
-    (Eventually.of_forall fun x ↦ ENNReal.toReal_nonneg) hf.enorm.ennreal_toReal hp
+    (Eventually.of_forall fun x ↦ ENNReal.toReal_nonneg) hf.eNorm.ennreal_toReal hp
   simp only [mul_comm (μ _), ne_eq, ofReal_ne_top, not_false_eq_true, ← lintegral_const_mul',
     ← mul_assoc, ofReal_mul, distribution, hp.le] at this ⊢
   -- TODO: clean up this whole proof
@@ -611,7 +611,7 @@ lemma lintegral_norm_pow_eq_distribution {f : α → ε} (hf : AEStronglyMeasura
     exact hx.2 hx.1
   · rw [lintegral_eq_top_of_measure_eq_top_ne_zero]
     · symm
-      rw [← enorm_pos] at ae_finite
+      rw [← eNorm_pos] at ae_finite
       rw [eq_top_iff]
       calc
       _ = ENNReal.ofReal p *

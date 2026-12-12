@@ -55,7 +55,7 @@ theorem discrete_carleson :
       refine setLIntegral_mono (by fun_prop) fun x _ ↦ ?_
       rw [carlesonSum, ← Finset.sum_filter_add_sum_filter_not _ (· ∈ 𝔓₁ (X := X))]
       simp_rw [Finset.filter_filter, mem_univ, true_and, carlesonSum, mem_compl_iff]
-      apply enorm_add_le
+      apply eNorm_add_le
     _ = (∫⁻ x in G \ G', ‖carlesonSum 𝔓₁ f x‖ₑ) + ∫⁻ x in G \ G', ‖carlesonSum 𝔓₁ᶜ f x‖ₑ :=
       lintegral_add_left (by fun_prop) _
     _ ≤ C5_1_2 a nnq * volume G ^ (1 - q⁻¹) * volume F ^ q⁻¹ +

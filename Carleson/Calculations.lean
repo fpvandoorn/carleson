@@ -306,7 +306,7 @@ lemma calculation_convexity_bound [PseudoMetricSpace X] [ProofData a q K σ₁ �
       apply Nat.le_pow
       have : 0 < 𝕔 := by linarith [seven_le_c]
       positivity
-    _ ≤ ∑' k : ℕ, ((2 : ENNReal) ^ (-t)) ^ k := ENNReal.sum_le_tsum _
+    _ ≤ ∑' k : ℕ, ((2 : ENNReal) ^ (-t)) ^ k := sum_le_tsum _
     _ = _ := ENNReal.tsum_geometric _
 
 lemma calculation_7_6_2 [PseudoMetricSpace X] [ProofData a q K σ₁ σ₂ F G] {n : ℕ} :

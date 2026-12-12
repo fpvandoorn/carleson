@@ -83,7 +83,7 @@ variable [ENorm ε] in
 lemma iSup {ι : Sort*} {T : ι → (α → ε₁) → α' → ℝ≥0∞}
     (h : ∀ i, SubadditiveOn (T i) P A) : SubadditiveOn (fun u x ↦ ⨆ i, T i u x) P A := by
   intro f g hf hg x
-  simp_rw [SubadditiveOn, enorm_eq_self] at h ⊢
+  simp_rw [SubadditiveOn, eNorm_eq_self] at h ⊢
   refine iSup_le fun i => h i f g hf hg x |>.trans ?_
   gcongr <;> apply le_iSup _ i
 
@@ -163,7 +163,7 @@ lemma biSup {ι : Type*} {𝓑 : Set ι} (h𝓑 : 𝓑.Countable) {T : ι → (�
   rw [forall_comm] at hT'; rw [forall₂_comm] at h
   simp_rw [imp.swap, ← imp_forall_iff] at h hT'
   specialize h f hf g hg
-  simp_rw [enorm_eq_self] at h ⊢
+  simp_rw [eNorm_eq_self] at h ⊢
   filter_upwards [hT f hf, hT g hg, (ae_ball_iff h𝓑).mpr h, (ae_ball_iff h𝓑).mpr (hT' f hf),
     (ae_ball_iff h𝓑).mpr (hT' g hg), (ae_ball_iff h𝓑).mpr (hT' (f + g) (hP hf hg))] with x hTfx hTgx hx hT'fx hT'gx hT'fgx
   simp_rw [iSup_le_iff]
@@ -306,7 +306,7 @@ lemma biSup2 {ι : Type*} {𝓑 : Set ι} (h𝓑 : 𝓑.Countable) {T : ι → (
     filter_upwards [hPT f hf, hQT g hg,
       AESubadditiveOn.forall_le h𝓑 (fun i hi ↦ hAP i hi |>.1) (hPR hf) (hQR hg)] with x hfx hgx hTx
     simp_rw [← lt_top_iff_ne_top] at hfx hgx ⊢
-    simp_rw [enorm_eq_self] at hTx
+    simp_rw [eNorm_eq_self] at hTx
     calc
       _ ≤ ⨆ i ∈ 𝓑, A * (T i f x + T i g x) := by gcongr; exact hTx _ ‹_›
       _ ≤ A * ((⨆ i ∈ 𝓑, T i f x) + (⨆ i ∈ 𝓑, T i g x)) := by
@@ -346,7 +346,7 @@ lemma toReal {T : (α → ε₁) → α' → ℝ≥0∞}
     AESublinearOn (T · · |>.toReal) P A ν := by
   refine ⟨fun f g hf hg ↦ ?_, fun f c hf ↦ ?_⟩
   · filter_upwards [h.1 f g hf hg, hP f hf, hP g hg] with x hx hfx hgx
-    simp only [ne_eq, hfx, not_false_eq_true, Real.enorm_toReal, hgx] at hx ⊢
+    simp only [ne_eq, hfx, not_false_eq_true, Real.eNorm_toReal, hgx] at hx ⊢
     exact enorm_toReal_le.trans hx
   · filter_upwards [h.2 f c hf, hP f hf] with x hx hfx
     rw [hx, Pi.smul_apply, toReal_smul]
@@ -695,8 +695,8 @@ lemma support_sigma_finite_from_MemLp
       contradiction
   rw [← this]
   apply support_sigma_finite_of_lintegrable
-  · exact hf.aestronglyMeasurable.enorm.pow_const _
-  · exact lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp' hp hf
+  · exact hf.aestronglyMeasurable.eNorm.pow_const _
+  · exact lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp' hp hf.eLpNorm_lt_top
 
 -- lemma support_sfinite_from_MemLp
 --     [MeasurableSpace E₁] [NormedAddCommGroup E₁] (hf : MemLp f p μ)
@@ -979,12 +979,13 @@ lemma exists_hasStrongType_real_interpolation_aux₀ {p₀ p₁ q₀ q₁ p q : 
   have q₁pos : 0 < q₁ := pos_of_rb_Ioc hp₁
   have q_pos : 0 < q := interpolated_pos' q₀pos q₁pos (ne_top_of_Ioo ht) hq
   have hf₂ : eLpNorm f p₀ μ = 0 := eLpNorm_eq_zero_of_eLpNorm_eq_zero hf.aestronglyMeasurable p_pos.ne' hF
-  have hf₁ : MemLp f p₀ μ := by rw [memLp_iff, hf₂]; exact zero_lt_top
+  have hf₁ : MemLp f p₀ μ := MemLp.zero.of_le_eNorm (g := (0 : α → ℝ≥0∞)) hf.aestronglyMeasurable
+    ((eLpNorm_eq_zero_iff p_pos.ne').1 ((eLpNorm_eNorm f hf.aestronglyMeasurable).trans hF)).le
   have := (h₀T f hf₁).2
   rw [hf₂, mul_zero] at this
   have wnorm_0 : wnorm (T f) q₀ ν = 0 := nonpos_iff_eq_zero.mp this
   have : (fun y ↦ ‖(T f) y‖ₑ) =ᵐ[ν] 0 := (wnorm_eq_zero_iff (h₀T f hf₁).1 q₀pos.ne').mp wnorm_0
-  rwa [← eLpNorm_enorm _ (h₂T hf), eLpNorm_eq_zero_iff q_pos.ne']
+  rwa [← eLpNorm_eNorm _ (h₂T hf), eLpNorm_eq_zero_iff q_pos.ne']
 
 /-- The estimate for the real interpolation theorem in case `p₀ < p₁`. -/
 lemma exists_hasStrongType_real_interpolation_aux {p₀ p₁ q₀ q₁ p q : ℝ≥0∞} {A : ℝ≥0}
@@ -1007,7 +1008,7 @@ lemma exists_hasStrongType_real_interpolation_aux {p₀ p₁ q₀ q₁ p q : ℝ
   rcases (eq_zero_or_pos (eLpNorm f p μ)) with hF | hF
   · refine le_of_eq_of_le ?_ zero_le
     apply exists_hasStrongType_real_interpolation_aux₀ (hp := hp) (hq := hq) <;> try assumption
-  · let spf := spf_ch (toReal_mem_Ioo ht) hq₀q₁ hp₀.1 hq₀ hp₁.1 hq₁ hp₀p₁.ne hC₀ hC₁ ⟨hF, hf⟩
+  · let spf := spf_ch (toReal_mem_Ioo ht) hq₀q₁ hp₀.1 hq₀ hp₁.1 hq₁ hp₀p₁.ne hC₀ hC₁ ⟨hF, hf.eLpNorm_lt_top⟩
     apply combine_estimates₁ <;> try assumption
     on_goal 1 => unfold spf
     rfl
@@ -1073,7 +1074,7 @@ lemma exists_hasStrongType_real_interpolation_aux₁ {f : α → E₁}
         · rw [mul_zero, mul_zero]
         · have q_lt_q₁toReal : q.toReal < q₁.toReal :=
             preservation_inequality_of_lt₁ ht q₀pos q₁pos hq hq₀q₁ is_q₁top
-          rw [mul_one, mul_one, setLIntegral_congr (Filter.EventuallyEq.symm Ioi_ae_eq_Ici),
+          rw [mul_one, mul_one, setLIntegral_congr Ioi_ae_eq_Ici.symm,
           lintegral_Ioi_rpow_of_lt_abs, sub_add_cancel, ENNReal.ofReal_div_of_pos,
             div_eq_mul_inv, ← ofReal_inv_of_pos, ← ENNReal.ofReal_rpow_of_pos] <;> try positivity
           rw [← mul_assoc, simplify_factor₅ (hC₀ := hC₀) (ht := ht) (q₀ := q₀) (q₁ := q₁) (p₀ := p₀)
@@ -1117,7 +1118,7 @@ lemma exists_hasStrongType_real_interpolation_aux₂ {f : α → E₁}
   rcases (eq_zero_or_pos (eLpNorm f p μ)) with hF | snorm_pos
   · refine le_of_eq_of_le ?_ zero_le
     apply exists_hasStrongType_real_interpolation_aux₀ (hp := hp) (hq := hq) <;> try assumption
-  · have hF : eLpNorm f p μ ∈ Ioo 0 ⊤ := ⟨snorm_pos, hf⟩
+  · have hF : eLpNorm f p μ ∈ Ioo 0 ⊤ := ⟨snorm_pos, hf.eLpNorm_lt_top⟩
     have M_pos : 0 < M := toReal_pos (d_pos hC₀ hC₁ hF).ne' (d_ne_top hC₀ hC₁ hF)
     have coe_q : ENNReal.ofReal q.toReal = q :=
     ofReal_toReal_eq_iff.mpr (interp_exp_ne_top hq₀q₁.ne ht hq)

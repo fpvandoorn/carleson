@@ -37,8 +37,8 @@ theorem two_sided_metric_carleson_hasRestrictedWeakType [Countable (Θ X)] (ha :
     apply (carlesonOperator_measurable _).aestronglyMeasurable
     apply (locallyIntegrable_const _).indicator hF
   refine ⟨aesm_T, ?_⟩
-  rw [eLpNorm_one_eq_lintegral_enorm aesm_T.restrict, mul_assoc, mul_comm (volume _ ^ _), ← mul_assoc]
-  simp_rw [enorm_eq_self]
+  rw [eLpNorm_one_eq_lintegral_eNorm aesm_T.restrict, mul_assoc, mul_comm (volume _ ^ _), ← mul_assoc]
+  simp_rw [eNorm_eq_self]
   simp only [toReal_inv, coe_toReal]
   apply two_sided_metric_carleson ha hq hqq' hF hG hT
   · exact (measurable_indicator_const_iff 1).mpr hF
@@ -78,16 +78,16 @@ theorem two_sided_metric_carleson_hasLorentzType [Countable (Θ X)] (ha : 4 ≤ 
       carlesonOperator_measurable (hf.mono (h_meas n) bound)
     calc _
       _ ≤ eLpNorm (fun x ↦ Filter.liminf (fun n ↦ carlesonOperator K (fs n) x) Filter.atTop) 1 (volume.restrict G) := by
-        apply eLpNorm_mono_enorm (by fun_prop)
+        apply eLpNorm_mono_eNorm (by fun_prop)
         intro x
         apply carlesonOperator_le_liminf_carlesonOperator_of_tendsto (norm ∘ f)
           (Filter.Eventually.of_forall h_meas) _ hf.norm (Filter.Eventually.of_forall h_lim)
         filter_upwards; simpa
       _ ≤ Filter.liminf (fun n ↦ eLpNorm (carlesonOperator K (fs n)) 1 (volume.restrict G)) Filter.atTop := by
-        rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
-        simp_rw [fun n ↦ eLpNorm_one_eq_lintegral_enorm (μ := volume.restrict G)
+        rw [eLpNorm_one_eq_lintegral_eNorm (by fun_prop)]
+        simp_rw [fun n ↦ eLpNorm_one_eq_lintegral_eNorm (μ := volume.restrict G)
             (meas_fs n).aestronglyMeasurable.restrict,
-          enorm_eq_self]
+          eNorm_eq_self]
         exact lintegral_liminf_le meas_fs
     exact Filter.liminf_le_limsup
   · simp
@@ -207,7 +207,7 @@ theorem two_sided_metric_carleson_hasStrongType
   rename_i m kernel cf cancel count
   have : IsOneSidedKernel a K := by infer_instance
   set kpd : KernelProofData a K := KernelProofData.mk d ha cf this
-  rw [hasStrongType_iff_hasLorentzType]
+  rw [hasStrongType_iff_hasLorentzType (ENNReal.coe_ne_zero.2 q_pos.ne')]
   unfold C_carleson_hasStrongType
   convert exists_hasLorentzType_real_interpolation _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ lorentzType_q₀ lorentzType_q₁ _ _
   · simp [hq₀.1.le]
@@ -244,7 +244,7 @@ theorem two_sided_metric_carleson_hasStrongType
     apply (hf.memLp _).locallyIntegrable <;> simp [hq.1.le, q_pos]
   · unfold AESubadditiveOn
     intro f g hf hg
-    simp only [enorm_eq_self, coe_one, one_mul]
+    simp only [eNorm_eq_self, coe_one, one_mul]
     apply Filter.Eventually.of_forall
     intro x
     apply carlesonOperator_add_le_add_carlesonOperator

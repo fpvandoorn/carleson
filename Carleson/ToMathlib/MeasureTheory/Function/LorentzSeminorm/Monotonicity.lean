@@ -63,7 +63,7 @@ lemma MemLorentz_of_MemLorentz_ge [TopologicalSpace ε]
     · wlog r₂_top : r₂ = ⊤ generalizing r₂
       · have memLp_top : MemLp (fun (t : ℝ≥0) ↦ ↑t * distribution f (↑t) μ ^ p⁻¹.toReal) ⊤
                           (volume.withDensity fun t ↦ (↑t)⁻¹) := by
-          rw [memLp_iff]
+          rw [memLp_iff_eLpNorm_of_ne_zero ENNReal.top_ne_zero]
           have := this le_top rfl
           unfold eLorentzNorm' at this
           rw [ENNReal.mul_lt_top_iff] at this
@@ -81,12 +81,13 @@ lemma MemLorentz_of_MemLorentz_ge [TopologicalSpace ε]
         rw [ENNReal.mul_lt_top_iff]
         left
         use ENNReal.rpow_lt_top_of_nonneg (by simp) h₁
-        exact memLp_of_memLp_le_of_memLp_ge r₁_pos ⟨r₁_le_r₂, le_top⟩ norm_lt_top memLp_top
+        refine (memLp_of_memLp_le_of_memLp_ge r₁_pos ⟨r₁_le_r₂, le_top⟩ ?_ memLp_top).eLpNorm_lt_top
+        exact (memLp_iff_eLpNorm_of_pos r₁_pos).2 norm_lt_top
       /- Hardest part -/
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal r₁_pos.ne' r₁_top (by fun_prop),
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal r₁_pos.ne' r₁_top (by fun_prop),
           lintegral_withDensity_eq_lintegral_mul₀ (by measurability) (by fun_prop),
           lintegral_nnreal_eq_lintegral_toNNReal_Ioi] at norm_lt_top
-      simp only [ENNReal.toReal_inv, enorm_eq_self, Pi.mul_apply, one_div] at norm_lt_top
+      simp only [ENNReal.toReal_inv, eNorm_eq_self, Pi.mul_apply, one_div] at norm_lt_top
       rw [r₂_top, eLorentzNorm'_exponent_top]
       rw [iSup_lt_iff]
       have toReal_r₁_pos := ENNReal.toReal_pos r₁_pos.ne' r₁_top
@@ -160,7 +161,7 @@ variable {ε : Type*} [TopologicalSpace ε] [ESeminormedAddMonoid ε]
 
 lemma MemLorentz.memLp {f : α → ε} (hf : MemLorentz f p q μ) (h : q ∈ Set.Ioc 0 p) :
     MemLp f p μ := by
-  rw [← MemLorentz_iff_MemLp]
+  rw [← MemLorentz_iff_MemLp (h.1.trans_le h.2).ne']
   apply MemLorentz_of_MemLorentz_ge h.1 h.2 hf
 
 
