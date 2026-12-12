@@ -153,7 +153,7 @@ lemma biUnion_𝔄_aux {𝔄 : Set (𝔓 X)} {ϑ : Θ X} :
   · use 0
     simp only [Finset.range_zero, Finset.biUnion_empty, Set.toFinset_empty]
   · let f (p : 𝔓 X) := ⌊Real.logb 2 (1 + dist_(p) (𝒬 p) ϑ)⌋₊
-    obtain ⟨p₀, mp₀, hp₀⟩ := 𝔄.toFinset.exists_max_image f (Aesop.toFinset_nonempty_of_nonempty h𝔄)
+    obtain ⟨p₀, mp₀, hp₀⟩ := 𝔄.toFinset.exists_max_image f (Set.toFinset_nonempty.2 h𝔄)
     use f p₀ + 1; ext p
     simp only [𝔄_aux, mem_Ico, sep_and, toFinset_inter, toFinset_ofPred, Finset.mem_biUnion,
       Finset.mem_range, Finset.mem_inter, Finset.mem_filter_univ, mem_toFinset]
