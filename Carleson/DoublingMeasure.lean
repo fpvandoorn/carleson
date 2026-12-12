@@ -23,9 +23,9 @@ provided for them (as well as for the constants `a` and `tau`).
 
 -/
 
-lemma seven_le_c : 7 ≤ 𝕔 := by simp [𝕔]
+lemma seven_le_c : 7 ≤ 𝕔 := by simp [𝕔_def]
 
-lemma c_le_100 : 𝕔 ≤ 100 := by simp [𝕔]
+lemma c_le_100 : 𝕔 ≤ 100 := by simp [𝕔_def]
 
 /- To check that the value of `c` is irrelevant, you can take `𝕔 = 7` above, or you can comment
 the previous lines and uncomment the next ones.

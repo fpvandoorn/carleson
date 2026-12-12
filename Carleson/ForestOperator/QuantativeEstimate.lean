@@ -22,7 +22,7 @@ namespace TileStructure.Forest
 
 /-- The constant used in `local_dens1_tree_bound`.
 Has value `2 ^ (101 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_3_2 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 1) * a ^ 3)
+@[no_expose] def C7_3_2 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 1) * a ^ 3)
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Part 1 of Lemma 7.3.2. -/
@@ -177,7 +177,7 @@ lemma local_dens1_tree_bound (hu : u ∈ t) (hL : L ∈ 𝓛 (t u)) :
 
 /-- The constant used in `local_dens2_tree_bound`.
 Has value `2 ^ (201 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_3_3 (a : ℕ) : ℝ≥0 := 2 ^ ((2 * 𝕔 + 1) * (a : ℝ) ^ 3)
+@[no_expose] def C7_3_3 (a : ℕ) : ℝ≥0 := 2 ^ ((2 * 𝕔 + 1) * (a : ℝ) ^ 3)
 
 private lemma le_C7_3_3_exponent (ha : 4 ≤ a) (b : ℕ) (hb : b ≤ 16) :
     2 * 𝕔 * a ^ 3 + b * a ≤ (2 * 𝕔 + 1) * a ^ 3 := by
@@ -270,7 +270,9 @@ lemma local_dens2_tree_bound (hu : u ∈ t) (hJ : J ∈ 𝓙 (t u)) :
 
 /-- The constant used in `density_tree_bound1` and `adjoint_tree_estimate`.
 Has value `2 ^ (181 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_3_1_1 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 6 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3)
+@[no_expose] def C7_3_1_1 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 6 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3)
+
+lemma C7_3_1_1_def (a : ℕ) : C7_3_1_1 a = 2 ^ ((𝕔 + 6 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3) := by rfl
 
 -- Main bound in the proof of Lemma 7.3.1
 private lemma eLpNorm_approxOnCube_two_le {C : Set (Grid X)}
@@ -452,7 +454,7 @@ private lemma density_tree_bound_aux (hf : BoundedCompactSupport f)
     _ = C7_2_1 a * 2 ^ (((𝕔 / 2 : ℕ) + (1 : ℝ)) * a ^ 3) * dens₁ ((fun x ↦ t.𝔗 x) u) ^ (2 : ℝ)⁻¹
           * c * eLpNorm f 2 volume * eLpNorm g 2 volume := by ring
     _ = _ := by
-      rw [C7_2_1, C7_3_1_1, ENNReal.coe_pow, ← ENNReal.rpow_natCast]
+      rw [C7_2_1_def, C7_3_1_1, ENNReal.coe_pow, ← ENNReal.rpow_natCast]
       congr
       simp only [ENNReal.coe_ofNat, Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat, Nat.cast_pow,
         ENNReal.coe_pow, ← ENNReal.rpow_natCast]
@@ -474,7 +476,9 @@ lemma density_tree_bound1 (hf : BoundedCompactSupport f)
 
 /-- The constant used in `density_tree_bound2` and `indicator_adjoint_tree_estimate`.
 Has value `2 ^ (282 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_3_1_2 (a : ℕ) : ℝ≥0 := 2 ^ ((2 * 𝕔 + 7 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3)
+@[no_expose] def C7_3_1_2 (a : ℕ) : ℝ≥0 := 2 ^ ((2 * 𝕔 + 7 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3)
+
+lemma C7_3_1_2_def (a : ℕ) : C7_3_1_2 a = 2 ^ ((2 * 𝕔 + 7 + 𝕔 / 2 + 𝕔 / 4) * a ^ 3) := by rfl
 
 /-- Second part of Lemma 7.3.1. -/
 lemma density_tree_bound2

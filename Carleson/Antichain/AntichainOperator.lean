@@ -245,7 +245,7 @@ lemma M14_bound (hg : MemLp g 2 volume) :
 
 /-- Constant appearing in Lemma 6.1.4.
 Has value `2 ^ (117 * a ^ 3)` in the blueprint. -/
-irreducible_def C6_1_4 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 5 + 𝕔 / 8) * a ^ 3)
+@[no_expose] def C6_1_4 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 5 + 𝕔 / 8) * a ^ 3)
 
 lemma le_C6_1_4 (a4 : 4 ≤ a) :
     Tile.C6_1_5 a * 2 ^ (6 * a + 1) * Antichain.C6_1_6 a * 2 ^ (a + 2) ≤ C6_1_4 a ^ 2 := by
