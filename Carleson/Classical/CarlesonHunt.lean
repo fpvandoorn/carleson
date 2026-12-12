@@ -206,8 +206,7 @@ theorem carleson_hunt_two_pi {f : AddCircle (2 * π) → ℂ} {p : ℝ≥0∞} (
   have hg : MemLp g p (volume.restrict (Set.Ioc 0 (2 * π))) := by
     unfold g
     nth_rw 2 [← zero_add (2 * π)]
-    rw [MemLp, eLpNorm_eq_eLpNorm_liftIoc' hf.aestronglyMeasurable]
-    exact hf
+    exact hf.comp_measurePreserving (AddCircle.measurePreserving_mk _ _)
   apply ae_tendsto_zero_of_distribution_le
   intro δ δpos ε εpos
   rcases exceptional_set_carleson periodic_g hp hg δpos εpos with ⟨N₀, hN₀⟩
