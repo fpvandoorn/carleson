@@ -353,7 +353,7 @@ namespace MemLp
 
 variable {p : ℝ≥0∞}
 theorem toReal {f : α → ℝ≥0∞} (hf : MemLp f p μ) : MemLp (f · |>.toReal) p μ :=
-  eLpNorm_toReal_le.trans_lt hf.eLpNorm_lt_top
+  hf.of_le_eNorm hf.aestronglyMeasurable.ennreal_toReal (by simp)
 
 end MemLp
 
