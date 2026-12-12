@@ -346,7 +346,7 @@ lemma ball_covering' (hO : IsOpen O ∧ O ≠ univ) :
       obtain ⟨i, mi, hi⟩ : ∃ i ∈ U,
           ¬Disjoint (ball x ((depth O x).toReal / 6)) (ball i ((depth O i).toReal / 6)) := by
         by_contra! h; apply absurd maxU; simp_rw [not_maximal_iff maxU.1]
-        exact ⟨insert x U, ⟨insert_subset mx maxU.1.1, maxU.1.2.insert_of_notMem mxU h⟩,
+        exact ⟨insert x U, ⟨insert_subset mx maxU.1.1, maxU.1.2.insert_of_notMem h⟩,
           ssubset_insert mxU⟩
       use i, mi, depth_bound_1 hO.2 hi
   · rw [← depth_lt_iff_not_disjoint, ← mul_comm_div, ENNReal.ofReal_mul (by norm_num),
@@ -791,7 +791,7 @@ protected lemma BoundedFiniteSupport.czApproximation {α : ℝ≥0∞} (hα : 0 
   by_cases h : Nonempty X; swap
   · have := not_nonempty_iff.mp h; constructor <;> simp
   constructor
-  · rw [memLp_iff, eLpNorm_exponent_top
+  · rw [memLp_exponent_top
       (aemeasurable_czApproximation (hf := aemeasurable hf)).aestronglyMeasurable]
     refine lt_of_le_of_lt ?_ (eLpNormEssSup_le_eLpNorm_top.trans_lt hf.eLpNorm_lt_top)
     apply essSup_le_of_ae_le _ <| (ENNReal.ae_le_essSup (‖f ·‖ₑ)).mono (fun x h ↦ ?_)
