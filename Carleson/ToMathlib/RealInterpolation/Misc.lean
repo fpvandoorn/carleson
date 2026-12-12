@@ -656,18 +656,15 @@ lemma trnc_le_func {j : Bool} {a : ℝ≥0∞} {x : α} :
 /-! ## Truncations and L-p spaces -/
 
 lemma MemLp.trunc {p : ℝ≥0∞} (hf : MemLp f p μ) : MemLp (trunc f t) p μ :=
-  eLpNorm_trunc_le_self.trans_lt hf
+  hf.of_le_eNorm hf.aestronglyMeasurable.trunc (.of_forall fun _ ↦ trunc_le_func)
 
 -- lemma eLpNorm_truncCompl_le {p : ℝ≥0∞} :
 --     eLpNorm (truncCompl f t) p μ ≤ eLpNorm f p μ :=
 --   eLpNorm_mono (fun _ ↦ truncCompl_le_func)
 
 lemma MemLp.truncCompl {p : ℝ≥0∞} (hf : MemLp f p μ) :
-    MemLp (truncCompl f t) p μ := by
-  refine lt_of_le_of_lt (eLpNorm_mono_eNorm_ae hf.aestronglyMeasurable.truncCompl (ae_of_all _ ?_)) hf
-  intro x
-  unfold MeasureTheory.truncCompl
-  split_ifs with is_fx_le_a <;> simp
+    MemLp (truncCompl f t) p μ :=
+  hf.of_le_eNorm hf.aestronglyMeasurable.truncCompl (.of_forall fun _ ↦ truncCompl_le_func)
 
 lemma eLpNorm_truncCompl_le {q : ℝ≥0∞}
     (q_ne_zero : ¬ q = 0) (q_ne_top : q ≠ ⊤) (hf : AEStronglyMeasurable f μ) :
@@ -792,7 +789,7 @@ lemma estimate_eLpNorm_trunc {p q : ℝ≥0∞}
 /-- If `f` is in `Lp`, the truncation is element of `Lq` for `q ≥ p`. -/
 lemma trunc_Lp_Lq_higher (hpq : p ∈ Ioc 0 q) {f : α → ε} (hf : MemLp f p μ) (ht : t ≠ ∞) :
     MemLp (trnc ⊤ f t) q μ := by
-  rw [memLp_iff]
+  rw [memLp_iff_eLpNorm_of_ne_zero (hpq.1.trans_le hpq.2).ne']
   rcases (eq_or_ne q ⊤) with q_eq_top | q_ne_top
   · rw [q_eq_top, eLpNorm_exponent_top (aestronglyMeasurable_trnc hf.aestronglyMeasurable)]
     calc _
@@ -809,7 +806,7 @@ lemma trunc_Lp_Lq_higher (hpq : p ∈ Ioc 0 q) {f : α → ε} (hf : MemLp f p �
         rw [toReal_le_toReal p_ne_top q_ne_top]
         exact hpq.2
       · finiteness
-    · exact (rpow_lt_top_iff_of_pos (toReal_pos hpq.1.ne' p_ne_top)).mpr hf
+    · exact (rpow_lt_top_iff_of_pos (toReal_pos hpq.1.ne' p_ne_top)).mpr hf.eLpNorm_lt_top
 
 set_option backward.isDefEq.respectTransparency.types false in
 lemma memLp_truncCompl_of_memLp_top (hf : MemLp f ⊤ μ) (h : μ {x | t < ‖f x‖ₑ} < ⊤) :
@@ -820,7 +817,10 @@ lemma memLp_truncCompl_of_memLp_top (hf : MemLp f ⊤ μ) (h : μ {x | t < ‖f 
     exact hf.truncCompl
   by_cases hp0 : p = 0
   · rw [hp0, memLp_zero_iff]
-    exact aestronglyMeasurable_trnc hf.aestronglyMeasurable
+    refine ⟨aestronglyMeasurable_trnc hf.aestronglyMeasurable,
+      (measure_mono fun x hx ↦ ?_).trans_lt h⟩
+    contrapose hx
+    simp_all [trnc, truncCompl]
   /- TODO: We currently need this annoying extra step because
     we do not have `MeasurableSet {a | t < ‖f a‖ₑ}` in general
     (since f is only aestronglymeasurable).
@@ -847,13 +847,15 @@ lemma memLp_truncCompl_of_memLp_top (hf : MemLp f ⊤ μ) (h : μ {x | t < ‖f 
     · rfl
   apply MemLp.ae_eq ae_eq_trunc.symm
   simp only [bot_eq_false, trnc_false]
-  rw [truncCompl_eq_indicator, memLp_iff, eLpNorm_indicator_eq_eLpNorm_restrict (by measurability)]
+  rw [truncCompl_eq_indicator, memLp_iff_eLpNorm_of_ne_zero hp0,
+    eLpNorm_indicator_eq_eLpNorm_restrict (by measurability)]
   rw [eLpNorm_eq_eLpNorm' hp0 hp_top wg1.aestronglyMeasurable.restrict]
   apply (eLpNorm'_le_eLpNormEssSup_mul_rpow_measure_univ hp_pos).trans_lt
   apply ENNReal.mul_lt_top
   · rw [← eLpNorm_exponent_top wg1.aestronglyMeasurable.restrict]
     apply (eLpNorm_restrict_le _ _ _ _).trans_lt
-    rwa [eLpNorm_congr_ae wg2.symm]
+    rw [eLpNorm_congr_ae wg2.symm]
+    exact hf.eLpNorm_lt_top
   apply ENNReal.rpow_lt_top_of_nonneg (by simp [hp_pos.le])
   simp only [MeasurableSet.univ, Measure.restrict_apply, univ_inter]
   rw [← lt_top_iff_ne_top, compl_ofPred]
@@ -873,12 +875,13 @@ lemma truncCompl_Lp_Lq_lower
   by_cases ht' : t = ∞
   · simp [trnc, ht']
   have : 0 < q.toReal := toReal_pos hpq.left.ne' q_ne_top
+  rw [memLp_iff_eLpNorm_of_ne_zero hpq.1.ne']
   refine (rpow_lt_top_iff_of_pos this).mp ?_
   refine lt_of_le_of_lt (rpow_eLpNorm_truncCompl_le hp hpq ht) ?_
   apply mul_lt_top
   · push Not at ht'
     finiteness
-  refine (rpow_lt_top_iff_of_pos ?_).mpr hf
+  refine (rpow_lt_top_iff_of_pos ?_).mpr hf.eLpNorm_lt_top
   exact toReal_pos (hpq.1.trans_le hpq.2).ne' hp
 
 -- Lemma 6.10 in Folland
