@@ -160,7 +160,7 @@ variable {ε : Type*} [TopologicalSpace ε] [ESeminormedAddMonoid ε]
 
 lemma MemLorentz.memLp {f : α → ε} (hf : MemLorentz f p q μ) (h : q ∈ Set.Ioc 0 p) :
     MemLp f p μ := by
-  rw [← MemLorentz_iff_MemLp]
+  rw [← MemLorentz_iff_MemLp (h.1.trans_le h.2).ne']
   apply MemLorentz_of_MemLorentz_ge h.1 h.2 hf
 
 

@@ -207,7 +207,7 @@ theorem two_sided_metric_carleson_hasStrongType
   rename_i m kernel cf cancel count
   have : IsOneSidedKernel a K := by infer_instance
   set kpd : KernelProofData a K := KernelProofData.mk d ha cf this
-  rw [hasStrongType_iff_hasLorentzType]
+  rw [hasStrongType_iff_hasLorentzType (ENNReal.coe_ne_zero.2 q_pos.ne')]
   unfold C_carleson_hasStrongType
   convert exists_hasLorentzType_real_interpolation _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ lorentzType_q₀ lorentzType_q₁ _ _
   · simp [hq₀.1.le]

@@ -190,9 +190,10 @@ lemma eLorentzNorm_eq_eLpNorm {f : α → ε} (hf : AEStronglyMeasurable f μ) :
     _ = eLpNorm f p μ := by congr; exact p_eq.symm
 
 variable {ε' : Type*} [TopologicalSpace ε'] [ContinuousENorm ε'] in
-lemma MemLorentz_iff_MemLp {f : α → ε'} : MemLorentz f p p μ ↔ MemLp f p μ :=
-    ⟨fun h ↦ (eLorentzNorm_eq_eLpNorm h.aestronglyMeasurable).symm.trans_lt h,
-    fun h ↦ (eLorentzNorm_eq_eLpNorm h.aestronglyMeasurable).trans_lt h⟩
+lemma MemLorentz_iff_MemLp {f : α → ε'} (hp : p ≠ 0) : MemLorentz f p p μ ↔ MemLp f p μ := by
+  by_cases hf : AEStronglyMeasurable f μ
+  · rw [memLorentz_iff, memLp_iff_eLpNorm_of_ne_zero hp, eLorentzNorm_eq_eLpNorm hf]
+  · exact iff_of_false (mt MemLorentz.aestronglyMeasurable hf) (mt MemLp.aestronglyMeasurable hf)
 
 variable {ε : Type*} [TopologicalSpace ε] [ESeminormedAddMonoid ε]
 

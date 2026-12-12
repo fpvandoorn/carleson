@@ -222,7 +222,7 @@ lemma wnorm_le_eLpNorm (hf : AEStronglyMeasurable f μ) {p : ℝ≥0∞} (hp : 0
     exact iSup_mul_distribution_rpow_le_eLpNorm' hf (toReal_pos hp.ne' h)
 
 lemma MemLp.memWLp (hp : 0 < p) (hf : MemLp f p μ) : MemWLp f p μ :=
-  memWLp_iff_memLorentz.mpr (MemLorentz_of_MemLorentz_ge hp le_top (MemLorentz_iff_MemLp.mpr hf))
+  memWLp_iff_memLorentz.mpr (MemLorentz_of_MemLorentz_ge hp le_top ((MemLorentz_iff_MemLp hp.ne').mpr hf))
 
 lemma wnorm_eq_zero_iff {f : α → ε} (hf : AEStronglyMeasurable f μ) (hp : p ≠ 0) :
     wnorm f p μ = 0 ↔ (fun x ↦ ‖f x‖ₑ) =ᵐ[μ] 0 := by
