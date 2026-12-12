@@ -380,242 +380,91 @@ protected theorem iInter_of_monotone {ι : Type*} [Preorder ι] [IsCodirectedOrd
 set_option backward.isDefEq.respectTransparency.types false in
 theorem exists_measurable_sets_measure_eq :
     ∃ Ts : Set.Iic (μ univ) → Set α, Monotone Ts ∧ ∀ x, MeasurableSet (Ts x) ∧ μ (Ts x) = x := by
-  set Γ := {S : Set.Iic (μ univ) →. (Set α) | PFun.Monotone S ∧
-    ∀ x (hx : x ∈ S.Dom), MeasurableSet (S.fn x hx) ∧ μ (S.fn x hx) = x}
-  have : ∃ S ∈ Γ, ∀ T ∈ Γ, S ≤ T → T ≤ S := by
+  set P : Set.Iic (μ univ) → Set α → Prop := fun t St ↦ MeasurableSet St ∧ μ St = t
+  set Γ := {S : Set.Iic (μ univ) →. (Set α) | PFun.Monotone S ∧ ∀ x hx, P x (S.fn x hx)}
+  obtain ⟨S, hSΓ, S_maximal⟩ : ∃ S ∈ Γ, ∀ T ∈ Γ, S ≤ T → T ≤ S := by
     apply zorn_le₀
-    intro Ts hTs hTs'
-    use sSup Ts
-    constructor
-    · unfold Γ
-      simp only [PFun.mem_dom, forall_exists_index, mem_ofPred_eq]
-      constructor
-      · intro x y hx hy hxy
-        rcases PFun.exists_fn_of_fn_sSup hTs' hx with ⟨f, hf, hfx, h⟩
-        rcases PFun.exists_fn_of_fn_sSup hTs' hy with ⟨g, hg, hgy, h'⟩
-        have hfΓ := hTs hf
-        unfold Γ at hfΓ
-        have hgΓ := hTs hg
-        unfold Γ at hgΓ
-        simp only [mem_ofPred_eq] at hfΓ hgΓ
-        rw [h, h']
-        by_cases! hfg : f = g
-        · simp only [hfg]
-          rw [hfg] at hfx
-          exact hgΓ.1 _ _ hxy
-        rcases hTs' hf hg hfg with h | h
-        · rw [PFun.fn_apply_eq_fn_apply_of_le h hfx]
-          exact hgΓ.1 _ _ hxy
-        · rw [PFun.fn_apply_eq_fn_apply_of_le h hgy]
-          exact hfΓ.1 _ _ hxy
-      · intro x T hT
-        rcases PFun.exists_fn_of_fn_sSup hTs' (PFun.mem_dom_of_mem hT) with ⟨f, hf, hfx, h⟩
-        have hfΓ := hTs hf
-        unfold Γ at hfΓ
-        simp only [mem_ofPred_eq] at hfΓ
-        rw [h]
-        use (hfΓ.2 x hfx).1, (hfΓ.2 x hfx).2
-    · intro f hf
-      apply PFun.le_sSup hTs' hf
-  rcases this with ⟨S, hSΓ, S_maximal⟩
-  unfold Γ at hSΓ
-  simp only [mem_ofPred_eq] at hSΓ
-  have hμuniv : ⟨μ univ, self_mem_Iic⟩ ∈ S.Dom := by
-    contrapose! S_maximal
-    use PFun.insert S ⟨μ univ, self_mem_Iic⟩ univ
-    constructor
-    · unfold Γ
-      constructor
-      · apply PFun.Monotone.insert hSΓ.1
-        · simp
-        · intro x x_ge hx
-          rw [le_antisymm x.property x_ge] at hx
-          contradiction
-      exact PFun.Prop_insert (p := fun (t : Set.Iic (μ univ)) St ↦ MeasurableSet St ∧ μ St = t)
-        hSΓ.2 ⟨MeasurableSet.univ, rfl⟩
-    exact PFun.lt_insert S_maximal
+    refine fun Ts hTs hTs' ↦ ⟨sSup Ts, ⟨?_, ?_⟩, fun f hf ↦ PFun.le_sSup hTs' hf⟩
+    · intro x y hx hy hxy
+      obtain ⟨f, hf, hfx, h⟩ := PFun.exists_fn_of_fn_sSup hTs' hx
+      obtain ⟨g, hg, hgy, h'⟩ := PFun.exists_fn_of_fn_sSup hTs' hy
+      rw [h, h']
+      rcases hTs'.total hf hg with hfg | hgf
+      · rw [PFun.fn_apply_eq_fn_apply_of_le hfg hfx]
+        exact (hTs hg).1 _ _ hxy
+      · rw [PFun.fn_apply_eq_fn_apply_of_le hgf hgy]
+        exact (hTs hf).1 _ _ hxy
+    · intro x hx
+      obtain ⟨f, hf, hfx, h⟩ := PFun.exists_fn_of_fn_sSup hTs' hx
+      rw [h]
+      exact (hTs hf).2 x hfx
   have S_total : ∀ x, x ∈ S.Dom := by
     intro x
-    let s := ⋃ (y : S.Dom) (hyx : y ≤ x), S.fn y y.property
-    let t := ⋂ (y : S.Dom) (hyx : y ≥ x), S.fn y y.property
-    let s_helper := S.Dom ∩ (Set.Iic x)
-    have s_eq : s = ⋃ (y : s_helper), S.fn y y.property.1 := by
-      unfold s
-      apply le_antisymm
-      · apply iSup_le
-        intro y
-        apply iSup_le
-        intro hyx
-        apply le_iSup_of_le ⟨y, ⟨y.property, hyx⟩⟩
-        rfl
-      · apply iSup_le
-        intro y
-        apply le_iSup_of_le ⟨y, y.property.1⟩
-        apply le_iSup_of_le y.property.2
-        rfl
-    have mono_S : Monotone (fun y : s_helper ↦ S.fn y y.property.1) := by
-      intro x y hxy
-      apply hSΓ.1
-      simpa
-    have meas_s : MeasurableSet s := by
-      rw [s_eq]
-      apply MeasurableSet.iUnion_of_monotone mono_S
-      intro y
-      exact (hSΓ.2 y y.property.1).1
-    let t_helper := S.Dom ∩ (Set.Ici x)
-    have t_eq : t = ⋂ (y : t_helper), S.fn y y.property.1 := by
-      unfold t
-      apply le_antisymm
-      · apply le_iInf
-        intro y
-        apply iInf_le_of_le ⟨y, y.property.1⟩
-        apply iInf_le_of_le y.property.2
-        rfl
-      · apply le_iInf
-        intro y
-        apply le_iInf
-        intro hyx
-        apply iInf_le_of_le ⟨y, ⟨y.property, hyx⟩⟩
-        rfl
-    have mono_T : Monotone (fun y : t_helper ↦ S.fn y y.property.1) := by
-      intro x y hxy
-      apply hSΓ.1
-      simpa
-    have meas_t : MeasurableSet t := by
-      rw [t_eq]
-      apply MeasureTheory.NoAtoms'.iInter_of_monotone mono_T
-      intro y
-      exact (hSΓ.2 y y.property.1).1
-    have hs : μ s ≤ x := by
-      rw [s_eq]
-      rw [Monotone.measure_iUnion mono_S]
-      apply iSup_le
+    by_contra hx
+    let s_helper := S.Dom ∩ Iic x
+    let t_helper := S.Dom ∩ Ici x
+    let s := ⋃ y : s_helper, S.fn y y.property.1
+    let t := ⋂ y : t_helper, S.fn y y.property.1
+    have mono_S : Monotone (fun y : s_helper ↦ S.fn y y.property.1) := fun y z hyz ↦ hSΓ.1 _ _ hyz
+    have mono_T : Monotone (fun y : t_helper ↦ S.fn y y.property.1) := fun y z hyz ↦ hSΓ.1 _ _ hyz
+    have meas_s : MeasurableSet s := .iUnion_of_monotone mono_S fun y ↦ (hSΓ.2 y y.property.1).1
+    have meas_t : MeasurableSet t :=
+      NoAtoms'.iInter_of_monotone mono_T fun y ↦ (hSΓ.2 y y.property.1).1
+    have S_sub_s : ∀ y ≤ x, ∀ (hy : y ∈ S.Dom), S.fn y hy ⊆ s :=
+      fun y hxy hy ↦ subset_iUnion_of_subset ⟨y, hy, hxy⟩ subset_rfl
+    have t_sub_S : ∀ y ≥ x, ∀ (hy : y ∈ S.Dom), t ⊆ S.fn y hy :=
+      fun y hxy hy ↦ iInter_subset_of_subset ⟨y, hy, hxy⟩ subset_rfl
+    have s_sub_t : s ⊆ t := by
+      refine iUnion_subset fun y ↦ subset_iInter fun z ↦ ?_
+      exact hSΓ.1 _ _ (y.property.2.trans z.property.2)
+    refine (PFun.lt_insert hx).2 (S_maximal (PFun.insert S x s) ⟨?_, ?_⟩ (PFun.lt_insert hx).1)
+    · apply PFun.Monotone.insert hSΓ.1 S_sub_s
+      intro y hxy hy
+      exact s_sub_t.trans (t_sub_S y hxy hy)
+    apply PFun.Prop_insert hSΓ.2
+    refine ⟨meas_s, le_antisymm ?_ ?_⟩
+    · rw [mono_S.measure_iUnion, iSup_le_iff]
       intro y
       rw [(hSΓ.2 y y.property.1).2]
       exact y.property.2
-    have μt : μ t = ⨅ y : t_helper, μ (S.fn y y.property.1) := by
-      rw [t_eq]
-      --TODO: the following should probably be put into some lemma
-      by_cases h : ∃ i : t_helper, μ (S.fn i i.property.1) ≠ μ univ
-      · rw [Monotone.measure_iInter mono_T]
-        · intro y
-          exact (hSΓ.2 y y.property.1).1.nullMeasurableSet
-        rcases h with ⟨y, hy⟩
-        use y
-        have hy : μ (S.fn y y.property.1) < μ univ := lt_of_le_of_ne (measure_mono (subset_univ _)) hy
-        rw [← lt_top_iff_ne_top]
-        order
-      · push Not at h
-        convert Eq.refl (μ univ) using 1
-        · have : t_helper = {⟨μ univ, self_mem_Iic⟩} := by
-            ext y
-            constructor
-            · intro hy
-              simp only [mem_singleton_iff]
-              have := (hSΓ.2 y hy.1).2
-              rw [h ⟨y, hy⟩] at this
-              simp [this]
-            · intro hy
-              rw [hy]
-              use hμuniv, x.property
-          simp only [iInter_coe_set, this, mem_singleton_iff, iInter_iInter_eq_left]
-          exact (hSΓ.2 _ _).2
-        · have h' : Nonempty t_helper := by
-            use ⟨μ univ, self_mem_Iic⟩, hμuniv, x.property
-          simp_rw [h]
-          simp
-    have ht : x ≤ μ t := by
-      rw [μt]
-      apply le_iInf
-      intro y
-      rw [(hSΓ.2 y y.property.1).2]
-      exact y.property.2
-    have hst : μ t ≤ μ s := by
-      contrapose! S_maximal
-      obtain ⟨u, meas_u, su, ut, μsu, μut⟩ : ∃ u, MeasurableSet u ∧ s ⊆ u ∧ u ⊆ t ∧ μ s < μ u ∧ μ u < μ t := by
-        apply exists_measurable_between meas_s meas_t.nullMeasurableSet _ S_maximal
-        rw [s_eq, t_eq]
-        intro a
-        simp only [mem_iUnion, mem_iInter, forall_exists_index]
-        intro y hy z
-        apply hSΓ.1 y.property.1 _ (y.property.2.trans z.property.2)
-        exact hy
-      use PFun.insert S ⟨μ u, measure_mono (subset_univ _)⟩ u
-      constructor
-      · constructor
+    calc
+      x ≤ μ t := by
+        by_cases h : ∃ y : t_helper, μ (S.fn y y.property.1) ≠ ⊤
+        · rw [mono_T.measure_iInter (fun y ↦ (hSΓ.2 y y.property.1).1.nullMeasurableSet) h,
+            le_iInf_iff]
+          intro y
+          rw [(hSΓ.2 y y.property.1).2]
+          exact y.property.2
+        push Not at h
+        rcases isEmpty_or_nonempty t_helper with _ | ⟨⟨y₀⟩⟩
+        · simp only [t, iInter_of_empty]
+          exact x.property
+        refine le_top.trans ((h y₀).ge.trans (measure_mono (subset_iInter fun y ↦ hSΓ.1 _ _ ?_)))
+        rw [← Subtype.coe_le_coe, ← (hSΓ.2 y y.property.1).2, h y]
+        exact le_top
+      _ ≤ μ s := by
+        by_contra! hst
+        obtain ⟨u, meas_u, su, ut, μsu, μut⟩ :=
+          exists_measurable_between meas_s meas_t.nullMeasurableSet s_sub_t hst
+        have key (y) (hy : y ∈ S.Dom) : S.fn y hy ⊆ u ∧ ↑y < μ u ∨ u ⊆ S.fn y hy ∧ μ u < ↑y := by
+          rw [← (hSΓ.2 y hy).2]
+          rcases le_total y x with hyx | hxy
+          · exact .inl ⟨(S_sub_s y hyx hy).trans su, (measure_mono (S_sub_s y hyx hy)).trans_lt μsu⟩
+          · exact .inr ⟨ut.trans (t_sub_S y hxy hy), μut.trans_le (measure_mono (t_sub_S y hxy hy))⟩
+        have hu : (⟨μ u, measure_mono (subset_univ _)⟩ : Set.Iic (μ univ)) ∉ S.Dom := fun hu ↦ by
+          grind [key _ hu]
+        refine (PFun.lt_insert hu).2 (S_maximal (PFun.insert S _ u) ⟨?_, ?_⟩ (PFun.lt_insert hu).1)
         · apply PFun.Monotone.insert hSΓ.1
           · intro y hyu hy
-            have hyx : y ≤ x := by
-              contrapose! hyu
-              have : y = ⟨y, y.property⟩ := rfl
-              rw [this, Subtype.mk_lt_mk]
-              rw [← (hSΓ.2 y hy).2]
-              apply μut.trans_le
-              apply measure_mono
-              apply iInter_subset_of_subset ⟨y, hy⟩
-              apply iInter_subset_of_subset (by simp [hyu.le])
-              rfl
-            apply su.trans'
-            apply subset_iUnion_of_subset ⟨y, hy⟩
-            apply subset_iUnion_of_subset (by simpa)
-            rfl
+            rcases key y hy with h | h
+            exacts [h.1, absurd hyu h.2.not_ge]
           · intro y huy hy
-            have hxy : x ≤ y := by
-              contrapose! huy
-              have : y = ⟨y, y.property⟩ := rfl
-              rw [this, Subtype.mk_lt_mk]
-              rw [← (hSΓ.2 y hy).2]
-              apply μsu.trans_le'
-              apply measure_mono
-              apply subset_iUnion_of_subset ⟨y, hy⟩
-              apply subset_iUnion_of_subset (by simp [huy.le])
-              rfl
-            apply ut.trans
-            apply iInter_subset_of_subset ⟨y, hy⟩
-            apply iInter_subset_of_subset (by simpa)
-            rfl
-        · apply PFun.Prop_insert (p := fun (t : Set.Iic (μ univ)) St ↦ MeasurableSet St ∧ μ St = t) hSΓ.2
-          use meas_u
-      apply PFun.lt_insert
-      --main case
-      rcases le_or_gt (μ u) x with hux | hux
-      · contrapose! μsu
-        rw [s_eq]
-        rw [Monotone.measure_iUnion mono_S]
-        apply le_iSup_of_le ⟨⟨μ u, _⟩, ⟨μsu, hux⟩⟩
-        rw [(hSΓ.2 _ μsu).2]
-      · contrapose! μut
-        rw [μt]
-        apply iInf_le_of_le ⟨⟨μ u, _⟩, ⟨μut, hux.le⟩⟩
-        rw [(hSΓ.2 _ μut).2]
-    have hs : μ s = x := le_antisymm hs (ht.trans hst)
-    contrapose! S_maximal
-    let T : Set.Iic (μ univ) →. Set α := PFun.insert S x s
-    use T
-    constructor
-    · unfold T Γ
-      constructor
-      · apply PFun.Monotone.insert hSΓ.1
-        · intro y hyx hy
-          unfold s
-          apply subset_iUnion_of_subset (⟨y, hy⟩ : S.Dom)
-          apply subset_iUnion_of_subset hyx
-          rfl
-        · intro y hxy hy
-          apply iUnion_subset
-          intro t
-          apply iUnion_subset
-          intro ht
-          apply hSΓ.1 _ _ (ht.trans hxy)
-      apply PFun.Prop_insert (p := fun (t : Set.Iic (μ univ)) St ↦ MeasurableSet St ∧ μ St = t) hSΓ.2
-      use meas_s, hs
-    · exact PFun.lt_insert S_maximal
+            rcases key y hy with h | h
+            exacts [absurd huy h.2.not_ge, h.1] 
+        apply PFun.Prop_insert hSΓ.2
+        use meas_u
   use fun x : Set.Iic (μ univ) ↦ S.fn x (S_total x)
-  constructor
-  · intro x y hxy
-    exact hSΓ.1 _ _ hxy
-  · intro x
-    exact hSΓ.2 x (S_total x)
+  exact ⟨fun x y hxy ↦ hSΓ.1 _ _ hxy, fun x ↦ hSΓ.2 x (S_total x)⟩
 
 theorem exists_measurable_set_measure_eq {x : ENNReal} (ub : x ≤ μ univ) :
     ∃ s, MeasurableSet s ∧ μ s = x := by
