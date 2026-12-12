@@ -239,7 +239,7 @@ lemma stack_density (𝔄 : Set (𝔓 X)) (ϑ : Θ X) (N : ℕ) (L : Grid X) :
         (hϑ' : ϑ' ∈ Θ'), ϑ' ∉ ball_(p) (𝒬 q) (0.2 : ℝ) ∩ ball_(p) (𝒬 q') (0.2 : ℝ) := by
       intro q q' hq hq' hqq' ϑ' hϑ'
       have hdis := disjoint_Ω hqq' (hI hq hq')
-      simp only [disjoint_iff, inf_eq_inter, bot_eq_empty] at hdis
+      simp only [disjoint_iff, bot_eq_empty] at hdis
       intro hint
       have h5 : (0.2 : ℝ) = 5⁻¹ := by norm_num
       rw [h5] at hint
@@ -605,12 +605,12 @@ private lemma L'_not_mem : ¬ L' hL ∈ 𝓛 𝔄 ϑ N := by
 private lemma L'_le_I_p' : L' hL ≤ 𝓘 (p' hL : 𝔓 X) := by
   have hle : s (L' hL) ≤ s (𝓘 (p' hL)) := by rw [s_L'_eq]; exact s_L_le_s_p' hL
   have hpL : (𝓘 (p' hL) : Set X) ∩ L ≠ ∅ := by
-    rw [inter_eq_self_of_subset_right (L_le_I_p' hL).1, ← Set.nonempty_iff_ne_empty]
+    rw [inter_eq_self_of_subset_right (L_le_I_p' hL).1, Set.ne_empty_iff_nonempty]
     exact Grid.nonempty L
   have := le_or_disjoint hle
   apply Or.resolve_right this
   rw [disjoint_iff]
-  simp only [ne_eq, ← nonempty_iff_ne_empty, bot_eq_empty] at hpL ⊢
+  simp only [ne_eq, ne_empty_iff_nonempty, bot_eq_empty] at hpL ⊢
   obtain ⟨x, ⟨hxp, hxL⟩⟩ := hpL
   use x, (L_le_L' hL).1 hxL
 
@@ -644,7 +644,7 @@ private lemma exists_pΘ_eq_L' : ∃! (p : 𝔓 X), 𝓘 p = L' hL ∧ ϑ.val �
   rw [← qin] at hp
   have := disjoint_Ω h hp.1
   rw [disjoint_iff, bot_eq_empty] at this
-  exact absurd this (nonempty_iff_ne_empty.mp ⟨ϑ, hp.2, qΩ⟩)
+  exact absurd this (ne_empty_iff_nonempty.mpr ⟨ϑ, hp.2, qΩ⟩)
 
 /-- p_Θ in the blueprint -/
 @[no_expose] def pΘ : 𝔓 X := by
@@ -741,7 +741,7 @@ private lemma ineq_6_3_39 (h𝔄 : IsAntichain (· ≤ ·) 𝔄) :
           exact zero_le
         · have hs : 𝔰 (pΘ hL) < 𝔰 x := by
             have hpL' : (L' hL : Set X)  ∩ (𝓘 x : Set X) ≠ ∅ := by
-              simp only [← Set.nonempty_iff_ne_empty] at hpL ⊢
+              simp only [Set.ne_empty_iff_nonempty] at hpL ⊢
               obtain ⟨x, ⟨hxL, hxp⟩⟩ := hpL
               use x, (L_le_L' hL).1 hxL, hxp
             have hss : L ≤ 𝓘 x := by

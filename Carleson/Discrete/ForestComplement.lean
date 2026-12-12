@@ -466,7 +466,7 @@ lemma iUnion_L0' : ⋃ (l < n), 𝔏₀' (X := X) k n l = 𝔏₀ k n := by
   -- We will now show a contradiction. As a member of `𝔏₀ k n` the _first_ element `s₀` of the
   -- `LTSeries s` satisfies `𝔅 k n s₀ = ∅`. But we will show that `m ∈ 𝔅 k n s₀`,
   -- i.e. `smul 100 s₀ ≤ smul 1 m`.
-  let s₀ := s.head; apply absurd s₀.property.2; rw [← ne_eq, ← nonempty_iff_ne_empty]; use m, maxm
+  let s₀ := s.head; apply absurd s₀.property.2; rw [← ne_eq, ne_empty_iff_nonempty]; use m, maxm
   constructor
   · have l1 : 𝓘 s₀.val ≤ 𝓘 sl.val := s.head_le_last.1
     have l2 : 𝓘 sl.val ≤ 𝓘 b := 𝓘p'b ▸ sp'.1

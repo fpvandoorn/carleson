@@ -346,7 +346,7 @@ lemma ball_covering' (hO : IsOpen O ∧ O ≠ univ) :
       obtain ⟨i, mi, hi⟩ : ∃ i ∈ U,
           ¬Disjoint (ball x ((depth O x).toReal / 6)) (ball i ((depth O i).toReal / 6)) := by
         by_contra! h; apply absurd maxU; simp_rw [not_maximal_iff maxU.1]
-        exact ⟨insert x U, ⟨insert_subset mx maxU.1.1, maxU.1.2.insert_of_notMem h⟩,
+        exact ⟨insert x U, ⟨insert_subset mx maxU.1.1, maxU.1.2.insert fun j hj _ ↦ h j hj⟩,
           ssubset_insert mxU⟩
       use i, mi, depth_bound_1 hO.2 hi
   · rw [← depth_lt_iff_not_disjoint, ← mul_comm_div, ENNReal.ofReal_mul (by norm_num),
@@ -799,10 +799,10 @@ protected lemma BoundedFiniteSupport.czApproximation {α : ℝ≥0∞} (hα : 0 
     · by_cases hx : ∃ j, x ∈ czPartition hX j
       · have ⟨j, hj⟩ := hx
         rw [czApproximation_def_of_mem hj]
-        exact (enorm_integral_le_lintegral_enorm _).trans (setLAverage_le_essSup _ _)
+        exact (eNorm_integral_le_lintegral_eNorm _).trans (setLAverage_le_essSup _ _)
       · simp [czApproximation, eLpNormEssSup, hX, hx, h]
     · simp only [czApproximation, hX, reduceDIte]
-      exact (enorm_integral_le_lintegral_enorm _).trans (laverage_le_essSup _)
+      exact (eNorm_integral_le_lintegral_eNorm _).trans (laverage_le_essSup _)
   · by_cases hX : GeneralCase f α; swap
     · exact lt_of_le_of_lt (measure_mono (subset_univ _)) <| volume_lt_of_not_GeneralCase hf hX hα
     calc volume (support (czApproximation f α))
