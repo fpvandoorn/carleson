@@ -751,7 +751,7 @@ theorem simple_nontangential_operator (ha : 4 ≤ a)
     hasStrongType_maximalFunction (p₁ := 1) zero_lt_one one_lt_two
   norm_cast at hst_gmf
   have hst_gmf_g := hst_gmf g (hg.memLp 2)
-  have hst_gmf_czg := hst_gmf (czOperator K r g) ((hT r hr).memLp hg)
+  have hst_gmf_czg := hst_gmf (czOperator K r g) ((hT r hr).memLp hg two_ne_zero)
   rw [show 4 * globalMaximalFunction volume 1 (czOperator K r g) =
       (4 : ℝ≥0) • globalMaximalFunction volume 1 (czOperator K r g) by rfl]
   apply le_trans <| eLpNorm_add_le one_le_two
