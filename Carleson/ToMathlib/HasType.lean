@@ -77,7 +77,7 @@ variable [TopologicalSpace ε₁] [ContinuousENorm ε₁] [TopologicalSpace ε�
 
 lemma HasWeakType.memWLp (h : HasWeakType T p p' μ ν c) (hf₁ : MemLp f₁ p μ)
     (hc : c < ⊤ := by finiteness) : MemWLp (T f₁) p' ν :=
-  h f₁ hf₁ |>.2.trans_lt <| mul_lt_top hc hf₁
+  h f₁ hf₁ |>.2.trans_lt <| mul_lt_top hc hf₁.eLpNorm_lt_top
 
 lemma HasWeakType.toReal {T : (α → ε₁) → (α' → ℝ≥0∞)} (h : HasWeakType T p p' μ ν c) :
     HasWeakType (T · · |>.toReal) p p' μ ν c :=
@@ -124,7 +124,7 @@ variable [TopologicalSpace ε₁] [ESeminormedAddMonoid ε₁] [TopologicalSpace
 lemma HasBoundedWeakType.memWLp (h : HasBoundedWeakType T p p' μ ν c)
     (hf₁ : BoundedFiniteSupport f₁ μ) (hc : c < ⊤ := by finiteness) :
     MemWLp (T f₁) p' ν :=
-  h f₁ hf₁ |>.2.trans_lt <| mul_lt_top hc (hf₁.memLp p)
+  h f₁ hf₁ |>.2.trans_lt <| mul_lt_top hc (hf₁.memLp p).eLpNorm_lt_top
 
 lemma HasWeakType.hasBoundedWeakType (h : HasWeakType T p p' μ ν c) :
     HasBoundedWeakType T p p' μ ν c :=
@@ -139,9 +139,10 @@ section HasStrongType
 variable [TopologicalSpace ε₁] [ContinuousENorm ε₁] [TopologicalSpace ε₂] [ContinuousENorm ε₂]
     {f₁ : α → ε₁}
 
-lemma HasStrongType.memLp (h : HasStrongType T p p' μ ν c) (hf₁ : MemLp f₁ p μ)
+lemma HasStrongType.memLp (h : HasStrongType T p p' μ ν c) (hf₁ : MemLp f₁ p μ) (hp' : p' ≠ 0)
     (hc : c < ⊤ := by finiteness) : MemLp (T f₁) p' ν :=
-  h f₁ hf₁ |>.2.trans_lt <| mul_lt_top hc hf₁
+  (memLp_iff_eLpNorm_of_ne_zero hp').2 <|
+    (h f₁ hf₁).2.trans_lt <| mul_lt_top hc hf₁.eLpNorm_lt_top
 
 lemma HasStrongType.hasWeakType (hp' : 0 < p')
     (h : HasStrongType T p p' μ ν c) : HasWeakType T p p' μ ν c :=
@@ -188,9 +189,10 @@ variable [TopologicalSpace ε₁] [ESeminormedAddMonoid ε₁] [TopologicalSpace
     {f₁ : α → ε₁}
 
 lemma HasBoundedStrongType.memLp (h : HasBoundedStrongType T p p' μ ν c)
-    (hf₁ : BoundedFiniteSupport f₁ μ) (hc : c < ⊤ := by finiteness) :
+    (hf₁ : BoundedFiniteSupport f₁ μ) (hp' : p' ≠ 0) (hc : c < ⊤ := by finiteness) :
     MemLp (T f₁) p' ν :=
-  h f₁ hf₁ |>.2.trans_lt <| mul_lt_top hc (hf₁.memLp _)
+  (memLp_iff_eLpNorm_of_ne_zero hp').2 <|
+    (h f₁ hf₁).2.trans_lt <| mul_lt_top hc (hf₁.memLp _).eLpNorm_lt_top
 
 lemma HasStrongType.hasBoundedStrongType (h : HasStrongType T p p' μ ν c) :
     HasBoundedStrongType T p p' μ ν c :=
