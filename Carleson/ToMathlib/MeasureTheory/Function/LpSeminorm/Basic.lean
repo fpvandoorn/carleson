@@ -151,7 +151,7 @@ variable {ε : Type*} [TopologicalSpace ε] [ENorm ε]
 
 lemma MemLp.eLpNormEssSup_lt_top {f : α → ε} (hu : MemLp f ⊤ μ) :
     eLpNormEssSup f μ < ⊤ :=
-  eLpNormEssSup_le_eLpNorm_top.trans_lt hu
+  (memLp_exponent_top hu.aestronglyMeasurable).1 hu
 
 end Lp
 
