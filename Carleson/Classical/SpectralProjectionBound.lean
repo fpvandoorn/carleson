@@ -19,19 +19,19 @@ lemma L2norm_sq_eq {T : ℝ} [hT : Fact (0 < T)] (f : Lp ℂ 2 <| @haarAddCircle
   rw [@norm_sq_eq_re_inner ℂ, @L2.inner_def (AddCircle T) ℂ ℂ _ _ _ _ _ f f, ← integral_re (L2.integrable_inner f f)]
   simp only [← norm_sq_eq_re_inner]
 
-lemma fourierCoeff_eq_innerProduct {T : ℝ} [hT : Fact (0 < T)] [h2 : Fact (1 ≤ 2)] {f : ↥(Lp ℂ 2 haarAddCircle)} {n : ℤ} :
-    AddCircle.fourierCoeff f n = ⟪@AddCircle.fourierLp T hT 2 h2 n, f⟫_ℂ := by
+lemma fourierCoeff_eq_innerProduct {T : ℝ} [hT : Fact (0 < T)] {f : ↥(Lp ℂ 2 haarAddCircle)} {n : ℤ} :
+    AddCircle.fourierCoeff f n = ⟪@AddCircle.fourierLp T hT 2 _ n, f⟫_ℂ := by
   rw [← AddCircle.coe_fourierBasis, ← AddCircle.fourierBasis_repr]
   exact HilbertBasis.repr_apply_apply AddCircle.fourierBasis f n
 
-lemma partialFourierSumL2_norm {T : ℝ} [hT : Fact (0 < T)] [h2 : Fact (1 ≤ (2 : ENNReal))] {f : ↥(Lp ℂ 2 haarAddCircle)} {N : ℕ} :
+lemma partialFourierSumL2_norm {T : ℝ} [hT : Fact (0 < T)] {f : ↥(Lp ℂ 2 haarAddCircle)} {N : ℕ} :
     ‖partialFourierSumLp 2 N f‖ ^ 2 = ∑ n ∈ Finset.Icc (-Int.ofNat N) N, ‖@AddCircle.fourierCoeff T hT _ _ _ f n‖ ^ 2 := by
   calc ‖partialFourierSumLp 2 N f‖ ^ 2
     _ = ‖partialFourierSumLp 2 N f‖ ^ (2 : ℝ) := by
       rw [← Real.rpow_natCast]; rfl
     _ = ‖AddCircle.fourierBasis.repr (partialFourierSumLp 2 N f)‖ ^ (2 : ℝ) := by
       rw [AddCircle.fourierBasis.repr.norm_map (partialFourierSumLp 2 N f)]
-    _ = ‖∑ n ∈ Finset.Icc (-Int.ofNat N) N, AddCircle.fourierCoeff f n • (AddCircle.fourierBasis.repr (@AddCircle.fourierLp T hT 2 h2 n))‖ ^ (2 : ℝ) := by
+    _ = ‖∑ n ∈ Finset.Icc (-Int.ofNat N) N, AddCircle.fourierCoeff f n • (AddCircle.fourierBasis.repr (@AddCircle.fourierLp T hT 2 _ n))‖ ^ (2 : ℝ) := by
       rw [partialFourierSumLp, map_sum]
       simp_rw [LinearMapClass.map_smul]
     _ = ∑ n ∈ Finset.Icc (-Int.ofNat N) N, ‖AddCircle.fourierCoeff f n‖ ^ (2 : ℝ) := by
