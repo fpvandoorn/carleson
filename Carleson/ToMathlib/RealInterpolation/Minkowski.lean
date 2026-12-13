@@ -862,24 +862,19 @@ section
 
 variable [TopologicalSpace E₁] [ContinuousENorm E₁] {f : α → E₁}
 
-lemma eLpNorm_eq_zero_of_eLpNorm_eq_zero (hp : p ≠ 0) :
-    eLpNorm f p μ = 0 → eLpNorm f q μ = 0 := by
-  intro h
+lemma eLpNorm_eq_zero_of_eLpNorm_eq_zero (hp : p ≠ 0) (h : eLpNorm f p μ = 0) :
+    eLpNorm f q μ = 0 := by
   have hf : AEStronglyMeasurable f μ := aestronglyMeasurable_of_eLpNorm_ne_top (h ▸ zero_ne_top)
-  by_cases hq : q = 0; · rw [hq, eLpNorm_exponent_zero hf]
-  rwa [← eLpNorm_enorm _ hf, eLpNorm_eq_zero_iff hq, ← eLpNorm_eq_zero_iff hp, eLpNorm_enorm _ hf]
+  rw [← eLpNorm_enorm _ hf] at h ⊢
+  exact eLpNorm_eq_zero_of_ae_zero ((eLpNorm_eq_zero_iff hp).mp h)
 
-lemma eLpNormEssSup_eq_zero_of_eLpNorm_eq_zero (hp : p ≠ 0) :
-  eLpNorm f p μ = 0 → eLpNormEssSup f μ = 0 := by
-  intro h
-  have hf : AEStronglyMeasurable f μ := aestronglyMeasurable_of_eLpNorm_ne_top (h ▸ zero_ne_top)
-  rw [← eLpNorm_exponent_top hf]
-  exact eLpNorm_eq_zero_of_eLpNorm_eq_zero hp h
+lemma eLpNormEssSup_eq_zero_of_eLpNorm_eq_zero (hp : p ≠ 0) (h : eLpNorm f p μ = 0) :
+    eLpNormEssSup f μ = 0 := by
+  simpa using eLpNormEssSup_le_eLpNorm_top.trans_eq (eLpNorm_eq_zero_of_eLpNorm_eq_zero hp h)
 
-lemma eLpNorm_eq_zero_of_eLpNormEssSup_eq_zero (hf : AEStronglyMeasurable f μ) :
-  eLpNormEssSup f μ = 0 → eLpNorm f p μ = 0 := by
-  rw [← eLpNorm_exponent_top hf]
-  exact fun a ↦ eLpNorm_eq_zero_of_eLpNorm_eq_zero top_ne_zero a
+lemma eLpNorm_eq_zero_of_eLpNormEssSup_eq_zero (hf : AEStronglyMeasurable f μ)
+    (h : eLpNormEssSup f μ = 0) : eLpNorm f p μ = 0 :=
+  eLpNorm_eq_zero_of_eLpNorm_eq_zero top_ne_zero ((eLpNorm_exponent_top hf).trans h)
 
 end
 
