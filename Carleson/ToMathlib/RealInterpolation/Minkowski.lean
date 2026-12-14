@@ -715,34 +715,23 @@ lemma estimate_trnc₁ {spf : ScaledPowerFunction} {j : Bool}
     · dsimp only [sel]
       rw [hspf]
       apply ζ_equality₆ (hp₀p₁ := hp₀p₁.ne) <;> assumption
-  have : 0 < (sel j q₀ q₁).toReal := by
+  have hq_pos : 0 < (sel j q₀ q₁).toReal := by
     apply toReal_pos _ hq'
     rcases j
     · exact hq₀.ne'
     · exact hq₁.ne'
-  have : 0 < (sel j p₀ p₁).toReal := by
+  have hp_pos : 0 < (sel j p₀ p₁).toReal := by
     apply toReal_pos _ hp'
     rcases j
     · exact hp₀.ne'
     · exact hp₁.ne'
   by_cases hf : AEStronglyMeasurable f μ; swap
-  · have hq_ne : q ≠ sel j q₀ q₁ := by
-      rcases lt_or_gt_of_ne hq₀q₁ with hq₀q₁' | hq₁q₀
-      · have hq_mem := interp_exp_between hq₀ hq₁ hq₀q₁' ht hq
-        cases j
-        · exact hq_mem.1.ne'
-        · exact hq_mem.2.ne
-      · have hq_mem := interp_exp_between hq₁ hq₀ hq₁q₀ (mem_sub_Ioo one_ne_top ht)
-          (switch_exponents ht hq)
-        cases j
-        · exact hq_mem.2.ne
-        · exact hq_mem.1.ne'
-    have hq_toReal_ne : q.toReal - (sel j q₀ q₁).toReal ≠ 0 := by
-      rw [sub_ne_zero, ne_eq, toReal_eq_toReal_iff' (interp_exp_ne_top hq₀q₁ ht hq) hq']
-      exact hq_ne
-    rw [eLpNorm_of_not_aestronglyMeasurable hf, top_rpow_of_pos p_toReal_pos,
-      top_rpow_of_pos (by positivity), mul_top (by simp [spf.hd.ne', spf.hd', hq_toReal_ne])]
-    exact le_top
+  · have hq_ne : ENNReal.ofReal |q.toReal - (sel j q₀ q₁).toReal|⁻¹ ≠ 0 := by
+      cases j
+      · exact (ofReal_inv_interp_sub_exp_pos₀ ht hq₀ hq₁ hq₀q₁ hq).ne'
+      · exact (ofReal_inv_interp_sub_exp_pos₁ ht hq₀ hq₁ hq₀q₁ hq).ne'
+    simp [eLpNorm_of_not_aestronglyMeasurable hf, p_toReal_pos, hp_pos, hq_pos,
+      hq_ne, spf.hd.ne', spf.hd']
   calc
   _ ≤ (spf.d ^ (q.toReal - (sel j q₀ q₁).toReal)) *
       ENNReal.ofReal |q.toReal - (sel j q₀ q₁).toReal|⁻¹ *
