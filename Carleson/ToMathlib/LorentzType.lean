@@ -105,6 +105,62 @@ def WeaklyContinuous [TopologicalSpace ε] [ENorm ε] [SupSet ε] [Preorder ε] 
   ∀ (_ : MemLorentz f p 1 μ) (G : Set α'),
     eLpNorm (T f) 1 (ν.restrict G) ≤ Filter.limsup (fun n ↦ eLpNorm (T ⇑(fs n)) 1 (ν.restrict G)) Filter.atTop
 
+variable {t : ℝ≥0∞} in
+lemma distribution_indicator_add_of_support_subset {ε} [TopologicalSpace ε] [ESeminormedAddMonoid ε]
+  (enorm_add : ∀ a b : ε, ‖a + b‖ₑ = ‖a‖ₑ + ‖b‖ₑ) --TODO: new type class for this property?
+  {f : α → ε} {c : ε} (hc : ‖c‖ₑ ≠ ⊤) {s : Set α}
+  (hfs : Function.support f ⊆ s) :
+    distribution (f + s.indicator (Function.const α c)) t μ = if t < ‖c‖ₑ then μ s else distribution f (t - ‖c‖ₑ) μ := by
+  unfold distribution
+  split_ifs with ht
+  · congr 1 with x
+    simp only [Pi.add_apply, mem_ofPred_eq]
+    constructor
+    · intro h
+      contrapose! h
+      have : x ∉ support f := fun a ↦ h (hfs a)
+      simp_all
+    · intro h
+      rw [enorm_add, add_comm]
+      exact lt_add_of_lt_of_nonneg (by simpa [h]) zero_le
+  · push Not at ht
+    congr 1 with x
+    simp only [Pi.add_apply, mem_ofPred_eq]
+    rw [enorm_add, ENNReal.sub_lt_iff_lt_right hc ht]
+    constructor
+    · intro h
+      apply h.trans_le
+      gcongr
+      unfold indicator
+      split_ifs <;> simp
+    · intro h
+      apply h.trans_le
+      gcongr
+      unfold indicator
+      split_ifs with hxs
+      · simp
+      exfalso
+      have : x ∉ support f := by exact fun a ↦ hxs (hfs a)
+      simp only [mem_support, ne_eq, not_not] at this
+      rw [this, enorm_zero, zero_add] at h
+      exact (lt_self_iff_false _).mp (h.trans_le ht)
+
+variable {t : ℝ≥0∞} in
+/- ENNReal version of the previous lemma -/
+lemma distribution_indicator_add_of_support_subset_ennreal {f : α → ℝ≥0∞} {c : ℝ≥0∞} (hc : c ≠ ⊤)
+  {s : Set α} (hfs : Function.support f ⊆ s) :
+    distribution (f + s.indicator (Function.const α c)) t μ
+      = if t < c then μ s else distribution f (t - c) μ := by
+  convert! distribution_indicator_add_of_support_subset (by simp) (by simpa) hfs
+
+variable {t : ℝ≥0∞} in
+/- NNReal version of the previous lemma -/
+lemma distribution_indicator_add_of_support_subset_nnreal {f : α → ℝ≥0} {c : ℝ≥0}
+  {s : Set α} (hfs : Function.support f ⊆ s) :
+    distribution (f + s.indicator (Function.const α c)) t μ
+      = if t < c then μ s else distribution f (t - c) μ := by
+  convert! distribution_indicator_add_of_support_subset (by simp) (by simp) hfs
+
 theorem HasRestrictedWeakType.hasRestrictedWeakType'_nnreal
     [TopologicalSpace ε'] [ENormedAddCommMonoid ε']
     {c : ℝ≥0} (c_pos : 0 < c) {T : (α → ℝ≥0) → α' → ε'} (p_ne_top : p ≠ ⊤) (q_ne_top : q ≠ ⊤)

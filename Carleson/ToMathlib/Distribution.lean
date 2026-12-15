@@ -405,59 +405,6 @@ lemma distribution_mul {f : α → ℝ≥0∞}
   congr with x
   simp [ENNReal.div_eq_inv_mul]
 
-lemma distribution_indicator_add_of_support_subset {ε} [TopologicalSpace ε] [ESeminormedAddMonoid ε]
-  (enorm_add : ∀ a b : ε, ‖a + b‖ₑ = ‖a‖ₑ + ‖b‖ₑ) --TODO: new type class for this property?
-  {f : α → ε} {c : ε} (hc : ‖c‖ₑ ≠ ⊤) {s : Set α}
-  (hfs : Function.support f ⊆ s) :
-    distribution (f + s.indicator (Function.const α c)) t μ = if t < ‖c‖ₑ then μ s else distribution f (t - ‖c‖ₑ) μ := by
-  unfold distribution
-  split_ifs with ht
-  · congr 1 with x
-    simp only [Pi.add_apply, mem_ofPred_eq]
-    constructor
-    · intro h
-      contrapose! h
-      have : x ∉ support f := fun a ↦ h (hfs a)
-      simp_all
-    · intro h
-      rw [enorm_add, add_comm]
-      exact lt_add_of_lt_of_nonneg (by simpa [h]) zero_le
-  · push Not at ht
-    congr 1 with x
-    simp only [Pi.add_apply, mem_ofPred_eq]
-    rw [enorm_add, ENNReal.sub_lt_iff_lt_right hc ht]
-    constructor
-    · intro h
-      apply h.trans_le
-      gcongr
-      unfold indicator
-      split_ifs <;> simp
-    · intro h
-      apply h.trans_le
-      gcongr
-      unfold indicator
-      split_ifs with hxs
-      · simp
-      exfalso
-      have : x ∉ support f := by exact fun a ↦ hxs (hfs a)
-      simp only [mem_support, ne_eq, not_not] at this
-      rw [this, enorm_zero, zero_add] at h
-      exact (lt_self_iff_false _).mp (h.trans_le ht)
-
-/- ENNReal version of the previous lemma -/
-lemma distribution_indicator_add_of_support_subset_ennreal {f : α → ℝ≥0∞} {c : ℝ≥0∞} (hc : c ≠ ⊤)
-  {s : Set α} (hfs : Function.support f ⊆ s) :
-    distribution (f + s.indicator (Function.const α c)) t μ
-      = if t < c then μ s else distribution f (t - c) μ := by
-  convert! distribution_indicator_add_of_support_subset (by simp) (by simpa) hfs
-
-/- NNReal version of the previous lemma -/
-lemma distribution_indicator_add_of_support_subset_nnreal {f : α → ℝ≥0} {c : ℝ≥0}
-  {s : Set α} (hfs : Function.support f ⊆ s) :
-    distribution (f + s.indicator (Function.const α c)) t μ
-      = if t < c then μ s else distribution f (t - c) μ := by
-  convert! distribution_indicator_add_of_support_subset (by simp) (by simp) hfs
-
 lemma distribution_eq_distribution_prod {ε}
   [ENorm ε] {f : α → ε} {t : ℝ≥0∞}
   {β : Type*} {m' : MeasurableSpace β} {ν : Measure β} [IsProbabilityMeasure ν] :
@@ -477,31 +424,6 @@ lemma distribution_le_mul_pow_eLpNorm_enorm {ε' : Type*} [TopologicalSpace ε']
   unfold distribution
   gcongr with x
   grind
-
-/-- The constant used in `C_distribution_le_of_eLpNorm_le`. -/
-def C_distribution_le_of_eLpNorm_le (δ ε p : NNReal) : NNReal := δ * ε ^ p.toReal⁻¹
-
-lemma C_distribution_le_of_eLpNorm_le_pos {δ ε p : NNReal} (δpos : 0 < δ) (εpos : 0 < ε) :
-    0 < C_distribution_le_of_eLpNorm_le δ ε p := by
-  -- TODO: `positivity` proves this on current mathlib -- fix after the bump!
-  exact mul_pos δpos (NNReal.rpow_pos εpos)
-
-lemma distribution_le_of_eLpNorm_le {ε' : Type*} [TopologicalSpace ε'] [ContinuousENorm ε']
-  {δ ε p : NNReal} (δpos : 0 < δ) (p_pos : 0 < p) {f : α → ε'}
-  (hf : eLpNorm f p μ ≤ C_distribution_le_of_eLpNorm_le δ ε p) :
-    distribution f δ μ ≤ ε := by
-  apply (distribution_le_mul_pow_eLpNorm_enorm (p := p) (by simp [p_pos.ne']) (by simp)
-    (by simp [δpos.ne']) (by simp)).trans
-  calc _
-    _ ≤ (↑δ)⁻¹ ^ p.toReal * ENNReal.ofNNReal (C_distribution_le_of_eLpNorm_le δ ε p) ^ p.toReal := by
-      simp only [ENNReal.coe_toReal]
-      gcongr
-    _ ≤ ε := by
-      unfold C_distribution_le_of_eLpNorm_le
-      push_cast
-      rw [← ENNReal.mul_rpow_of_nonneg _ _ (by simp), ← mul_assoc,
-        ENNReal.inv_mul_cancel (by simp [δpos.ne']) (by simp), one_mul,
-        ENNReal.coe_rpow_of_nonneg _ (by simp), ENNReal.rpow_inv_rpow (by simp [p_pos.ne'])]
 
 end distribution
 

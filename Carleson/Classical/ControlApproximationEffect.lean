@@ -74,6 +74,32 @@ lemma rcarleson'_restrict {p : ℝ≥0} (hp : p ∈ Set.Ioo 1 2) {f : ℝ → �
 
 end TwoPiPos
 
+/-- The constant used in `C_distribution_le_of_eLpNorm_le`. -/
+def C_distribution_le_of_eLpNorm_le (δ ε p : NNReal) : NNReal := δ * ε ^ p.toReal⁻¹
+
+lemma C_distribution_le_of_eLpNorm_le_pos {δ ε p : NNReal} (δpos : 0 < δ) (εpos : 0 < ε) :
+    0 < C_distribution_le_of_eLpNorm_le δ ε p := by
+  -- TODO: `positivity` proves this on current mathlib -- fix after the bump!
+  exact mul_pos δpos (NNReal.rpow_pos εpos)
+
+variable {α : Type*} {m : MeasurableSpace α} {μ : Measure α} in
+lemma distribution_le_of_eLpNorm_le {ε' : Type*} [TopologicalSpace ε'] [ContinuousENorm ε']
+  {δ ε p : NNReal} (δpos : 0 < δ) (p_pos : 0 < p) {f : α → ε'}
+  (hf : eLpNorm f p μ ≤ C_distribution_le_of_eLpNorm_le δ ε p) :
+    distribution f δ μ ≤ ε := by
+  apply (distribution_le_mul_pow_eLpNorm_enorm (p := p) (by simp [p_pos.ne']) (by simp)
+    (by simp [δpos.ne']) (by simp)).trans
+  calc _
+    _ ≤ (↑δ)⁻¹ ^ p.toReal * ENNReal.ofNNReal (C_distribution_le_of_eLpNorm_le δ ε p) ^ p.toReal := by
+      simp only [ENNReal.coe_toReal]
+      gcongr
+    _ ≤ ε := by
+      unfold C_distribution_le_of_eLpNorm_le
+      push_cast
+      rw [← ENNReal.mul_rpow_of_nonneg _ _ (by simp), ← mul_assoc,
+        ENNReal.inv_mul_cancel (by simp [δpos.ne']) (by simp), one_mul,
+        ENNReal.coe_rpow_of_nonneg _ (by simp), ENNReal.rpow_inv_rpow (by simp [p_pos.ne'])]
+
 /-- The constant used in `C_distribution_carlesonOperatorReal_le`. -/
 def C_distribution_carlesonOperatorReal_le (δ ε p : ℝ≥0) : ℝ≥0 :=
   (2 * (C_carleson_hasStrongType 4 p))⁻¹ * C_distribution_le_of_eLpNorm_le δ ε p
