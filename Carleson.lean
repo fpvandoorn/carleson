@@ -64,7 +64,6 @@ public import Carleson.ToMathlib.BoundedFiniteSupport
 public import Carleson.ToMathlib.CoveredByBalls
 public import Carleson.ToMathlib.Data.ENNReal
 public import Carleson.ToMathlib.Data.NNReal
-public import Carleson.ToMathlib.Distribution
 public import Carleson.ToMathlib.ENorm
 public import Carleson.ToMathlib.HardyLittlewood
 public import Carleson.ToMathlib.HasType
@@ -72,6 +71,10 @@ public import Carleson.ToMathlib.IntegralBallContinuity
 public import Carleson.ToMathlib.LorentzType
 public import Carleson.ToMathlib.MeasureTheory.Constructions.BorelSpace.Metric
 public import Carleson.ToMathlib.MeasureTheory.Function.AEEqFun
+public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.Basic
+public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.ChebyshevMarkov
+public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.Continuity
+public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.Defs
 public import Carleson.ToMathlib.MeasureTheory.Function.L1Integrable
 public import Carleson.ToMathlib.MeasureTheory.Function.LocallyIntegrable
 public import Carleson.ToMathlib.MeasureTheory.Function.LorentzSeminorm.Basic

@@ -5,7 +5,7 @@ Authors: Kalle Kytölä
 -/
 module
 
-public import Carleson.ToMathlib.Distribution
+public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.Basic
 public import Carleson.ToMathlib.MeasureTheory.Function.SimpleFunc
 public import Carleson.ToMathlib.MeasureTheory.Measure.AEMeasurable
 public import Mathlib.MeasureTheory.Integral.Layercake

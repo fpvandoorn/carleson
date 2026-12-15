@@ -2,7 +2,8 @@ module
 
 public import Carleson.ToMathlib.RealInterpolation.InterpolatedExponents
 public import Carleson.ToMathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Carleson.ToMathlib.Distribution
+public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.Basic
+public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.ChebyshevMarkov
 public import Carleson.ToMathlib.MeasureTheory.Measure.NNReal
 public import Carleson.ToMathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals

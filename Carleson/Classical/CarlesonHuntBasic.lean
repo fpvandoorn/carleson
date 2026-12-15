@@ -1,7 +1,7 @@
 module
 
 public import Carleson.Classical.Helper
-public import Carleson.ToMathlib.Distribution
+public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.Defs
 
 public section
 

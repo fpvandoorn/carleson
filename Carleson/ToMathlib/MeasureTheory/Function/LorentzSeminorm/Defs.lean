@@ -1,8 +1,12 @@
 module
 
-public import Carleson.ToMathlib.Distribution
+public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.Basic
+public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.Continuity
 public import Carleson.ToMathlib.MeasureTheory.Function.LpNorm.Misc
+public import Carleson.ToMathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 public import Carleson.ToMathlib.Topology.ContinuousOn
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 
 -- Upstreaming status: mostly ready but things should be more closely aligned with mathlib Lp spaces
 
