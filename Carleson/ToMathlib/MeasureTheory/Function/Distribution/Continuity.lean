@@ -14,8 +14,8 @@ The distribution function `t ↦ distribution f t μ` is right-continuous
 As `t → ∞`, the distribution function tends to the measure of `{x | ‖f x‖ₑ = ∞}`, provided it is
 finite at some finite threshold (`tendsto_distribution_nhdsLT_top`,
 `tendsto_distribution_nnreal_atTop`). Since
-`distribution f ∞ μ = 0`, it is left-continuous at `∞` if and only if `‖f‖ₑ < ∞` almost everywhere
-(`continuousWithinAt_distribution_top_iff`).
+`distribution f ∞ μ = 0`, it is continuous at `∞` if and only if `‖f‖ₑ < ∞` almost everywhere
+(`continuousAt_distribution_top_iff`).
 
 Both limits are instances of continuity of measures along one-sided neighborhoods
 (`tendsto_measure_biUnion_gt`, `tendsto_measure_biInter_lt`).
@@ -67,13 +67,14 @@ lemma tendsto_distribution_nnreal_atTop (hf : AEStronglyMeasurable f μ)
     (tendsto_nhdsWithin_iff.mpr
       ⟨tendsto_coe_nhds_top.mpr tendsto_id, .of_forall fun _ ↦ coe_lt_top⟩)
 
-/-- Since `distribution f ∞ μ = 0`, the distribution function is left-continuous at `∞` if and only
+/-- Since `distribution f ∞ μ = 0`, the distribution function is continuous at `∞` if and only
 if `‖f‖ₑ < ∞` almost everywhere (provided it is finite at some `t < ∞`). -/
-lemma continuousWithinAt_distribution_top_iff (hf : AEStronglyMeasurable f μ)
+lemma continuousAt_distribution_top_iff (hf : AEStronglyMeasurable f μ)
     (h : ∃ t ≠ ∞, distribution f t μ ≠ ∞) :
-    ContinuousWithinAt (distribution f · μ) (Iio ∞) ∞ ↔ ∀ᵐ x ∂μ, ‖f x‖ₑ ≠ ∞ := by
+    ContinuousAt (distribution f · μ) ∞ ↔ ∀ᵐ x ∂μ, ‖f x‖ₑ ≠ ∞ := by
   have : (𝓝[<] (∞ : ℝ≥0∞)).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, zero_lt_top⟩
-  rw [ContinuousWithinAt, distribution_top, ae_iff]
+  rw [← continuousWithinAt_univ, ← Iic_top, ← continuousWithinAt_Iio_iff_Iic, ContinuousWithinAt,
+    distribution_top, ae_iff]
   simp only [ne_eq, not_not]
   exact ⟨fun h' ↦ tendsto_nhds_unique (tendsto_distribution_nhdsLT_top hf h) h',
     fun h' ↦ h' ▸ tendsto_distribution_nhdsLT_top hf h⟩
