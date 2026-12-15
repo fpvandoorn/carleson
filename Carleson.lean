@@ -64,6 +64,7 @@ public import Carleson.ToMathlib.BoundedFiniteSupport
 public import Carleson.ToMathlib.CoveredByBalls
 public import Carleson.ToMathlib.Data.ENNReal
 public import Carleson.ToMathlib.Data.NNReal
+public import Carleson.ToMathlib.Data.Set.Lattice.Order
 public import Carleson.ToMathlib.ENorm
 public import Carleson.ToMathlib.HardyLittlewood
 public import Carleson.ToMathlib.HasType
@@ -100,6 +101,7 @@ public import Carleson.ToMathlib.MeasureTheory.Integral.MeanInequalities
 public import Carleson.ToMathlib.MeasureTheory.Integral.Misc
 public import Carleson.ToMathlib.MeasureTheory.Integral.Periodic
 public import Carleson.ToMathlib.MeasureTheory.Measure.AEMeasurable
+public import Carleson.ToMathlib.MeasureTheory.Measure.Continuity
 public import Carleson.ToMathlib.MeasureTheory.Measure.Haar.Unique
 public import Carleson.ToMathlib.MeasureTheory.Measure.IsDoubling
 public import Carleson.ToMathlib.MeasureTheory.Measure.NNReal
