@@ -75,6 +75,7 @@ public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.Basic
 public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.ChebyshevMarkov
 public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.Continuity
 public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.Defs
+public import Carleson.ToMathlib.MeasureTheory.Function.EssSup
 public import Carleson.ToMathlib.MeasureTheory.Function.L1Integrable
 public import Carleson.ToMathlib.MeasureTheory.Function.LocallyIntegrable
 public import Carleson.ToMathlib.MeasureTheory.Function.LorentzSeminorm.Basic

@@ -2,6 +2,7 @@ module
 
 public import Carleson.ToMathlib.ENorm
 public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.Defs
+public import Carleson.ToMathlib.MeasureTheory.Function.EssSup
 public import Carleson.ToMathlib.MeasureTheory.OuterMeasure.AE
 public import Mathlib.Analysis.Normed.Operator.Bilinear
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
@@ -69,16 +70,8 @@ lemma distribution_toReal_eq {f : α → ℝ≥0∞} (hf : ∀ᵐ x ∂μ, f x �
 
 lemma distribution_eq_zero_iff {ε} [TopologicalSpace ε] [ESeminormedAddMonoid ε] {f : α → ε} :
     distribution f t μ = 0 ↔ eLpNormEssSup f μ ≤ t := by
-  rw [distribution, eLpNormEssSup]
-  rw [← compl_compl {x | t < ‖f x‖ₑ}, ← mem_ae_iff, compl_def]
-  simp only [mem_ofPred_eq, not_lt]
-  constructor
-  · intro h
-    apply essSup_le_of_ae_le _
-    filter_upwards [h] using by simp
-  · rw [essSup]
-    intro h
-    filter_upwards [ENNReal.eventually_le_limsup ..] with x hx using hx.trans h
+  rw [eLpNormEssSup, essSup_le_iff, ae_iff, distribution]
+  simp
 
 lemma distribution_eLpNormEssSup : distribution f (eLpNormEssSup f μ) μ = 0 :=
   meas_essSup_lt
