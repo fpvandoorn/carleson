@@ -394,6 +394,34 @@ lemma estimate_distribution_subadditiveTrunc {f : α → ε₁} {T : (α → ε�
   nth_rw 1 [← trunc_add_truncCompl (f := f) (t := a)]
   exact h a ha
 
+/-! ### Layer cake formulas with integrals over `Ioi (0 : ℝ)` -/
+
+lemma lintegral_norm_pow_eq_distribution [TopologicalSpace E] [ContinuousENorm E] {g : α' → E}
+    (hg : AEStronglyMeasurable g ν) {p : ℝ} (hp : 0 < p) :
+    ∫⁻ x, ‖g x‖ₑ ^ p ∂ν =
+    ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (p * t ^ (p - 1)) * distribution g (.ofReal t) ν := by
+  rw [lintegral_enorm_rpow_eq_lintegral_distribution hg hp,
+    ← lintegral_const_mul' _ _ ofReal_ne_top, lintegral_ennreal_eq_lintegral_Ioi_ofReal]
+  refine setLIntegral_congr_fun measurableSet_Ioi fun t ht ↦ ?_
+  rw [ofReal_mul hp.le, ← ofReal_rpow_of_pos ht]
+  ring
+
+/-- The layer cake formula for `eLpNorm`, with an integral over `Ioi (0 : ℝ)`. -/
+lemma eLpNorm_eq_distribution [TopologicalSpace E] [ContinuousENorm E] {g : α' → E}
+    (hg : AEStronglyMeasurable g ν) {p : ℝ} (hp : 0 < p) :
+    eLpNorm g (.ofReal p) ν =
+    (ENNReal.ofReal p * ∫⁻ t in Ioi (0 : ℝ), distribution g (.ofReal t) ν *
+        ENNReal.ofReal (t ^ (p - 1))) ^ p⁻¹ := by
+  unfold eLpNorm
+  split_ifs with sgn_p sz_p
+  · exact False.elim (not_le_of_gt hp (ofReal_eq_zero.mp sgn_p))
+  · exact False.elim (coe_ne_top sz_p)
+  · unfold eLpNorm'
+    rw [toReal_ofReal hp.le, one_div]
+    congr 1
+    rw [← lintegral_const_mul' _ _ (by finiteness), lintegral_norm_pow_eq_distribution hg hp]
+    congr 1 with x; rw [ofReal_mul] <;> [ring; positivity]
+
 lemma rewrite_norm_func {q : ℝ} {g : α' → E} [TopologicalSpace E] [ContinuousENorm E]
     (hq : 0 < q) {A : ℝ≥0} (hA : 0 < A) (hg : AEStronglyMeasurable g ν) :
     ∫⁻ x, ‖g x‖ₑ ^ q ∂ν =

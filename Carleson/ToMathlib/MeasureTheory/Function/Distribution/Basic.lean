@@ -47,6 +47,10 @@ variable [ENorm ε] [ENorm ε'] [ENorm ε₁] [ENorm ε₂] {f g : α → ε} {g
 lemma distribution_measure_zero : distribution f t (0 : Measure α) = 0 := by
   simp [distribution]
 
+lemma distribution_const {a : ε} :
+    distribution (fun _ : α ↦ a) t μ = (Iio ‖a‖ₑ).indicator (fun _ ↦ μ univ) t := by
+  by_cases ht : t < ‖a‖ₑ <;> simp [distribution, ht]
+
 /-! ### Monotonicity and congruence -/
 
 @[gcongr only]
@@ -246,22 +250,6 @@ lemma distribution_indicator_const {s : Set α} {a : ε} :
     distribution (s.indicator fun _ ↦ a) t μ = (Iio ‖a‖ₑ).indicator (fun _ ↦ μ s) t := by
   rw [distribution_indicator_eq]
   by_cases ht : t < ‖a‖ₑ <;> simp [ht]
-
-end ESeminormedAddMonoid
-
-section ENorm
-
-variable [ENorm ε]
-
-lemma distribution_const {a : ε} :
-    distribution (fun _ : α ↦ a) t μ = (Iio ‖a‖ₑ).indicator (fun _ ↦ μ univ) t := by
-  by_cases ht : t < ‖a‖ₑ <;> simp [distribution, ht]
-
-end ENorm
-
-section ESeminormedAddMonoid
-
-variable [TopologicalSpace ε] [ESeminormedAddMonoid ε] {f g : α → ε}
 
 lemma distribution_indicator_setOf_lt_enorm :
     distribution ({x | t < ‖f x‖ₑ}.indicator f) s μ
