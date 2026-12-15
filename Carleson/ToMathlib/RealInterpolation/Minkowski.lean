@@ -834,10 +834,7 @@ lemma weaktype_estimate_top {C : ℝ≥0} {p : ℝ≥0∞} {q : ℝ≥0∞}
     distribution (T f) t ν = 0 := by
   have wt_est := (hT f hf).2
   rw [hq', wnorm_top (hT f hf).1] at wt_est
-  apply nonpos_iff_eq_zero.mp
-  calc
-  _ ≤ distribution (T f) (eLpNormEssSup (T f) ν) ν := distribution_mono_right (le_trans wt_est ht)
-  _ = _ := meas_essSup_lt
+  exact distribution_eq_zero_iff.mpr (wt_est.trans ht)
 
 end
 
@@ -917,8 +914,8 @@ lemma weaktype_estimate_trunc_top_top {a : ℝ≥0∞} {C₁ : ℝ≥0}
   have obs : MemLp (trunc f (t / C₁)) p₁ μ := trunc_Lp_Lq_higher ⟨hp, hp₁p⟩ hf (by finiteness)
   have wt_est := (h₁T (trunc f (t / C₁)) obs).2
   rw [hq₁, wnorm_top (h₁T _ obs).1, hp₁, eLpNorm_exponent_top obs.aestronglyMeasurable] at wt_est
-  apply nonpos_iff_eq_zero.mp
-  have ineq : eLpNormEssSup (T' (trunc f (t / C₁))) ν ≤ t := calc
+  rw [distribution_eq_zero_iff]
+  calc
     _ ≤ C₁ * eLpNormEssSup (trunc f (t / C₁)) μ := wt_est
     _ ≤ C₁ * (max 0 (t / C₁)) := by
       gcongr
@@ -926,10 +923,6 @@ lemma weaktype_estimate_trunc_top_top {a : ℝ≥0∞} {C₁ : ℝ≥0}
     _ ≤ _ := by
       rw [max_eq_right zero_le,
         ENNReal.mul_div_cancel (ENNReal.coe_ne_zero.mpr hC₁.ne') (by finiteness)]
-  calc
-  _ ≤ distribution (T' (trunc f (t / C₁))) (eLpNormEssSup (T' (trunc f (t / C₁))) ν) ν :=
-      distribution_mono_right ineq
-  _ = 0 := distribution_eLpNormEssSup
 
 lemma weaktype_estimate_truncCompl_top {C₀ : ℝ≥0} (hC₀ : 0 < C₀) {p p₀ q₀ : ℝ≥0∞}
     (hp₀ : 0 < p₀) (hq₀ : q₀ = ⊤) (hp₀p : p₀ < p) (hp : p ≠ ⊤) {f : α → E₁'} (hf : MemLp f p μ)
@@ -946,8 +939,7 @@ lemma weaktype_estimate_truncCompl_top {C₀ : ℝ≥0} (hC₀ : 0 < C₀) {p p�
       exact eLpNorm_trnc_est.trans_eq (eLpNorm_exponent_top hf.aestronglyMeasurable)
     have obs : eLpNorm (T' (trnc ⊥ f a)) ⊤ ν = 0 :=
       weaktype_aux₀ p₀ ⊤ (hq₀ ▸ zero_lt_top) zero_lt_top h₀T hf.aestronglyMeasurable.truncCompl this
-    exact nonpos_iff_eq_zero.mp ((distribution_mono_right
-      ((eLpNormEssSup_le_eLpNorm_top.trans_eq obs).trans zero_le)).trans_eq meas_eLpNormEssSup_lt)
+    exact distribution_eq_zero_iff.mpr ((eLpNormEssSup_le_eLpNorm_top.trans_eq obs).trans zero_le)
   · have p_pos : 0 < p := hp₀.trans hp₀p
     have snorm_p_pos : eLpNorm f p μ ≠ 0 := by
       intro snorm_0
@@ -982,11 +974,7 @@ lemma weaktype_estimate_truncCompl_top {C₀ : ℝ≥0} (hC₀ : 0 < C₀) {p p�
         nth_rw 2 [← one_mul (t ^ p₀.toReal)]
         rw [hdeq, ENNReal.rpow_inv_rpow, ENNReal.mul_inv_cancel (by positivity) (by finiteness)]
         exact toReal_ne_zero.mpr ⟨hp₀.ne', by finiteness⟩
-    apply nonpos_iff_eq_zero.mp
-    calc
-    _ ≤ distribution (T' (truncCompl f a)) (eLpNormEssSup (T' (truncCompl f a)) ν) ν :=
-      distribution_mono_right snorm_est
-    _ = _ := meas_eLpNormEssSup_lt
+    exact distribution_eq_zero_iff.mpr snorm_est
 
 -- NB. The assumptions `hd` is necessary: if `t ≠ ∞` and `f` has eLpNorm 0, then `d = 0` as well
 -- (since p.toReal and p₁.toReal are positive), hence `a = ∞`
@@ -1044,10 +1032,7 @@ lemma weaktype_estimate_trunc_top {C₁ : ℝ≥0} (hC₁ : 0 < C₁) {p p₁ q�
         nth_rw 2 [← one_mul (t ^ p₁.toReal)]
         congr
         rw [hdeq, ENNReal.rpow_inv_rpow hp₁'  _, ENNReal.mul_inv_cancel term_pos.ne' (by finiteness)]
-  apply nonpos_iff_eq_zero.mp
-  calc
-  _ ≤ distribution (T' (trunc f a)) (eLpNormEssSup (T' (trunc f a)) ν) ν := by gcongr
-  _ = _ := meas_eLpNormEssSup_lt
+  exact distribution_eq_zero_iff.mpr snorm_est
 
 end MeasureTheory
 

@@ -245,7 +245,7 @@ lemma wnorm_const_smul_le (hp : p ≠ 0) {f : α → ε'} (hf : AEStronglyMeasur
     wnorm_eq_iSup_mul_distribution_rpow hf hp ptop, iSup_le_iff]
   by_cases k_zero : k = 0
   · simp [distribution, k_zero, toReal_pos hp ptop]
-  simp only [distribution_smul_left k_zero]
+  simp only [distribution_const_smul (c := k) (.inl (by simpa)) (.inl (by simp))]
   intro t
   rw [ENNReal.mul_iSup]
   have : t * distribution f (t / ‖k‖ₑ) μ ^ p.toReal⁻¹ =
@@ -269,7 +269,7 @@ lemma wnorm_const_smul_le' [IsBoundedSMul 𝕜 E] (hp : p ≠ 0) {f : α → E}
     wnorm_eq_iSup_mul_distribution_rpow hf hp ptop, iSup_le_iff]
   by_cases k_zero : k = 0
   · simp [distribution, k_zero, toReal_pos hp ptop]
-  simp only [distribution_smul_left' k_zero]
+  simp only [distribution_const_smul (c := k) (.inl (by simpa)) (.inl (by simp))]
   intro t
   rw [ENNReal.mul_iSup]
   have knorm_ne_zero : ‖k‖₊ ≠ 0 := nnnorm_ne_zero_iff.mpr k_zero

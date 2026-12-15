@@ -74,27 +74,28 @@ lemma rcarleson'_restrict {p : ℝ≥0} (hp : p ∈ Set.Ioo 1 2) {f : ℝ → �
 
 end TwoPiPos
 
-/-- The constant used in `C_distribution_le_of_eLpNorm_le`. -/
-def C_distribution_le_of_eLpNorm_le (δ ε p : NNReal) : NNReal := δ * ε ^ p.toReal⁻¹
+/-- The constant used in `distribution_le_of_eLpNorm_le`. -/
+def C_distribution_le_of_eLpNorm_le (δ ε p : ℝ≥0) : ℝ≥0 := δ * ε ^ p.toReal⁻¹
 
-lemma C_distribution_le_of_eLpNorm_le_pos {δ ε p : NNReal} (δpos : 0 < δ) (εpos : 0 < ε) :
+lemma C_distribution_le_of_eLpNorm_le_pos {δ ε p : ℝ≥0} (δpos : 0 < δ) (εpos : 0 < ε) :
     0 < C_distribution_le_of_eLpNorm_le δ ε p := by
   -- TODO: `positivity` proves this on current mathlib -- fix after the bump!
   exact mul_pos δpos (NNReal.rpow_pos εpos)
 
-variable {α : Type*} {m : MeasurableSpace α} {μ : Measure α} in
-lemma distribution_le_of_eLpNorm_le {ε' : Type*} [TopologicalSpace ε'] [ContinuousENorm ε']
-  {δ ε p : NNReal} (δpos : 0 < δ) (p_pos : 0 < p) {f : α → ε'}
-  (hf : eLpNorm f p μ ≤ C_distribution_le_of_eLpNorm_le δ ε p) :
+lemma distribution_le_of_eLpNorm_le {α ε' : Type*} {m : MeasurableSpace α} {μ : Measure α}
+    [TopologicalSpace ε'] [ContinuousENorm ε']
+    {δ ε p : ℝ≥0} (δpos : 0 < δ) (p_pos : 0 < p) {f : α → ε'}
+    (hf : eLpNorm f p μ ≤ C_distribution_le_of_eLpNorm_le δ ε p) :
     distribution f δ μ ≤ ε := by
   apply (distribution_le_mul_pow_eLpNorm_enorm (p := p) (by simp [p_pos.ne']) (by simp)
     (by simp [δpos.ne']) (by simp)).trans
   calc _
-    _ ≤ (↑δ)⁻¹ ^ p.toReal * ENNReal.ofNNReal (C_distribution_le_of_eLpNorm_le δ ε p) ^ p.toReal := by
+    _ ≤ (↑δ)⁻¹ ^ p.toReal *
+        ENNReal.ofNNReal (C_distribution_le_of_eLpNorm_le δ ε p) ^ p.toReal := by
       simp only [ENNReal.coe_toReal]
       gcongr
     _ ≤ ε := by
-      unfold C_distribution_le_of_eLpNorm_le
+      rw [C_distribution_le_of_eLpNorm_le]
       push_cast
       rw [← ENNReal.mul_rpow_of_nonneg _ _ (by simp), ← mul_assoc,
         ENNReal.inv_mul_cancel (by simp [δpos.ne']) (by simp), one_mul,
@@ -166,7 +167,7 @@ lemma control_approximation_effect {δ ε : ℝ≥0} (δpos : 0 < δ)
     distribution (fun x ↦ ⨆ N, ‖S_ N g x‖ₑ) δ (volume.restrict (Set.Ioc 0 (2 * π))) ≤ ε := by
   calc _
     _ ≤ distribution (operatorBound g) δ (volume.restrict (Set.Ioc 0 (2 * π))) := by
-      apply distribution_mono_left
+      apply distribution_mono_enorm_ae
       rw [ae_restrict_iff' (measurableSet_Ioc)]
       filter_upwards with x hx
       simp only [enorm_eq_self, iSup_le_iff]
@@ -182,7 +183,8 @@ lemma control_approximation_effect {δ ε : ℝ≥0} (δpos : 0 < δ)
       apply distribution_add_le
     _ ≤ ε + 0 := by
       gcongr
-      · rw [← distribution_mul (by left; exact ENNReal.ofReal_ne_top) (by left; simp [Real.pi_pos])]
+      · rw [distribution_div_const (by left; exact ENNReal.ofReal_ne_top)
+          (by left; simp [Real.pi_pos])]
         calc _
           _ ≤ distribution (T g) (ENNReal.ofReal (2 * π) * (↑δ / 2) / 2) (volume.restrict (Set.Ioc 0 (2 * π)))
                 + distribution (T (conj ∘ g)) (ENNReal.ofReal (2 * π) * (↑δ / 2) / 2) (volume.restrict (Set.Ioc 0 (2 * π))) := by
@@ -215,9 +217,9 @@ lemma control_approximation_effect {δ ε : ℝ≥0} (δpos : 0 < δ)
               apply distribution_carlesonOperatorReal_le (by positivity) hp conj_g_periodic
               exact conj_g_bound.trans C_control_approximation_effect_le
           _ = ε := by simp
-      · rw [← distribution_mul (by simp) (by simp)]
+      · rw [distribution_div_const (by simp) (by simp)]
         simp only [nonpos_iff_eq_zero]
-        rw [Function.const_def, distribution_const, Set.indicator_of_notMem]
+        rw [distribution_const, Set.indicator_of_notMem]
         simp only [enorm_eq_self, Set.mem_Iio, not_lt]
         have hp' : (1 : ENNReal) ≤ p := by simp [hp.1.le]
         apply (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp' g_measurable.restrict).trans

@@ -1,65 +1,61 @@
 module
 
 public import Carleson.ToMathlib.MeasureTheory.Function.Distribution.Defs
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
 public import Mathlib.MeasureTheory.Function.LpSeminorm.ChebyshevMarkov
+
+/-!
+# Chebyshev–Markov inequalities for the distribution function
+
+Markov's inequality `t * distribution f t μ ≤ ∫⁻ x, ‖f x‖ₑ ∂μ` (`mul_distribution_le_lintegral`),
+its `L^p` version (`distribution_le_mul_pow_eLpNorm_enorm`), and the resulting finiteness of the
+distribution function of `L^p` and integrable functions at positive thresholds.
+-/
 
 @[expose] public section
 
 noncomputable section
 
-open NNReal ENNReal NormedSpace MeasureTheory Set Filter Topology Function
+open ENNReal
 
 namespace MeasureTheory
 
-variable {α α' ε ε₁ ε₂ ε₃ 𝕜 E E₁ E₂ E₃ : Type*} {m : MeasurableSpace α} {m : MeasurableSpace α'}
-  {p p' q : ℝ≥0∞} {c : ℝ≥0∞}
-  {μ : Measure α} {ν : Measure α'} [NontriviallyNormedField 𝕜]
-  {t s x y : ℝ≥0∞} {T : (α → ε₁) → (α' → ε₂)}
+variable {α ε : Type*} {m : MeasurableSpace α} {μ : Measure α} {p t : ℝ≥0∞}
+  [TopologicalSpace ε] [ContinuousENorm ε] {f : α → ε}
 
-lemma distribution_le_mul_pow_eLpNorm_enorm {ε' : Type*} [TopologicalSpace ε'] [ContinuousENorm ε']
-  {p : ENNReal} (hp_ne_zero : p ≠ 0) (hp_ne_top : p ≠ ⊤) {f : α → ε'} {ε : ENNReal} (hε : ε ≠ 0)
-  (hmeas_top : ε = ⊤ → μ {x | ‖f x‖ₑ = ⊤} = 0) :
-    distribution f ε μ  ≤ ε⁻¹ ^ p.toReal * eLpNorm f p μ ^ p.toReal := by
-  apply (meas_ge_le_mul_pow_eLpNorm_enorm μ hp_ne_zero hp_ne_top hε hmeas_top).trans'
-  unfold distribution
+lemma distribution_le_mul_pow_eLpNorm_enorm (hp_ne_zero : p ≠ 0) (hp_ne_top : p ≠ ⊤)
+    (ht : t ≠ 0) (hmeas_top : t = ⊤ → μ {x | ‖f x‖ₑ = ⊤} = 0) :
+    distribution f t μ ≤ t⁻¹ ^ p.toReal * eLpNorm f p μ ^ p.toReal := by
+  apply (meas_ge_le_mul_pow_eLpNorm_enorm μ hp_ne_zero hp_ne_top ht hmeas_top).trans'
+  rw [distribution]
   gcongr with x
   grind
 
-section ContinuousENorm
-
-variable [TopologicalSpace ε] [ContinuousENorm ε] {f : α → ε}
-
 /-- A function in `L^p` for `0 < p < ∞` has finite distribution function at every `t > 0`,
 by the Chebyshev–Markov inequality. -/
-lemma distribution_lt_top (hf : MemLp f p μ) (p_pos : 0 < p) (p_ne_top : p ≠ ∞)
-    {t : ℝ≥0} (ht : 0 < t) :
-    distribution f t μ < ∞ := calc
-  _ ≤ μ {x | (t : ℝ≥0∞) ≤ ‖f x‖ₑ} := by
-    unfold distribution
-    gcongr
-    exact le_of_lt
-  _ ≤ (t : ℝ≥0∞)⁻¹ ^ p.toReal * eLpNorm f p μ ^ p.toReal :=
-    meas_ge_le_mul_pow_eLpNorm_enorm μ p_pos.ne' p_ne_top (by simpa using ht.ne') (by simp)
-  _ < ∞ := by finiteness
+lemma MemLp.distribution_lt_top (hf : MemLp f p μ) (hp_ne_zero : p ≠ 0) (hp_ne_top : p ≠ ∞)
+    (ht : t ≠ 0) : distribution f t μ < ∞ := by
+  by_cases ht_top : t = ∞
+  · simp [ht_top]
+  exact (measure_mono fun _ ↦ le_of_lt (α := ℝ≥0∞)).trans_lt
+    (hf.meas_ge_lt_top'_enorm hp_ne_zero hp_ne_top ht (by simp [ht_top]))
 
-end ContinuousENorm
+/-- An integrable function has finite distribution function at every `t > 0`. -/
+lemma Integrable.distribution_lt_top (hf : Integrable f μ) (ht : t ≠ 0) :
+    distribution f t μ < ∞ :=
+  (memLp_one_iff_integrable.mpr hf).distribution_lt_top one_ne_zero one_ne_top ht
 
-section ContinuousENormExtra
+/-- **Markov's inequality** for the distribution function. -/
+lemma mul_distribution_le_lintegral [MeasurableSpace ε] [OpensMeasurableSpace ε]
+    (hf : AEMeasurable f μ) (t : ℝ≥0∞) : t * distribution f t μ ≤ ∫⁻ x, ‖f x‖ₑ ∂μ :=
+  (mul_le_mul_right (measure_mono fun _ ↦ le_of_lt (α := ℝ≥0∞)) t).trans
+    (mul_meas_ge_le_lintegral₀ hf.enorm t)
 
-variable [TopologicalSpace ε] [ContinuousENorm ε] {f : α → ε}
-
-lemma distribution_le [MeasurableSpace ε] [OpensMeasurableSpace ε]
-    {c : ℝ≥0∞} (hc : c ≠ 0) {μ : Measure α} (hf : AEMeasurable f μ) :
-    distribution f c μ ≤ c⁻¹ * (∫⁻ y, ‖f y‖ₑ ∂μ) := by
-  by_cases hc_top : c = ⊤
-  · simp [hc_top]
-  apply (mul_le_iff_le_inv hc hc_top).mp
-  simp_rw [distribution, ← setLIntegral_one, ← lintegral_const_mul' _ _ hc_top, mul_one]
-  refine le_trans (lintegral_mono_ae ?_) (setLIntegral_le_lintegral _ _)
-  apply ae_restrict_mem₀ _ |>.mono
-  · grind
-  · exact hf.enorm.nullMeasurableSet_preimage measurableSet_Ioi
-
-end ContinuousENormExtra
+lemma distribution_le_lintegral_div [MeasurableSpace ε] [OpensMeasurableSpace ε]
+    (hf : AEMeasurable f μ) (ht : t ≠ 0) : distribution f t μ ≤ (∫⁻ x, ‖f x‖ₑ ∂μ) / t := by
+  by_cases ht_top : t = ∞
+  · simp [ht_top]
+  rw [ENNReal.le_div_iff_mul_le (.inl ht) (.inl ht_top), mul_comm]
+  exact mul_distribution_le_lintegral hf t
 
 end MeasureTheory

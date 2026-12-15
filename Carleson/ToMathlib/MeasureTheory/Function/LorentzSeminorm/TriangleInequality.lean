@@ -371,6 +371,6 @@ theorem eLorentzNorm_add_le_of_disjoint_support [ContinuousAdd ε]
     gcongr
     apply (ENNReal.rpow_add_le_mul_rpow_add_rpow'' _ _ ).trans_eq'
     congr
-    rw [distribution_add h hg]
+    rw [distribution_add_of_disjoint_support h hg]
 
 end MeasureTheory

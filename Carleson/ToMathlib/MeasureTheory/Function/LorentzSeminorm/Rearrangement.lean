@@ -36,7 +36,7 @@ theorem iSup_mul_distribution_rpow_eq_iSup_rpow_mul_rearrangement {p : ℝ} (hp 
   calc _
     _ = ⨆ t, t * distribution f t μ ^ p⁻¹ := by
       rw [ENNReal.iSup_ennreal]
-      simp only [distibution_top, left_eq_sup]
+      simp only [distribution_top, left_eq_sup]
       rw [ENNReal.zero_rpow_of_pos hp', mul_zero]
       exact zero_le
   symm

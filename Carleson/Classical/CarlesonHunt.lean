@@ -214,7 +214,7 @@ theorem carleson_hunt_two_pi {f : AddCircle (2 * π) → ℂ} {p : ℝ≥0∞} (
   apply hN₀.trans'
   unfold distribution
   rw [Measure.restrict_apply' measurableSet_Ioc,
-    ← AddCircle.volume_preimage_equivIoc (by exact (measurableSet_superlevelSet (by fun_prop)))]
+    ← AddCircle.volume_preimage_equivIoc (by exact (measurableSet_lt_enorm (by fun_prop)))]
   apply measure_mono
   intro x
   simp only [gt_iff_lt, enorm_eq_self, Set.mem_ofPred_eq]

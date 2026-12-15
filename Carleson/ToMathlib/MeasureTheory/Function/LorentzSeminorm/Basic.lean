@@ -51,7 +51,7 @@ lemma eLorentzNorm'_eq_zero_of_ae_enorm_zero {f : α → ε}
     eLorentzNorm' f p q μ = 0 := by
   unfold eLorentzNorm'
   conv in ↑t * distribution f _ μ ^ p⁻¹.toReal =>
-    rw [distribution_eq_zero_of_ae_zero_enorm h,
+    rw [distribution_zero_of_ae_enorm_zero h,
     ENNReal.zero_rpow_of_pos (by simp only [ENNReal.toReal_inv, inv_pos]; apply ENNReal.toReal_pos p_ne_zero p_ne_top),
     mul_zero]
   simp

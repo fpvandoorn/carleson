@@ -30,8 +30,8 @@ lemma eLorentzNorm'_indicator_const' {a : ε} {s : Set α} (p_ne_zero : p ≠ 0)
       = μ s ^ p.toReal⁻¹ • S.indicator (fun t ↦ (t : ℝ≥0∞)) := by
     ext t
     by_cases ht : (t : ℝ≥0∞) < ‖a‖ₑ
-    · simp [distribution_indicator_const, ht, S, mul_comm]
-    · simp [distribution_indicator_const, ht, S, ENNReal.zero_rpow_of_pos (inv_pos.mpr hp)]
+    · simp [← Function.const_def, distribution_indicator_const, ht, S, mul_comm]
+    · simp [← Function.const_def, distribution_indicator_const, ht, S, ENNReal.zero_rpow_of_pos (inv_pos.mpr hp)]
   have h_int : ∫⁻ t : ℝ≥0, S.indicator (fun t ↦ (t : ℝ≥0∞)) t ^ q.toReal
       ∂(volume.withDensity (fun t : ℝ≥0 ↦ (t : ℝ≥0∞)⁻¹)) = ‖a‖ₑ ^ q.toReal / q := by
     rw [lintegral_withDensity_eq_lintegral_mul₀ (by fun_prop) (by fun_prop)]
@@ -63,7 +63,7 @@ lemma eLorentzNorm'_indicator_const {a : ε} (ha : ‖a‖ₑ ≠ ⊤)
     eLorentzNorm' (s.indicator (Function.const α a)) p 1 μ = p * (‖a‖ₑ * μ s ^ p⁻¹.toReal) := by
   rw [eLorentzNorm'_eq_integral_distribution_rpow]
   congr
-  simp_rw [distribution_indicator_const (ε := ε) (μ := μ) (s := s) (a := a)]
+  simp_rw [← Function.const_def, distribution_indicator_const (ε := ε) (μ := μ) (s := s) (a := a)]
   unfold Set.indicator
   simp only [ENNReal.toReal_inv, ite_pow]
   symm
@@ -108,7 +108,7 @@ lemma eLorentzNorm_indicator_const₀ {a : ε} {s : Set α} (hs : NullMeasurable
     calc _
       _ = ⨆ (t : ℝ≥0) (_ : (t : ℝ≥0∞) < ‖a‖ₑ), t * μ s ^ p.toReal⁻¹ := by
         refine iSup_congr fun t ↦ ?_
-        by_cases ht : (t : ℝ≥0∞) < ‖a‖ₑ <;> simp [distribution_indicator_const, ht, hp]
+        by_cases ht : (t : ℝ≥0∞) < ‖a‖ₑ <;> simp [← Function.const_def, distribution_indicator_const, ht, hp]
       _ = ‖a‖ₑ * μ s ^ p.toReal⁻¹ := by
         simp_rw [← ENNReal.iSup_mul]
         congr

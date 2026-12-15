@@ -61,10 +61,9 @@ lemma ae_tendsto_zero_of_distribution_le {α : Type*} {m : MeasurableSpace α} {
       · simp [εpos]
     · simp [δpos]
   choose N₀s hN₀s using h'
-  set Eε := fun ε ↦ superlevelSet (fun x ↦ ⨆ N > N₀s ε ε, ‖f x - F N x‖ₑ) ε
+  set Eε := fun ε : ℝ≥0 ↦ {x | (ε : ℝ≥0∞) < ‖⨆ N > N₀s ε ε, ‖f x - F N x‖ₑ‖ₑ}
   have Eεmeasure {ε : NNReal} (εpos : 0 < ε) : μ (Eε ε) ≤ ε := by
     unfold Eε
-    rw [← distribution_eq_measure_superlevelSet]
     exact hN₀s _ _ εpos εpos
   -- Define exceptional sets parameterized by δ.
   let Eδ (k : ℕ) := ⋃ (n : ℕ), Eε (ε k n).toNNReal
@@ -90,7 +89,7 @@ lemma ae_tendsto_zero_of_distribution_le {α : Type*} {m : MeasurableSpace α} {
     rw [dist_comm, dist_eq_norm]
     apply lt_e.trans_le'
     have := hk n
-    unfold Eε superlevelSet at this
+    unfold Eε at this
     simp only [gt_iff_lt, enorm_eq_self, Set.mem_ofPred_eq, not_lt, iSup_le_iff,
       enorm_le_coe] at this
     have := this N hN

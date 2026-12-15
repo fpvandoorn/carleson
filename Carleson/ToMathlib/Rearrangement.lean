@@ -43,7 +43,7 @@ variable {f : α → ε} {g : α → ε'} {μ : Measure α} {x y : ℝ≥0∞}
 lemma rearrangement_eq_zero_of_ae_zero_enorm (h : enorm ∘ f =ᵐ[μ] 0) :
     rearrangement f x μ = 0 := by
   unfold rearrangement
-  simp_rw [distribution_eq_zero_of_ae_zero_enorm h]
+  simp_rw [distribution_zero_of_ae_enorm_zero h]
   simp
 
 lemma rearrangement_eq_zero_of_ae_zero {ε} [TopologicalSpace ε] [ESeminormedAddMonoid ε] {f : α → ε}
@@ -68,7 +68,7 @@ lemma rearrangement_antitone : (Antitone (fun t ↦ rearrangement f t μ)) :=
 @[gcongr only] lemma rearrangement_mono_fun (h : ∀ᵐ x ∂μ, ‖f x‖ₑ ≤ ‖g x‖ₑ) :
     rearrangement f x μ ≤ rearrangement g x μ := by
   apply sInf_le_sInf
-  exact fun σ hσ => (distribution_mono_left h).trans hσ
+  exact fun σ hσ => (distribution_mono_enorm_ae h).trans hσ
 
 @[gcongr only] lemma rearrangement_le_rearrangement (h1 : ∀ᵐ x ∂μ, ‖f x‖ₑ ≤ ‖g x‖ₑ) (h2 : x ≤ y) :
     rearrangement f y μ ≤ rearrangement g x μ :=
@@ -183,7 +183,7 @@ lemma rearrangement_eq_rearrangement_prod {ε}
     rearrangement f t μ = rearrangement (fun x : α × β ↦ f x.1) t (μ.prod ν) := by
   apply rearrangment_eq_rearrangement_of_distribution_eq_distribution
   intro s
-  exact distribution_eq_distribution_prod
+  rw [distribution_comp_fst, measure_univ, mul_one]
 
 -- Lemma 1.1.24 of [Ian Tice]
 lemma rearrangement_indicator_le {ε} [TopologicalSpace ε] [ESeminormedAddMonoid ε] {f : α → ε}
@@ -193,7 +193,7 @@ lemma rearrangement_indicator_le {ε} [TopologicalSpace ε] [ESeminormedAddMonoi
   rw [rearrangement_le_iff_distribution_le]
   rw [Set.indicator_apply]
   split_ifs with hx
-  · apply (distribution_mono_left _).trans distribution_rearrangement_le
+  · apply (distribution_mono_enorm_ae _).trans distribution_rearrangement_le
     filter_upwards
     intro a
     unfold Set.indicator
@@ -206,9 +206,9 @@ lemma rearrangement_indicator_const {ε} [TopologicalSpace ε] [ESeminormedAddMo
   rearrangement (s.indicator (Function.const _ a)) x μ
     = ((Set.Iio (μ s)).indicator (Function.const _ ‖a‖ₑ) x) := by
   unfold rearrangement
-  simp_rw [distribution_indicator_const]
+  simp_rw [← Function.const_def, distribution_indicator_const]
   unfold Set.indicator
-  simp only [Set.mem_Iio, Function.const_apply]
+  simp only [Set.mem_Iio]
   split_ifs with h
   · apply le_antisymm
     · apply sInf_le
@@ -251,13 +251,13 @@ lemma rearrangement_const_smul {f : α → ℝ≥0∞} {a : ℝ≥0∞} :
   apply le_antisymm
   · apply sInf_le
     simp only [Set.mem_ofPred_eq]
-    rw [distribution_const_smul (Or.inl a_zero) (Or.inl a_top),
+    rw [distribution_const_smul (Or.inl (by simpa)) (Or.inl (by simpa)), enorm_eq_self,
       mul_div_assoc, ENNReal.mul_div_cancel a_zero a_top]
     apply distribution_rearrangement_le
   · apply le_sInf
     intro s hs
     simp only [Set.mem_ofPred_eq] at hs
-    rw [distribution_const_smul (Or.inl a_zero) (Or.inl a_top)] at hs
+    rw [distribution_const_smul (Or.inl (by simpa)) (Or.inl (by simpa)), enorm_eq_self] at hs
     calc _
       _ ≤ a * rearrangement f (distribution f (s / a) μ) μ := by gcongr
       _ ≤ a * (s / a) := by
@@ -267,14 +267,14 @@ lemma rearrangement_const_smul {f : α → ℝ≥0∞} {a : ℝ≥0∞} :
 
 section superlevelSet
 
-lemma rearrangement_indicator_superlevelSet {ε} [TopologicalSpace ε] [ENormedAddMonoid ε]
+lemma rearrangement_indicator_setOf_lt_enorm {ε} [TopologicalSpace ε] [ENormedAddMonoid ε]
   {f : α → ε} {t : ℝ≥0∞} :
-    rearrangement ((superlevelSet f t).indicator f) x μ
-      = (superlevelSet (rearrangement f · μ) t).indicator (rearrangement f · μ) x := by
+    rearrangement ({y | t < ‖f y‖ₑ}.indicator f) x μ
+      = {y | t < ‖rearrangement f y μ‖ₑ}.indicator (rearrangement f · μ) x := by
   rw [rearrangement]
-  simp_rw [distribution_indicator_superlevelSet]
+  simp_rw [distribution_indicator_setOf_lt_enorm]
   simp only [inf_le_iff]
-  unfold Set.indicator superlevelSet
+  unfold Set.indicator
   simp only [enorm_eq_self, Set.mem_ofPred_eq]
   split_ifs with h
   · rw [lt_rearrangement_iff_lt_distribution] at h
@@ -285,12 +285,12 @@ lemma rearrangement_indicator_superlevelSet {ε} [TopologicalSpace ε] [ENormedA
     rw [rearrangement_le_iff_distribution_le] at h
     simp [h]
 
-lemma rearrangement_indicator_superlevelSet_compl {ε} [TopologicalSpace ε] [ENormedAddMonoid ε]
+lemma rearrangement_indicator_compl_setOf_lt_enorm {ε} [TopologicalSpace ε] [ENormedAddMonoid ε]
   {f : α → ε} (hf : AEStronglyMeasurable f μ) {t : ℝ≥0∞} (ht : distribution f t μ ≠ ∞) :
-    rearrangement ((superlevelSet f t)ᶜ.indicator f) x μ
+    rearrangement ({y | t < ‖f y‖ₑ}ᶜ.indicator f) x μ
       = rearrangement f (x + distribution f t μ) μ := by
   rw [rearrangement]
-  simp_rw [distribution_indicator_superlevelSet_compl hf ht, tsub_le_iff_right]
+  simp_rw [distribution_indicator_compl_setOf_lt_enorm hf ht, tsub_le_iff_right]
   rfl
 
 end superlevelSet
@@ -406,21 +406,21 @@ lemma measure_enorm_mem_eq_volume_rearrangement_mem' {ε} [TopologicalSpace ε] 
   (hs : MeasurableSet s) (zero_notin_s : 0 ∉ s) (h : ∃ T, (∀ t ∈ s, T < t) ∧ distribution f T μ < ∞) :
     μ {x | ‖f x‖ₑ ∈ s} = volume {x | rearrangement f x μ ∈ s} := by
   rcases h with ⟨T, hT, hT'⟩
-  have hμ : {x | ‖f x‖ₑ ∈ s} = {x | ‖(superlevelSet f T).indicator f x‖ₑ ∈ s} := by
+  have hμ : {x | ‖f x‖ₑ ∈ s} = {x | ‖{y | T < ‖f y‖ₑ}.indicator f x‖ₑ ∈ s} := by
     ext x
-    unfold superlevelSet Set.indicator
+    unfold Set.indicator
     aesop
   have hvolume : {x | rearrangement f x μ ∈ s}
-      = {x | (superlevelSet (rearrangement f · μ) T).indicator (rearrangement f · μ) x ∈ s} := by
+      = {x | {y | T < ‖rearrangement f y μ‖ₑ}.indicator (rearrangement f · μ) x ∈ s} := by
     ext x
-    unfold superlevelSet Set.indicator
+    unfold Set.indicator
     aesop
   rw [hμ, hvolume]
   rw [measure_enorm_mem_eq_volume_rearrangement_mem_of_support_finite (μ := μ) _ _ hs zero_notin_s]
   · congr with x
-    rw [rearrangement_indicator_superlevelSet]
-  · exact hf.indicator₀ (nullMeasurableSet_superlevelSet hf)
-  · rw [← distribution_zero_eq_measure_support, distribution_indicator_superlevelSet]
+    rw [rearrangement_indicator_setOf_lt_enorm]
+  · exact hf.indicator₀ (nullMeasurableSet_lt_enorm hf)
+  · rw [← distribution_zero_eq_measure_support, distribution_indicator_setOf_lt_enorm]
     exact min_lt_of_left_lt hT'
 
 lemma measure_enorm_eq_eq_volume_rearrangement_eq {ε} [TopologicalSpace ε] [ENormedAddMonoid ε]
@@ -430,15 +430,15 @@ lemma measure_enorm_eq_eq_volume_rearrangement_eq {ε} [TopologicalSpace ε] [EN
   rw [← top_le_iff]
   calc _
     _ ≤ volume {x | rearrangement f (x + distribution f a μ) μ = a} := by
-      simp_rw [← rearrangement_indicator_superlevelSet_compl hf ha]
+      simp_rw [← rearrangement_indicator_compl_setOf_lt_enorm hf ha]
       rw [← ENNReal.volume_Iio (a := ∞)]
       gcongr
       intro x hx
       simp only [Set.mem_Iio, Set.mem_ofPred_eq] at *
       apply le_antisymm
       · rw [rearrangement_le_iff_distribution_le]
-        have :  distribution ((superlevelSet f a)ᶜ.indicator f) a μ = 0 := by
-          unfold distribution superlevelSet Set.indicator
+        have :  distribution ({y | a < ‖f y‖ₑ}ᶜ.indicator f) a μ = 0 := by
+          unfold distribution Set.indicator
           rw [← measure_empty (μ := μ)]
           congr 1
           ext x
@@ -460,7 +460,7 @@ lemma measure_enorm_eq_eq_volume_rearrangement_eq {ε} [TopologicalSpace ε] [EN
         rw [← h]
         gcongr with x
         intro hfa
-        unfold Set.indicator superlevelSet
+        unfold Set.indicator
         split_ifs with h
         · rwa [hfa]
         · simp at h
@@ -482,9 +482,9 @@ lemma measure_enorm_mem_eq_volume_rearrangement_mem {ε} [TopologicalSpace ε] [
   simp_rw [← Set.nonempty_iff_ne_empty] at s_nonempty
   have s_bddBelow : BddBelow s := by simp
   rcases exists_seq_tendsto_sInf s_nonempty s_bddBelow with ⟨u, antitone_u, tendsto_u, hus⟩
-  have hμ : {x | ‖f x‖ₑ ∈ s} = ⋃ n, {x | ‖(superlevelSet f (u n)).indicator f x‖ₑ ∈ s} := by
+  have hμ : {x | ‖f x‖ₑ ∈ s} = ⋃ n, {x | ‖{y | u n < ‖f y‖ₑ}.indicator f x‖ₑ ∈ s} := by
     ext x
-    unfold superlevelSet Set.indicator
+    unfold Set.indicator
     simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     constructor
     · intro hfs
@@ -499,9 +499,9 @@ lemma measure_enorm_mem_eq_volume_rearrangement_mem {ε} [TopologicalSpace ε] [
       use hfs
     · aesop
   have hvolume : {x | rearrangement f x μ ∈ s}
-      = ⋃ n, {x | (superlevelSet (rearrangement f · μ) (u n)).indicator (rearrangement f · μ) x ∈ s} := by
+      = ⋃ n, {x | {y | u n < ‖rearrangement f y μ‖ₑ}.indicator (rearrangement f · μ) x ∈ s} := by
     ext x
-    unfold superlevelSet Set.indicator
+    unfold Set.indicator
     simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     constructor
     · intro hfs
@@ -520,9 +520,9 @@ lemma measure_enorm_mem_eq_volume_rearrangement_mem {ε} [TopologicalSpace ε] [
   · congr with i
     rw [measure_enorm_mem_eq_volume_rearrangement_mem_of_support_finite (μ := μ) _ _ hs zero_notin_s]
     · congr with x
-      rw [rearrangement_indicator_superlevelSet]
-    · exact hf.indicator₀ (nullMeasurableSet_superlevelSet hf)
-    · rw [← distribution_zero_eq_measure_support, distribution_indicator_superlevelSet]
+      rw [rearrangement_indicator_setOf_lt_enorm]
+    · exact hf.indicator₀ (nullMeasurableSet_lt_enorm hf)
+    · rw [← distribution_zero_eq_measure_support, distribution_indicator_setOf_lt_enorm]
       exact min_lt_of_left_lt (hs' (u i) (hus i))
   · intro n m hmn
     simp only
@@ -532,8 +532,7 @@ lemma measure_enorm_mem_eq_volume_rearrangement_mem {ε} [TopologicalSpace ε] [
     split_ifs with hn hm
     · exact id
     · exfalso
-      unfold superlevelSet at hn hm
-      simp only [enorm_eq_self, Set.mem_ofPred_eq, not_lt] at hn hm
+      simp only [enorm_eq_self, not_lt] at hn hm
       have := antitone_u hmn
       order
     · simp [zero_notin_s]
@@ -546,8 +545,7 @@ lemma measure_enorm_mem_eq_volume_rearrangement_mem {ε} [TopologicalSpace ε] [
     split_ifs with hn hm
     · exact id
     · exfalso
-      unfold superlevelSet at hn hm
-      simp only [Set.mem_ofPred_eq, not_lt] at hn hm
+      simp only [not_lt] at hn hm
       have := antitone_u hmn
       order
     · simp [zero_notin_s]
@@ -862,7 +860,7 @@ lemma lintegral_rearrangement_eq'' {ε} [TopologicalSpace ε] [ContinuousENorm �
   rw [lintegral_rearrangement_eq',
     setLIntegral_eq hf.enorm (nullMeasurableSet_lt measurable_const.aemeasurable hf.enorm)]
   congr with s
-  rw [← distribution_mono_right'.map_max]
+  rw [← antitone_distribution.map_max]
   unfold distribution
   congr 1
   ext x
@@ -877,10 +875,10 @@ lemma lintegral_rearrangement_eq {ε} [TopologicalSpace ε] [ContinuousENorm ε]
   apply le_antisymm
   · by_cases h_zero : rearrangement f t μ = 0
     · rw [← ENNReal.bot_eq_zero, ← le_bot_iff, rearrangement_le_iff_distribution_le, ENNReal.bot_eq_zero] at h_zero
-      apply le_iSup_of_le (superlevelSet f 0)
-      apply le_iSup_of_le (nullMeasurableSet_superlevelSet hf)
+      apply le_iSup_of_le {y | 0 < ‖f y‖ₑ}
+      apply le_iSup_of_le (nullMeasurableSet_lt_enorm hf)
       apply le_iSup_of_le h_zero
-      rw [setLIntegral_enorm_eq hf (nullMeasurableSet_superlevelSet hf), superlevelSet]
+      rw [setLIntegral_enorm_eq hf (nullMeasurableSet_lt_enorm hf)]
       gcongr with s
       apply min_le_of_left_le
       unfold distribution
@@ -896,14 +894,15 @@ lemma lintegral_rearrangement_eq {ε} [TopologicalSpace ε] [ContinuousENorm ε]
       ∫⁻ s in (Set.Ioo a (rearrangement f t μ))ᶜ, min (distribution f s μ) t
         ≤ ⨆ E, ⨆ (_ : NullMeasurableSet E μ), ⨆ (_ : μ E ≤ t), ∫⁻ (x : α) in E, ‖f x‖ₑ ∂μ := by
       intro a ha
-      have : ∃ E, NullMeasurableSet E μ∧ superlevelSet f (rearrangement f t μ) ⊆ E ∧ E ⊆ superlevelSet f a ∧ μ E = t := by
+      have : ∃ E, NullMeasurableSet E μ∧ {y | rearrangement f t μ < ‖f y‖ₑ} ⊆ E ∧
+          E ⊆ {y | a < ‖f y‖ₑ} ∧ μ E = t := by
         have lb := distribution_rearrangement_le (f := f) (μ := μ) (x := t)
-        rw [distribution_eq_measure_superlevelSet] at lb
-        have ub : t ≤ μ (superlevelSet f a) := by
+        rw [distribution] at lb
+        have ub : t ≤ μ {y | a < ‖f y‖ₑ} := by
           rw [lt_rearrangement_iff_lt_distribution] at ha
           exact ha.le
-        apply NoAtoms'.exists_nullmeasurable_between_measure_eq (nullMeasurableSet_superlevelSet hf)
-          (nullMeasurableSet_superlevelSet hf) (superlevelSet_antitone ha.le) lb ub
+        apply NoAtoms'.exists_nullmeasurable_between_measure_eq (nullMeasurableSet_lt_enorm hf)
+          (nullMeasurableSet_lt_enorm hf) (antitone_setOf_lt_enorm ha.le) lb ub
       rcases this with ⟨E, measE, hE, hE', hμE⟩
       apply le_iSup_of_le E
       apply le_iSup_of_le measE
@@ -933,7 +932,7 @@ lemma lintegral_rearrangement_eq {ε} [TopologicalSpace ε] [ContinuousENorm ε]
         gcongr
         rw [Set.inter_eq_left.mpr]
         apply hE'.trans
-        simp only [Set.ofPred_subset_ofPred, superlevelSet]
+        simp only [Set.ofPred_subset_ofPred]
         exact fun a_2 a_3 ↦ Std.lt_of_le_of_lt has a_3
     rcases exists_seq_strictMono_tendsto' h_zero with ⟨a, mono_a, ha, a_tendsto⟩
     calc _
