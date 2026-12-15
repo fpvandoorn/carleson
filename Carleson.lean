@@ -85,6 +85,7 @@ public import Carleson.ToMathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Carleson.ToMathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 public import Carleson.ToMathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 public import Carleson.ToMathlib.MeasureTheory.Function.SimpleFunc
+public import Carleson.ToMathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 public import Carleson.ToMathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Carleson.ToMathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Carleson.ToMathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
@@ -106,6 +107,7 @@ public import Carleson.ToMathlib.MeasureTheory.Measure.NoAtoms.Pi
 public import Carleson.ToMathlib.MeasureTheory.Measure.NoAtoms.Prod
 public import Carleson.ToMathlib.MeasureTheory.Measure.NoAtoms.Regular
 public import Carleson.ToMathlib.MeasureTheory.Measure.NoAtoms.WithDensity
+public import Carleson.ToMathlib.MeasureTheory.OuterMeasure.AE
 public import Carleson.ToMathlib.MinLayer
 public import Carleson.ToMathlib.Misc
 public import Carleson.ToMathlib.Order.CompleteLattice.Basic

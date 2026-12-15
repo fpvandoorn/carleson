@@ -1,6 +1,8 @@
 module
 
 public import Carleson.ToMathlib.ENorm
+public import Carleson.ToMathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
+public import Carleson.ToMathlib.MeasureTheory.OuterMeasure.AE
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.MeasureTheory.Integral.Average
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
@@ -235,11 +237,7 @@ attribute [fun_prop] Continuous.comp_aestronglyMeasurable
   AEStronglyMeasurable.mul_const AEStronglyMeasurable.const_mul
   AEStronglyMeasurable.inv AEStronglyMeasurable.div
 attribute [gcongr] Measure.AbsolutelyContinuous.prod -- todo: also add one-sided versions for gcongr
-attribute [fun_prop] AEStronglyMeasurable.comp_measurable
 attribute [fun_prop] StronglyMeasurable.measurable
-
-lemma measure_mono_ae' {A B : Set α} (h : μ (B \ A) = 0) : μ B ≤ μ A :=
-  measure_mono_ae (ae_le_set.mpr h)
 
 @[fun_prop]
 theorem AEStronglyMeasurable.ennreal_toReal {u : α → ℝ≥0∞} (hu : AEStronglyMeasurable u μ) :
