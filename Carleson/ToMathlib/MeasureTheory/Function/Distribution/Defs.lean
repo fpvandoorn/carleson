@@ -47,6 +47,7 @@ section ENorm
 
 variable [ENorm ε] {f : α → ε}
 
+--TODO: make protected def in MeasureTheory.Measure !, reorder arguments?
 /-- The distribution function `t ↦ μ {x | t < ‖f x‖ₑ}` of a function `f`. -/
 def distribution (f : α → ε) (t : ℝ≥0∞) (μ : Measure α) : ℝ≥0∞ :=
   μ {x | t < ‖f x‖ₑ}

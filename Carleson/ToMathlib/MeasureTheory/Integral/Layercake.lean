@@ -182,6 +182,8 @@ theorem lintegral_eq_lintegral_meas_le' (μ : Measure α) (hf : AEMeasurable f �
   filter_upwards [meas_le_ae_eq_meas_lt μ volume f] with t ht
   rw [ht]
 
+--TODO: prove version of `meas_le_ae_eq_meas_lt` for distribution
+
 end Layercake
 
 /-! ### Powers -/
