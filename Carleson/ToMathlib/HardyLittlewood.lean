@@ -279,7 +279,7 @@ public lemma hasStrongType_maximalFunction_one [BorelSpace X]
     zero_lt_one (pow_pos (A_pos μ) 2)
     (by simp) (by simp)
     (fun f _ ↦ by fun_prop)
-    ?_ (hasStrongType_maximalFunction_top |>.hasWeakType zero_lt_top)
+    ?_ (hasStrongType_maximalFunction_top |>.hasWeakType)
     hasWeakType_maximalFunction_one
   · exact ⟨ENNReal.inv_pos.mpr coe_ne_top, ENNReal.inv_lt_one.mpr <| one_lt_coe_iff.mpr hp⟩
   exact sublinearOn_maximalFunction_one.imp (·.elim (·.aemeasurable) (·.aemeasurable))
@@ -378,7 +378,7 @@ public theorem hasWeakType_maximalFunction
   split_ifs with hps
   · rw [← hps]
     exact hasWeakType_maximalFunction_equal_exponents (A := A) hp₁
-  · apply HasStrongType.hasWeakType (coe_lt_coe.mpr (hp₁.trans_le hp₁₂))
+  · apply HasStrongType.hasWeakType
     exact hasStrongType_maximalFunction hp₁ (lt_of_le_of_ne hp₁₂ hps)
 
 variable [TopologicalSpace ε'] [ContinuousENorm ε'] in

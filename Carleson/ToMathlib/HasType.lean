@@ -143,9 +143,9 @@ lemma HasStrongType.memLp (h : HasStrongType T p p' μ ν c) (hf₁ : MemLp f₁
     (hc : c < ⊤ := by finiteness) : MemLp (T f₁) p' ν :=
   h f₁ hf₁ |>.2.trans_lt <| mul_lt_top hc hf₁
 
-lemma HasStrongType.hasWeakType (hp' : 0 < p')
+lemma HasStrongType.hasWeakType
     (h : HasStrongType T p p' μ ν c) : HasWeakType T p p' μ ν c :=
-  fun f hf ↦ ⟨(h f hf).1, wnorm_le_eLpNorm (h f hf).1 hp' |>.trans (h f hf).2⟩
+  fun f hf ↦ ⟨(h f hf).1, wnorm_le_eLpNorm (h f hf).1 |>.trans (h f hf).2⟩
 
 lemma HasStrongType.toReal {T : (α → ε₁) → (α' → ℝ≥0∞)} (h : HasStrongType T p p' μ ν c) :
     HasStrongType (T · · |>.toReal) p p' μ ν c :=
@@ -196,11 +196,11 @@ lemma HasStrongType.hasBoundedStrongType (h : HasStrongType T p p' μ ν c) :
     HasBoundedStrongType T p p' μ ν c :=
   fun f hf ↦ h f (hf.memLp _)
 
-lemma HasBoundedStrongType.hasBoundedWeakType (hp' : 0 < p')
+lemma HasBoundedStrongType.hasBoundedWeakType
     (h : HasBoundedStrongType T p p' μ ν c) :
     HasBoundedWeakType T p p' μ ν c :=
   fun f hf ↦
-    ⟨(h f hf).1, wnorm_le_eLpNorm (h f hf).1 hp' |>.trans (h f hf).2⟩
+    ⟨(h f hf).1, wnorm_le_eLpNorm (h f hf).1 |>.trans (h f hf).2⟩
 
 set_option backward.isDefEq.respectTransparency false in
 lemma HasBoundedStrongType.const_smul {T : (α → ε₁) → α' → ℝ≥0∞}
@@ -291,12 +291,12 @@ lemma HasStrongType.const_mul'
 variable {ε' : Type*} [TopologicalSpace ε'] [ESeminormedAddCommMonoid ε']
   [Module ℝ≥0 ε'] [ENormSMulClass ℝ≥0 ε'] in
 lemma HasWeakType.const_smul [ContinuousConstSMul ℝ≥0 ε']
-    {T : (α → ε) → (α' → ε')} (hp' : p' ≠ 0) {c : ℝ≥0∞} (h : HasWeakType T p p' μ ν c) (k : ℝ≥0) :
+    {T : (α → ε) → (α' → ε')} {c : ℝ≥0∞} (h : HasWeakType T p p' μ ν c) (k : ℝ≥0) :
     HasWeakType (k • T) p p' μ ν (k * c) := by
   intro f hf
   refine ⟨(h f hf).1.const_smul k, ?_⟩
   calc wnorm ((k • T) f) p' ν
-    _ ≤ k * wnorm (T f) p' ν := by simpa using wnorm_const_smul_le hp' (h f hf).1 _ (ε' := ε')
+    _ ≤ k * wnorm (T f) p' ν := by simpa using wnorm_const_smul_le (f := T f) _ (ε' := ε')
     _ ≤ k * (c * eLpNorm f p μ) := by
       gcongr
       apply (h f hf).2
@@ -304,29 +304,30 @@ lemma HasWeakType.const_smul [ContinuousConstSMul ℝ≥0 ε']
 
 -- TODO: do we want to unify this lemma with its unprimed version, perhaps using an
 -- `ENormedSemiring` class?
-lemma HasWeakType.const_smul' [IsBoundedSMul 𝕜 E'] {T : (α → ε) → (α' → E')} (hp' : p' ≠ 0)
+omit [NormSMulClass 𝕜 E'] in
+lemma HasWeakType.const_smul' [IsBoundedSMul 𝕜 E'] {T : (α → ε) → (α' → E')}
     {c : ℝ≥0∞} (h : HasWeakType T p p' μ ν c) (k : 𝕜) :
     HasWeakType (k • T) p p' μ ν (‖k‖ₑ * c) := by
   intro f hf
   refine ⟨aestronglyMeasurable_const.smul (h f hf).1, ?_⟩
   calc wnorm ((k • T) f) p' ν
-    _ ≤ ‖k‖ₑ * wnorm (T f) p' ν := by simp [wnorm_const_smul_le' hp' (h f hf).1]
+    _ ≤ ‖k‖ₑ * wnorm (T f) p' ν := by simp [wnorm_const_smul_le' (f := T f) _]
     _ ≤ ‖k‖ₑ * (c * eLpNorm f p μ) := by
       gcongr
       apply (h f hf).2
     _ = (‖k‖ₑ * c) * eLpNorm f p μ := by rw [mul_assoc]
 
-lemma HasWeakType.const_mul {T : (α → ε) → (α' → ℝ≥0∞)} (hp' : p' ≠ 0)
+lemma HasWeakType.const_mul {T : (α → ε) → (α' → ℝ≥0∞)}
     {c : ℝ≥0∞} (h : HasWeakType T p p' μ ν c) (e : ℝ≥0) :
     HasWeakType (fun f x ↦ e * T f x) p p' μ ν (e * c) :=
-  h.const_smul hp' e
+  h.const_smul e
 
 -- TODO: do we want to unify this lemma with its unprimed version, perhaps using an
 -- `ENormedSemiring` class?
-lemma HasWeakType.const_mul' {T : (α → ε) → (α' → 𝕜)} (hp' : p' ≠ 0)
+lemma HasWeakType.const_mul' {T : (α → ε) → (α' → 𝕜)}
     {c : ℝ≥0∞} (h : HasWeakType T p p' μ ν c) (e : 𝕜) :
     HasWeakType (fun f x ↦ e * T f x) p p' μ ν (‖e‖ₑ * c) :=
-  h.const_smul' hp' e
+  h.const_smul' e
 
 end
 
