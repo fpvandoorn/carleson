@@ -399,30 +399,27 @@ lemma rewrite_norm_func {q : ℝ} {g : α' → E} [TopologicalSpace E] [Continuo
     ∫⁻ x, ‖g x‖ₑ ^ q ∂ν =
     ENNReal.ofReal ((2 * A) ^ q * q) * ∫⁻ s,
     distribution g ((ENNReal.ofReal (2 * A) * s))  ν * s ^ (q - 1) := by
+  set c := ENNReal.ofReal (2 * A)
+  have hc : c ≠ 0 := (ofReal_pos.mpr (by positivity)).ne'
+  have hc' : c ≠ ∞ := ofReal_ne_top
+  have hcq : c * c ^ (q - 1) = c ^ q := by
+    conv_rhs => rw [show q = 1 + (q - 1) by ring, ENNReal.rpow_add _ _ hc hc', ENNReal.rpow_one]
+  have hc'' : ENNReal.ofReal ((2 * A) ^ q * q) = c ^ q * ENNReal.ofReal q := by
+    rw [ofReal_mul (by positivity), ← ofReal_rpow_of_pos (by positivity)]
   calc
-  _ = ENNReal.ofReal ((2 * A) ^ q * q) * ∫⁻ s in Ioi (0 : ℝ),
-      distribution g ((ENNReal.ofReal (2 * A * s)))  ν * ENNReal.ofReal (s ^ (q - 1)) := by
-    have : 0 < (A : ℝ) := hA
-    rw [lintegral_norm_pow_eq_distribution hg (by linarith)]
-    nth_rewrite 1 [← lintegral_scale_constant_halfspace' (a := (2 * A)) (by linarith)]
-    rw [← lintegral_const_mul' _ _ (by finiteness), ← lintegral_const_mul' _ _ (by finiteness)]
+  _ = ENNReal.ofReal q * (c * ∫⁻ s, distribution g (c * s) ν * (c * s) ^ (q - 1)) := by
+    rw [lintegral_enorm_rpow_eq_lintegral_distribution hg hq,
+      ENNReal.lintegral_comp_mul_left hc hc' (fun t ↦ distribution g t ν * t ^ (q - 1)),
+      ← mul_assoc c, ENNReal.mul_inv_cancel hc hc', one_mul]
+  _ = ENNReal.ofReal q * (c * ∫⁻ s, c ^ (q - 1) * (distribution g (c * s) ν * s ^ (q - 1))) := by
+    congr 2
     apply lintegral_congr_ae
-    filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with t (zero_lt_t : 0 < t)
-    nth_rw 12 [mul_comm]
-    rw [Real.mul_rpow, ← mul_assoc, ← ofReal_mul', ← mul_assoc, ← mul_assoc, ← mul_assoc,
-        ← ofReal_mul']
-        <;> try positivity
-    congr 3
-    rw [mul_assoc, mul_comm q, ← mul_assoc]
-    congr 1
-    rw [abs_of_nonneg] <;> try positivity
-    nth_rw 1 [← Real.rpow_one (2 * A), ← Real.rpow_add (by linarith), add_sub_cancel]
+    filter_upwards [ae_in_Ioo_zero_top] with s hs
+    rw [ENNReal.mul_rpow_of_ne_top hc' hs.2.ne]
+    ring
   _ = _ := by
-    congr 1
-    rw [lintegral_ennreal_eq_lintegral_Ioi_ofReal]
-    apply lintegral_congr_ae
-    filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with a ha
-    rw [ENNReal.ofReal_rpow_of_pos ha, ENNReal.ofReal_mul (by positivity)]
+    rw [lintegral_const_mul' _ _ (by simp [hc, hc']), ← mul_assoc c, hcq, hc'']
+    ring
 
 lemma estimate_norm_rpow_range_operator {q : ℝ} {f : α → E₁}
     [TopologicalSpace E₁] [ESeminormedAddMonoid E₁] [TopologicalSpace E₂] [ContinuousENorm E₂]

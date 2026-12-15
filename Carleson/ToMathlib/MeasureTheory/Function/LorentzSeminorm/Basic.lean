@@ -149,45 +149,24 @@ lemma eLorentzNorm_eq_eLpNorm {f : α → ε} (hf : AEStronglyMeasurable f μ) :
   · simp [p_zero, hf]
   by_cases p_eq_top : p = ∞
   · simp [p_eq_top, hf]
-  have p_eq : p = .ofReal p.toReal := by simp [p_eq_top]
+  have hp : 0 < p.toReal := ENNReal.toReal_pos p_zero p_eq_top
   simp only [eLorentzNorm, eLorentzNorm', hf, p_zero, ↓reduceIte, p_eq_top]
-  calc _
-    _ = (ENNReal.ofReal p.toReal  * ∫⁻ t in Set.Ioi (0 : ℝ), distribution f (.ofReal t) μ *
-      ENNReal.ofReal t ^ (p.toReal - 1) ) ^ p⁻¹.toReal := by
-        rw [← p_eq, eLpNorm_eq_eLpNorm' p_zero p_eq_top (by fun_prop), eLpNorm'_eq_lintegral_enorm,
-          ENNReal.mul_rpow_of_nonneg, lintegral_withDensity_eq_lintegral_mul_non_measurable]
-        · simp only [ENNReal.toReal_inv, enorm_eq_self, one_div]
-          congr 2
-          simp only [Pi.mul_apply]
-          rw [lintegral_nnreal_eq_lintegral_Ioi_ofReal
-            (f := fun x ↦ x⁻¹ * (x * distribution f x μ ^ p.toReal⁻¹)^ p.toReal)]
-          apply setLIntegral_congr_fun measurableSet_Ioi
-          intro t ht
-          simp only
-          rw [ENNReal.mul_rpow_of_nonneg _ _ (by simp), ← mul_assoc, ← ENNReal.rpow_neg_one,
-              ← ENNReal.rpow_add _ _ (by simpa) (by simp), mul_comm]
-          congr 2
-          · rw [← ENNReal.rpow_mul, inv_mul_cancel₀ (ENNReal.toReal_ne_zero.mpr ⟨p_zero, p_eq_top⟩),
-              ENNReal.rpow_one]
-          · exact neg_add_eq_sub 1 p.toReal
-        · exact Measurable.inv measurable_coe_nnreal_ennreal
-        · rw[Filter.eventually_iff_exists_mem]
-          use {x | x ≠ 0}
-          constructor
-          · simp [mem_ae_iff]
-          · intro x hx
-            rw [ENNReal.inv_lt_top, ENNReal.coe_pos]
-            exact pos_of_ne_zero hx
-        · simp
-    _ = (ENNReal.ofReal p.toReal  * ∫⁻ t in Set.Ioi (0 : ℝ), distribution f (.ofReal t) μ *
-      ENNReal.ofReal (t ^ (p.toReal - 1)) ) ^ p.toReal⁻¹ := by
-        rw [ENNReal.toReal_inv]
-        congr 2
-        apply setLIntegral_congr_fun measurableSet_Ioi
-        intro t ht
-        simp [ENNReal.ofReal_rpow_of_pos ht]
-    _ = eLpNorm f (.ofReal p.toReal) μ := (eLpNorm_eq_distribution hf (ENNReal.toReal_pos p_zero p_eq_top)).symm
-    _ = eLpNorm f p μ := by congr; exact p_eq.symm
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p_zero p_eq_top hf,
+    lintegral_enorm_rpow_eq_lintegral_distribution hf hp, ENNReal.ofReal_toReal p_eq_top,
+    lintegral_ennreal_eq_lintegral_of_nnreal,
+    eLpNorm_eq_lintegral_rpow_enorm_toReal p_zero p_eq_top
+      (Measurable.aestronglyMeasurable (by fun_prop)),
+    lintegral_withDensity_eq_lintegral_mul_non_measurable _ (by fun_prop)
+      (by filter_upwards [Measure.ae_ne volume 0] with x hx; simpa [pos_iff_ne_zero] using hx),
+    ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ENNReal.toReal_inv, one_div]
+  congr 2
+  apply lintegral_congr_ae
+  filter_upwards [Measure.ae_ne volume 0] with t ht
+  have ht' : (t : ℝ≥0∞) ≠ 0 := by simpa using ht
+  simp only [Pi.mul_apply, enorm_eq_self]
+  rw [ENNReal.mul_rpow_of_nonneg _ _ hp.le, ← ENNReal.rpow_mul, inv_mul_cancel₀ hp.ne',
+    ENNReal.rpow_one, ← mul_assoc, mul_comm, ← ENNReal.rpow_neg_one,
+    ← ENNReal.rpow_add _ _ ht' ENNReal.coe_ne_top, neg_add_eq_sub]
 
 variable {ε' : Type*} [TopologicalSpace ε'] [ContinuousENorm ε'] in
 lemma MemLorentz_iff_MemLp {f : α → ε'} : MemLorentz f p p μ ↔ MemLp f p μ :=

@@ -661,26 +661,27 @@ lemma setLIntegral_nnreal_Ici {f : ℝ≥0 → ℝ≥0∞} {a : ℝ≥0} :
   · simpa
   · exact zero_le_coe
 
-lemma lintegral_nnreal_scale_constant' {f : ℝ≥0 → ℝ≥0∞} {a : ℝ≥0} (h : a ≠ 0) :
-    a * ∫⁻ x : ℝ≥0, f (a*x) = ∫⁻ x, f x := by
-  rw [lintegral_nnreal_eq_lintegral_toNNReal_Ioi, lintegral_nnreal_eq_lintegral_toNNReal_Ioi]
-  symm
-  rw [← lintegral_scale_constant_halfspace' (a:=a) (by rw [NNReal.coe_pos, pos_iff_ne_zero]; exact h)]
-  congr 1
-  · simp
-  apply setLIntegral_congr_fun measurableSet_Ioi
-  intro x hx
-  dsimp only
-  congr
-  rw [Real.toNNReal_mul (by simp)]
-  simp
+lemma NNReal.lintegral_comp_mul_left {a : ℝ≥0} (ha : a ≠ 0) (F : ℝ≥0 → ℝ≥0∞) :
+    ∫⁻ x, F (a * x) = (a : ℝ≥0∞)⁻¹ * ∫⁻ x, F x := by
+  have := lintegral_map_equiv F (MeasurableEquiv.mulLeft₀ a ha) (μ := volume)
+  rw [MeasurableEquiv.coe_mulLeft₀, NNReal.map_volume_mul_left ha, lintegral_smul_measure,
+    ENNReal.smul_def, smul_eq_mul, ENNReal.coe_inv ha] at this
+  exact this.symm
+
+lemma ENNReal.lintegral_comp_mul_left {c : ℝ≥0∞} (hc : c ≠ 0) (hc' : c ≠ ∞)
+    (F : ℝ≥0∞ → ℝ≥0∞) : ∫⁻ s, F (c * s) = c⁻¹ * ∫⁻ t, F t := by
+  lift c to ℝ≥0 using hc'
+  rw [lintegral_ennreal_eq_lintegral_of_nnreal, lintegral_ennreal_eq_lintegral_of_nnreal]
+  simp_rw [← ENNReal.coe_mul]
+  exact NNReal.lintegral_comp_mul_left (by simpa using hc) (fun x ↦ F x)
 
 lemma NNReal.measurePreserving_mul_left_withDensity_inv {a : ℝ≥0} (h : a ≠ 0) :
     MeasurePreserving (a * ·) (volume.withDensity fun t ↦ t⁻¹)
       (volume.withDensity fun t ↦ t⁻¹) := by
   refine ⟨by fun_prop, Measure.ext_of_lintegral _ fun f hf ↦ ?_⟩
   simp (disch := fun_prop) only [lintegral_map, lintegral_withDensity_eq_lintegral_mul]
-  rw [eq_comm, ← lintegral_nnreal_scale_constant' h]
+  rw [eq_comm, ← ENNReal.mul_inv_cancel_left (ENNReal.coe_ne_zero.mpr h) ENNReal.coe_ne_top
+    (b := ∫⁻ x, ((fun t : ℝ≥0 ↦ (t : ℝ≥0∞)⁻¹) * f) x), ← NNReal.lintegral_comp_mul_left h]
   simp [lintegral_const_mul', ENNReal.mul_inv, mul_assoc, ENNReal.mul_inv_cancel_left, h]
 
 -- TODO: lemmas about interaction with the Bochner integral
