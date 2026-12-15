@@ -61,7 +61,7 @@ lemma wnorm_top (hf : AEStronglyMeasurable f μ) : wnorm f ⊤ μ = eLpNormEssSu
 lemma wnorm_eq_iSup_mul_distribution_rpow (hf : AEStronglyMeasurable f μ) (h₀ : p ≠ 0)
     (h : p ≠ ⊤) :
     wnorm f p μ = ⨆ t : ℝ≥0, t * distribution f t μ ^ p.toReal⁻¹ := by
-  rw [wnorm, eLorentzNorm_eq_eLorentzNorm' h₀ h hf, eLorentzNorm'_exponent_top]
+  rw [wnorm, eLorentzNorm_eq_eLorentzNorm' h₀ h hf, eLorentzNorm'_exponent_top_right]
 
 lemma wnorm_one (hf : AEStronglyMeasurable f μ) :
     wnorm f 1 μ = ⨆ t : ℝ≥0, t * distribution f t μ := by
@@ -104,8 +104,10 @@ lemma wnorm_mono_enorm_ae [TopologicalSpace ε] {ε' : Type*} [TopologicalSpace 
 
 theorem wnorm_indicator_const {ε} [TopologicalSpace ε] [ESeminormedAddMonoid ε] {a : ε}
     {s : Set α} (hs : MeasurableSet s) (h₀ : p ≠ 0) (h₁ : p ≠ ⊤) :
-    wnorm (s.indicator (Function.const α a)) p μ = μ s ^ p.toReal⁻¹ * ‖a‖ₑ := by
-  simp [← eLorentzNorm_eq_wnorm, eLorentzNorm_indicator_const hs, h₀, h₁]
+    wnorm (s.indicator fun _ ↦ a) p μ = ‖a‖ₑ * μ s ^ p.toReal⁻¹ := by
+  rw [← eLorentzNorm_eq_wnorm,
+    eLorentzNorm_indicator_const hs.nullMeasurableSet h₀ h₁ ENNReal.top_ne_zero]
+  simp
 
 lemma wnorm_iSup_of_monotone {α : Type*} [MeasurableSpace α] {p : ℝ≥0∞} (hp : p ≠ 0)
     (f : ℕ → α → ℝ≥0∞) (hf : Monotone f) (μ : Measure α) (hf' : ∀ n, AEMeasurable (f n) μ) :
@@ -223,11 +225,11 @@ lemma wnorm_le_eLpNorm (hf : AEStronglyMeasurable f μ) {p : ℝ≥0∞} (hp : 0
     exact iSup_mul_distribution_rpow_le_eLpNorm' hf (toReal_pos hp.ne' h)
 
 lemma MemLp.memWLp (hp : 0 < p) (hf : MemLp f p μ) : MemWLp f p μ :=
-  memWLp_iff_memLorentz.mpr (MemLorentz_of_MemLorentz_ge hp le_top (MemLorentz_iff_MemLp.mpr hf))
+  memWLp_iff_memLorentz.mpr (MemLorentz_of_MemLorentz_ge hp le_top (memLorentz_iff_memLp.mpr hf))
 
 lemma wnorm_eq_zero_iff {f : α → ε} (hf : AEStronglyMeasurable f μ) (hp : p ≠ 0) :
     wnorm f p μ = 0 ↔ (fun x ↦ ‖f x‖ₑ) =ᵐ[μ] 0 := by
-  rw [← eLorentzNorm_eq_wnorm, ← eLorentzNorm_enorm hf, eLorentzNorm_eq_zero_iff hp (by simp)]
+  rw [← eLorentzNorm_eq_wnorm, ← eLorentzNorm_enorm _ hf, eLorentzNorm_eq_zero_iff hp (by simp)]
 
 end ContinuousENorm
 

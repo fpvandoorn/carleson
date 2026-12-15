@@ -120,9 +120,9 @@ lemma eLorentzNorm'_eq (p_nonzero : p ≠ 0) (p_ne_top : p ≠ ⊤) {f : α → 
     = eLpNorm (fun (t : ℝ≥0) ↦ t ^ p⁻¹.toReal * rearrangement f t μ) q
         (volume.withDensity (fun (t : ℝ≥0) ↦ t⁻¹)) := by
   by_cases q_zero : q = 0
-  · rw [q_zero, eLorentzNorm'_exponent_zero', eLpNorm_exponent_zero (by fun_prop)]
+  · rw [q_zero, eLorentzNorm'_exponent_zero_right, eLpNorm_exponent_zero (by fun_prop)]
   by_cases q_top : q = ⊤
-  · rw [q_top, eLorentzNorm'_exponent_top,
+  · rw [q_top, eLorentzNorm'_exponent_top_right,
       iSup_mul_distribution_rpow_eq_iSup_rpow_mul_rearrangement
         (ENNReal.toReal_pos p_nonzero p_ne_top)]
     simp only [ENNReal.toReal_inv]
@@ -248,7 +248,7 @@ lemma eLorentzNorm'_eq' (p_nonzero : p ≠ 0) (p_ne_top : p ≠ ⊤) {f : α →
   eLorentzNorm' f p q μ
     = eLpNorm (fun (t : ℝ≥0) ↦ t ^ (p⁻¹.toReal - q⁻¹.toReal) * rearrangement f t μ) q := by
   by_cases q_zero : q = 0
-  · rw [q_zero, eLorentzNorm'_exponent_zero', eLpNorm_exponent_zero (by fun_prop)]
+  · rw [q_zero, eLorentzNorm'_exponent_zero_right, eLpNorm_exponent_zero (by fun_prop)]
   rw [eLorentzNorm'_eq p_nonzero p_ne_top]
   by_cases q_top : q = ⊤
   · rw [q_top, ENNReal.toReal_inv, ENNReal.inv_top, ENNReal.toReal_zero, sub_zero,

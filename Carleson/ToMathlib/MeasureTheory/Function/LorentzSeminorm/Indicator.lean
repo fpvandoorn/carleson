@@ -2,130 +2,125 @@ module
 
 public import Carleson.ToMathlib.MeasureTheory.Function.LorentzSeminorm.Basic
 
+/-!
+# The Lorentz seminorm and indicator functions
+
+This file contains results about the Lorentz seminorm of indicator functions, analogous to
+`Mathlib.MeasureTheory.Function.LpSeminorm.Indicator`.
+
+## Main results
+
+* `eLorentzNorm_indicator_const`, `eLorentzNorm_indicator_const'`: the Lorentz seminorm of
+  `s.indicator fun _ ↦ a` is `‖a‖ₑ * (p / q) ^ (1 / q) * μ s ^ (1 / p)`.
+* `eLorentzNorm_indicator_eq_eLorentzNorm_restrict`, `memLorentz_indicator_iff_restrict`
+* `eLorentzNorm_indicator_le`, `MemLorentz.indicator`, `memLorentz_indicator_const`
+-/
+
+-- Upstreaming status: ready, modulo the upstreaming of `LorentzSeminorm.Basic`
+
 public section
 
 noncomputable section
 
 open TopologicalSpace MeasureTheory Filter
 
-open scoped NNReal ENNReal Topology
+open scoped NNReal ENNReal
 
-variable {α ε ε' : Type*} {m m0 : MeasurableSpace α} {p q : ℝ≥0∞} {μ : Measure α} [ENorm ε]
-  [ENorm ε']
+variable {α ε E : Type*} {m0 : MeasurableSpace α} {p q : ℝ≥0∞} {μ : Measure α}
+  [NormedAddCommGroup E]
 
 namespace MeasureTheory
 
-variable {ε : Type*} [TopologicalSpace ε] [ESeminormedAddMonoid ε]
+variable [TopologicalSpace ε] [ESeminormedAddMonoid ε] {a : ε} {s : Set α}
 
-lemma eLorentzNorm'_indicator_const' {a : ε} {s : Set α} (p_ne_zero : p ≠ 0) (p_ne_top : p ≠ ⊤)
-    (q_ne_zero : q ≠ 0) (q_ne_top : q ≠ ⊤) :
-    eLorentzNorm' (s.indicator (Function.const α a)) p q μ
-      = (p / q) ^ q.toReal⁻¹ * μ s ^ p.toReal⁻¹ * ‖a‖ₑ := by
-  have hp : 0 < p.toReal := ENNReal.toReal_pos p_ne_zero p_ne_top
-  have hq : 0 < q.toReal := ENNReal.toReal_pos q_ne_zero q_ne_top
-  set S : Set ℝ≥0 := ENNReal.ofNNReal ⁻¹' Set.Iio ‖a‖ₑ
-  have hS : MeasurableSet S := measurable_coe_nnreal_ennreal measurableSet_Iio
-  have h_eq : (fun t : ℝ≥0 ↦
-      (t : ℝ≥0∞) * distribution (s.indicator (Function.const α a)) t μ ^ p⁻¹.toReal)
-      = μ s ^ p.toReal⁻¹ • S.indicator (fun t ↦ (t : ℝ≥0∞)) := by
-    ext t
-    by_cases ht : (t : ℝ≥0∞) < ‖a‖ₑ
-    · simp [← Function.const_def, distribution_indicator_const, ht, S, mul_comm]
-    · simp [← Function.const_def, distribution_indicator_const, ht, S, ENNReal.zero_rpow_of_pos (inv_pos.mpr hp)]
-  have h_int : ∫⁻ t : ℝ≥0, S.indicator (fun t ↦ (t : ℝ≥0∞)) t ^ q.toReal
-      ∂(volume.withDensity (fun t : ℝ≥0 ↦ (t : ℝ≥0∞)⁻¹)) = ‖a‖ₑ ^ q.toReal / q := by
-    rw [lintegral_withDensity_eq_lintegral_mul₀ (by fun_prop) (by fun_prop)]
-    calc _
-      _ = ∫⁻ t in S, (t : ℝ≥0∞) ^ (q.toReal - 1) := by
-        rw [← lintegral_indicator hS]
-        apply lintegral_congr_ae
-        filter_upwards [Measure.ae_ne volume 0] with t ht
-        by_cases htS : t ∈ S
-        · simp only [Pi.mul_apply, Set.indicator_of_mem htS]
-          rw [ENNReal.rpow_sub _ _ (by simpa) (by simp), ENNReal.rpow_one, ENNReal.div_eq_inv_mul]
-        · simp [Set.indicator_of_notMem htS, ENNReal.zero_rpow_of_pos hq]
-      _ = ∫⁻ t in Set.Iio ‖a‖ₑ, t ^ (q.toReal - 1) :=
-        (setLIntegral_ennreal_eq_setLintegral_of_nnreal
-          (f := fun t ↦ t ^ (q.toReal - 1)) measurableSet_Iio).symm
-      _ = _ := by
-        rw [setLIntegral_Iio_rpow (by linarith), sub_add_cancel, ENNReal.ofReal_toReal q_ne_top]
-  rw [eLorentzNorm', h_eq, eLpNorm_const_smul''' (by fun_prop),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal q_ne_zero q_ne_top (by fun_prop)]
-  simp only [enorm_eq_self]
-  rw [h_int, ENNReal.div_rpow_of_nonneg _ _ (by positivity), one_div,
-    ENNReal.rpow_rpow_inv hq.ne', ENNReal.div_rpow_of_nonneg _ _ (by positivity),
-    ENNReal.toReal_inv]
-  simp only [div_eq_mul_inv]
+lemma eLorentzNorm'_indicator_const (p_ne_zero : p ≠ 0) (p_ne_top : p ≠ ∞) (q_ne_zero : q ≠ 0) :
+    eLorentzNorm' (s.indicator fun _ ↦ a) p q μ
+      = ‖a‖ₑ * (p / q) ^ (1 / q.toReal) * μ s ^ (1 / p.toReal) :=
+  eLorentzNorm'_of_distribution_eq_indicator (fun _ ↦ distribution_indicator_const) p_ne_zero
+    p_ne_top q_ne_zero
+
+lemma eLorentzNorm'_indicator_const_exponent_one_right (p_ne_zero : p ≠ 0) (p_ne_top : p ≠ ∞) :
+    eLorentzNorm' (s.indicator fun _ ↦ a) p 1 μ = p * (‖a‖ₑ * μ s ^ p⁻¹.toReal) := by
+  rw [eLorentzNorm'_indicator_const p_ne_zero p_ne_top one_ne_zero]
+  simp only [div_one, ENNReal.toReal_one, ENNReal.rpow_one, one_div, ENNReal.toReal_inv]
   ring
 
-lemma eLorentzNorm'_indicator_const {a : ε} (ha : ‖a‖ₑ ≠ ⊤)
-  {s : Set α} (p_ne_zero : p ≠ 0) (p_ne_top : p ≠ ⊤) :
-    eLorentzNorm' (s.indicator (Function.const α a)) p 1 μ = p * (‖a‖ₑ * μ s ^ p⁻¹.toReal) := by
-  rw [eLorentzNorm'_eq_integral_distribution_rpow]
-  congr
-  simp_rw [← Function.const_def, distribution_indicator_const (ε := ε) (μ := μ) (s := s) (a := a)]
-  unfold Set.indicator
-  simp only [ENNReal.toReal_inv, ite_pow]
-  symm
-  calc ‖a‖ₑ * μ s ^ p.toReal⁻¹
-    _ = (∫⁻ (t : ℝ≥0), (Set.Iio ‖a‖ₑ.toNNReal).indicator (fun x ↦ μ s ^ p.toReal⁻¹) t) := by
-      rw [lintegral_indicator_const measurableSet_Iio, mul_comm]
-      congr 1
-      rw [NNReal.volume_Iio, ENNReal.coe_toNNReal ha]
-  congr with t
-  unfold Set.indicator
-  rw [ENNReal.zero_rpow_of_pos (by simp only [inv_pos]; exact ENNReal.toReal_pos p_ne_zero p_ne_top)]
-  congr 1
-  simp only [Set.mem_Iio, eq_iff_iff]
-  exact (ENNReal.coe_lt_iff_lt_toNNReal ha).symm
+lemma eLorentzNorm_indicator_const (hs : NullMeasurableSet s μ) (p_ne_zero : p ≠ 0)
+    (p_ne_top : p ≠ ∞) (q_ne_zero : q ≠ 0) :
+    eLorentzNorm (s.indicator fun _ ↦ a) p q μ
+      = ‖a‖ₑ * (p / q) ^ (1 / q.toReal) * μ s ^ (1 / p.toReal) := by
+  rw [eLorentzNorm_eq_eLorentzNorm' p_ne_zero p_ne_top (aestronglyMeasurable_const.indicator₀ hs)]
+  exact eLorentzNorm'_indicator_const p_ne_zero p_ne_top q_ne_zero
 
-lemma eLorentzNorm_indicator_const₀ {a : ε} {s : Set α} (hs : NullMeasurableSet s μ) :
-  eLorentzNorm (s.indicator (Function.const α a)) p q μ
-    = if p = 0 then 0
-      else if q = 0 then 0
-      else if p = ∞ then
-        (if μ s = 0 then 0 else if q = ∞ then ‖a‖ₑ else ∞ * ‖a‖ₑ)
-      else if q = ∞ then
-        μ s ^ p.toReal⁻¹ * ‖a‖ₑ
-      else
-        (p / q) ^ q.toReal⁻¹ * μ s ^ p.toReal⁻¹ * ‖a‖ₑ := by
-  have hf : AEStronglyMeasurable (s.indicator (Function.const α a)) μ :=
+lemma eLorentzNorm_indicator_const' (hs : NullMeasurableSet s μ) (hμs : μ s ≠ 0)
+    (p_ne_zero : p ≠ 0) (q_ne_zero : q ≠ 0) :
+    eLorentzNorm (s.indicator fun _ ↦ a) p q μ
+      = ‖a‖ₑ * (p / q) ^ (1 / q.toReal) * μ s ^ (1 / p.toReal) := by
+  rcases eq_or_ne p ∞ with rfl | p_ne_top
+  swap
+  · exact eLorentzNorm_indicator_const hs p_ne_zero p_ne_top q_ne_zero
+  have hf : AEStronglyMeasurable (s.indicator fun _ ↦ a) μ :=
     aestronglyMeasurable_const.indicator₀ hs
-  rw [eLorentzNorm, ite_eq_left hf]
-  split_ifs with h₀ h₁ h₂ h₃ h₄ h₅ h₆ h₇
-  all_goals try rfl
-  · exact eLpNormEssSup_indicator_const_eq' h₄
-  · unfold Function.const
-    rw [eLpNormEssSup_indicator_const_eq s a h₄]
-  · unfold Function.const
-    rw [eLpNormEssSup_indicator_const_eq' h₅]
-    exact CommMonoidWithZero.mul_zero ⊤
-  · congr
-    exact eLpNormEssSup_indicator_const_eq s a h₅
-  · simp [h₆]
-  · have hp : 0 < p.toReal⁻¹ := by positivity [ENNReal.toReal_pos h₀ h₁]
-    rw [h₇, eLorentzNorm'_exponent_top, mul_comm]
-    calc _
-      _ = ⨆ (t : ℝ≥0) (_ : (t : ℝ≥0∞) < ‖a‖ₑ), t * μ s ^ p.toReal⁻¹ := by
-        refine iSup_congr fun t ↦ ?_
-        by_cases ht : (t : ℝ≥0∞) < ‖a‖ₑ <;> simp [← Function.const_def, distribution_indicator_const, ht, hp]
-      _ = ‖a‖ₑ * μ s ^ p.toReal⁻¹ := by
-        simp_rw [← ENNReal.iSup_mul]
-        congr
-        exact le_antisymm (iSup₂_le fun t ht ↦ ht.le)
-          (ENNReal.le_of_forall_nnreal_lt fun r hr ↦ le_iSup₂_of_le r hr le_rfl)
-  · exact eLorentzNorm'_indicator_const' h₀ h₁ h₆ h₇
+  rcases eq_or_ne q ∞ with rfl | q_ne_top
+  · simp [hf, eLpNormEssSup_indicator_const_eq s a hμs]
+  have hq : 0 < 1 / q.toReal := by simp [ENNReal.toReal_pos q_ne_zero q_ne_top]
+  simp only [eLorentzNorm, hf, ↓reduceIte, ENNReal.top_ne_zero, q_ne_zero, q_ne_top,
+    eLpNormEssSup_indicator_const_eq s a hμs, ENNReal.top_div_of_ne_top q_ne_top,
+    ENNReal.top_rpow_of_pos hq, ENNReal.toReal_top, div_zero, ENNReal.rpow_zero, mul_one]
+  rw [mul_comm]
 
-lemma eLorentzNorm_indicator_const {a : ε} {s : Set α} (hs : MeasurableSet s) :
-  eLorentzNorm (s.indicator (Function.const α a)) p q μ
-    = if p = 0 then 0
-      else if q = 0 then 0
-      else if p = ∞ then
-        (if μ s = 0 then 0 else if q = ∞ then ‖a‖ₑ else ∞ * ‖a‖ₑ)
-      else if q = ∞ then
-        μ s ^ p.toReal⁻¹ * ‖a‖ₑ
-      else
-        (p / q) ^ q.toReal⁻¹ * μ s ^ p.toReal⁻¹ * ‖a‖ₑ :=
-    eLorentzNorm_indicator_const₀ hs.nullMeasurableSet
+/-- The Lorentz seminorm of `s.indicator fun _ ↦ a`, for all exponents `p` and `q`. -/
+lemma eLorentzNorm_indicator_const_eq_ite (hs : NullMeasurableSet s μ) :
+    eLorentzNorm (s.indicator fun _ ↦ a) p q μ
+      = if p = 0 ∨ q = 0 ∨ μ s = 0 then 0
+        else ‖a‖ₑ * (p / q) ^ (1 / q.toReal) * μ s ^ (1 / p.toReal) := by
+  have hf : AEStronglyMeasurable (s.indicator fun _ ↦ a) μ :=
+    aestronglyMeasurable_const.indicator₀ hs
+  split_ifs with h
+  · rcases h with rfl | rfl | h
+    · simp [hf]
+    · simp [hf]
+    · exact eLorentzNorm_eq_zero_of_ae_zero (indicator_meas_zero h)
+  · push Not at h
+    exact eLorentzNorm_indicator_const' hs h.2.2 h.1 h.2.1
+
+lemma eLorentzNorm_indicator_const_le (p q : ℝ≥0∞) (hs : NullMeasurableSet s μ) :
+    eLorentzNorm (s.indicator fun _ ↦ a) p q μ
+      ≤ ‖a‖ₑ * (p / q) ^ (1 / q.toReal) * μ s ^ (1 / p.toReal) := by
+  rw [eLorentzNorm_indicator_const_eq_ite hs]
+  split_ifs
+  · exact zero_le
+  · exact le_rfl
+
+lemma eLorentzNorm_indicator_eq_eLorentzNorm_restrict {f : α → ε} (hs : NullMeasurableSet s μ) :
+    eLorentzNorm (s.indicator f) p q μ = eLorentzNorm f p q (μ.restrict s) := by
+  refine eLorentzNorm_congr_distribution (aestronglyMeasurable_indicator_iff₀ hs) fun t ↦ ?_
+  exact distribution_indicator_eq_restrict hs
+
+lemma eLorentzNorm_indicator_le (f : α → ε) (hs : NullMeasurableSet s μ) :
+    eLorentzNorm (s.indicator f) p q μ ≤ eLorentzNorm f p q μ := by
+  by_cases hf : AEStronglyMeasurable f μ
+  · apply eLorentzNorm_mono_enorm (hf.indicator₀ hs)
+    simp_rw [enorm_indicator_eq_indicator_enorm]
+    exact s.indicator_le_self _
+  · rw [eLorentzNorm_of_not_aestronglyMeasurable hf]
+    exact le_top
+
+lemma MemLorentz.indicator {f : α → ε} (hs : NullMeasurableSet s μ) (hf : MemLorentz f p q μ) :
+    MemLorentz (s.indicator f) p q μ :=
+  (eLorentzNorm_indicator_le f hs).trans_lt hf
+
+lemma memLorentz_indicator_iff_restrict {f : α → ε} (hs : NullMeasurableSet s μ) :
+    MemLorentz (s.indicator f) p q μ ↔ MemLorentz f p q (μ.restrict s) := by
+  rw [memLorentz_iff, memLorentz_iff, eLorentzNorm_indicator_eq_eLorentzNorm_restrict hs]
+
+lemma memLorentz_indicator_const (hs : NullMeasurableSet s μ) (c : E)
+    (hμsc : c = 0 ∨ μ s ≠ ∞) (p_ne_top : p ≠ ∞) :
+    MemLorentz (s.indicator fun _ ↦ c) p q μ := by
+  rw [memLorentz_indicator_iff_restrict hs]
+  obtain rfl | hμ := hμsc
+  · exact MemLorentz.fun_zero
+  · have := Fact.mk hμ.lt_top
+    exact memLorentz_const c p_ne_top
 
 end MeasureTheory

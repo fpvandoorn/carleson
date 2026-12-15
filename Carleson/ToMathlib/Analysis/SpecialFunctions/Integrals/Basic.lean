@@ -108,4 +108,35 @@ lemma lintegral_rpow_Ioi_top {γ : ℝ} :
     exact fun _ ha ↦ Real.enorm_of_nonneg (Real.rpow_nonneg ha.le γ)
   _ < ⊤ := Ne.lt_top' fun a ↦ h (Eq.symm a)
 
+open scoped NNReal
+
+open Set in
+/-- Change of variables `y = x ^ r` for lower Lebesgue integrals over `(0, ∞)`. -/
+theorem lintegral_Ioi_comp_rpow {r : ℝ} (hr : 0 < r) (g : ℝ → ℝ≥0∞) :
+    ∫⁻ y in Ioi 0, g y = ∫⁻ x in Ioi 0, ENNReal.ofReal (r * x ^ (r - 1)) * g (x ^ r) := by
+  have himg : (fun x : ℝ ↦ x ^ r) '' Ioi 0 = Ioi 0 := by
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      exact Real.rpow_pos_of_pos hx r
+    · intro hy
+      refine ⟨y ^ r⁻¹, Real.rpow_pos_of_pos hy _, ?_⟩
+      dsimp only
+      rw [← Real.rpow_mul hy.le, inv_mul_cancel₀ hr.ne', Real.rpow_one]
+  conv_lhs => rw [← himg]
+  rw [lintegral_image_eq_lintegral_abs_deriv_mul measurableSet_Ioi
+    (fun x hx ↦ (Real.hasDerivAt_rpow_const (Or.inl (ne_of_gt hx))).hasDerivWithinAt)
+    ((Real.strictMonoOn_rpow_Ici_of_exponent_pos hr).injOn.mono Ioi_subset_Ici_self)]
+  refine setLIntegral_congr_fun measurableSet_Ioi fun x hx ↦ ?_
+  rw [abs_of_nonneg (mul_pos hr (Real.rpow_pos_of_pos hx _)).le]
+
+/-- Change of variables `t = s ^ r` for lower Lebesgue integrals over `ℝ≥0`. -/
+theorem lintegral_nnreal_comp_rpow {r : ℝ} (hr : 0 < r) (G : ℝ≥0∞ → ℝ≥0∞) :
+    ∫⁻ t : ℝ≥0, G t
+      = ∫⁻ s : ℝ≥0, ENNReal.ofReal r * (s : ℝ≥0∞) ^ (r - 1) * G ((s : ℝ≥0∞) ^ r) := by
+  rw [lintegral_nnreal_eq_lintegral_Ioi_ofReal, lintegral_nnreal_eq_lintegral_Ioi_ofReal
+    (f := fun e ↦ ENNReal.ofReal r * e ^ (r - 1) * G (e ^ r)), lintegral_Ioi_comp_rpow hr]
+  refine setLIntegral_congr_fun measurableSet_Ioi fun x hx ↦ ?_
+  simp only [ENNReal.ofReal_mul hr.le, ENNReal.ofReal_rpow_of_pos hx]
+
 end MeasureTheory

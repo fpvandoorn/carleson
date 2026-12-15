@@ -200,8 +200,8 @@ theorem HasRestrictedWeakType.hasRestrictedWeakType'_nnreal
           gcongr
           apply hT.without_finiteness p_ne_zero p_ne_top hpq.symm.ne_zero q_ne_top c_pos T_zero_of_ae_zero s G hs hG
         _ = c * (‖a‖ₑ * μ s ^ p⁻¹.toReal) * (ν G) ^ q⁻¹.toReal := by ring
-        _ = (c / p) * eLorentzNorm' (s.indicator (Function.const α a)) p 1 μ * ν G ^ q⁻¹.toReal := by
-          rw [eLorentzNorm'_indicator_const (by simp) p_ne_zero p_ne_top]
+        _ = (c / p) * eLorentzNorm' (s.indicator fun _ ↦ a) p 1 μ * ν G ^ q⁻¹.toReal := by
+          rw [eLorentzNorm'_indicator_const_exponent_one_right p_ne_zero p_ne_top]
           rw [← mul_assoc (c / p), ENNReal.div_mul_cancel p_ne_zero p_ne_top]
     · rename_i f a s hs hfs hf hg
       rw [FunLike.coe_add]
@@ -225,8 +225,8 @@ theorem HasRestrictedWeakType.hasRestrictedWeakType'_nnreal
         _ = c / p * eLorentzNorm' (f + g) p 1 μ * ν G ^ q⁻¹.toReal := by
           rw [← add_mul, ← mul_add]
           congr
-          rw [eLorentzNorm'_eq_integral_distribution_rpow,
-            eLorentzNorm'_eq_integral_distribution_rpow, eLorentzNorm'_eq_integral_distribution_rpow]
+          rw [eLorentzNorm'_exponent_one_right,
+            eLorentzNorm'_exponent_one_right, eLorentzNorm'_exponent_one_right]
           rw [← mul_add]
           congr 1
           rw [FunLike.coe_add, g_def, SimpleFunc.coe_restrict _ hs, SimpleFunc.coe_const]
@@ -255,7 +255,8 @@ theorem HasRestrictedWeakType.hasRestrictedWeakType'_nnreal
           rw [add_comm]
           congr
           apply (ENNReal.mul_right_inj p_ne_zero p_ne_top).mp
-          rw [← eLorentzNorm'_eq_integral_distribution_rpow, eLorentzNorm'_indicator_const (by simp) p_ne_zero p_ne_top]
+          rw [← eLorentzNorm'_exponent_one_right, ← const_def,
+            eLorentzNorm'_indicator_const_exponent_one_right p_ne_zero p_ne_top]
           simp
   · intro f hf h hf'
     by_cases f_zero : f =ᶠ[ae μ] 0
@@ -318,7 +319,7 @@ lemma HasRestrictedWeakType'.hasLorentzType [SigmaFinite ν]
   intro f hf
   have hf' : AEStronglyMeasurable (T f) ν := (hT f hf ∅ MeasurableSet.empty).1
   use (hT f hf ∅ MeasurableSet.empty).1
-  rw [eLorentzNorm_eq_eLorentzNorm' hpq.ne_zero hp hf', eLorentzNorm'_exponent_top]
+  rw [eLorentzNorm_eq_eLorentzNorm' hpq.ne_zero hp hf', eLorentzNorm'_exponent_top_right]
   apply iSup_le
   intro l
   by_cases l_zero : l = 0
@@ -450,7 +451,7 @@ lemma HasRestrictedWeakType'.of_hasRestrictedWeakType'_nnreal
   use T_meas hf
   have mul_unit {f : α → 𝕂} {c : 𝕂} (hc : c ∈ RCLike.Components) (hf : MemLorentz f p 1 μ) :
       MemLorentz (c • f) p 1 μ := by
-    refine hf.trans_le' <| eLorentzNorm_mono_enorm_ae (by fun_prop) <|
+    refine hf.trans_le' <| eLorentzNorm_mono_enorm_ae (hf.aestronglyMeasurable.const_smul c) <|
       .of_forall fun x ↦ ?_
     simp only [Pi.smul_apply, smul_eq_mul, enorm_mul]
     nth_rw 2 [← one_mul ‖f x‖ₑ]
@@ -466,7 +467,8 @@ lemma HasRestrictedWeakType'.of_hasRestrictedWeakType'_nnreal
   · exact MemLorentz.add
   · intro f c hc hf
     refine hf.trans_le' (eLorentzNorm_mono_enorm_ae ?_ ?_)
-    · fun_prop (maxTransitionDepth := 2) [RCLike.component]
+    · have := hf.aestronglyMeasurable
+      fun_prop (maxTransitionDepth := 2) [RCLike.component]
     · apply Eventually.of_forall
       intro x
       have : NNNorm 𝕂 := by infer_instance
@@ -579,13 +581,12 @@ lemma HasRestrictedWeakType.hasLorentzType [SigmaFinite μ] {𝕂 : Type*}
     have := hT F G hF F_finite hG G_finite
     constructor
     · apply T_meas
-      rw [memLorentz_iff_memLorentz_embedRCLike, memLorentz_iff, const_def,
-        eLorentzNorm_indicator_const hF]
-      simp only [one_ne_zero, ↓reduceIte, one_ne_top, enorm_NNReal, ENNReal.coe_one, mul_one,
-        div_one, toReal_one, inv_one, ENNReal.rpow_one]
+      rw [memLorentz_iff_memLorentz_embedRCLike, memLorentz_iff,
+        eLorentzNorm_indicator_const_eq_ite hF.nullMeasurableSet]
       split_ifs
       · simp
-      have : 0 ≤ p.toReal⁻¹ := by simp
+      have : 0 ≤ 1 / p.toReal := by positivity
+      simp only [div_one, ENNReal.toReal_one, ENNReal.rpow_one]
       finiteness
     · convert this.2
       ext x

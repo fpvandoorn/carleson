@@ -224,11 +224,11 @@ lemma hasStrongType_iff_hasLorentzType [ESeminormedAddMonoid ε₁] [ESeminormed
   unfold HasStrongType HasLorentzType
   constructor
   · intro h f hf
-    have hf' := MemLorentz_iff_MemLp.mp hf
+    have hf' := memLorentz_iff_memLp.mp hf
     have := h f hf'
     rwa [eLorentzNorm_eq_eLpNorm this.1, eLorentzNorm_eq_eLpNorm hf'.aestronglyMeasurable]
   · intro h f hf
-    have := h f (MemLorentz_iff_MemLp.mpr hf)
+    have := h f (memLorentz_iff_memLp.mpr hf)
     rwa [← eLorentzNorm_eq_eLpNorm this.1, ← eLorentzNorm_eq_eLpNorm hf.aestronglyMeasurable]
 
 lemma hasWeakType_iff_hasLorentzType [ESeminormedAddMonoid ε₁] [ESeminormedAddMonoid ε₂]
@@ -236,12 +236,12 @@ lemma hasWeakType_iff_hasLorentzType [ESeminormedAddMonoid ε₁] [ESeminormedAd
     HasWeakType T p q μ ν c ↔ HasLorentzType T p p q ∞ μ ν c := by
   constructor
   · intro h f hf
-    have hf' := MemLorentz_iff_MemLp.mp hf
+    have hf' := memLorentz_iff_memLp.mp hf
     rw [eLorentzNorm_eq_eLpNorm hf'.aestronglyMeasurable]
     exact h f hf'
   · intro h f hf
     rw [← eLorentzNorm_eq_eLpNorm hf.aestronglyMeasurable]
-    exact h f (MemLorentz_iff_MemLp.mpr hf)
+    exact h f (memLorentz_iff_memLp.mpr hf)
 
 end HasLorentzType
 
