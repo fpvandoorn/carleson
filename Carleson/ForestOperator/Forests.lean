@@ -425,7 +425,7 @@ lemma le_C7_7_2_1 (a4 : 4 ≤ a) :
   conv_lhs => enter [2, 2]; rw [← NNReal.rpow_mul, ← div_eq_mul_inv, neg_div]
   conv_rhs => rw [C7_7_2_1]
   rw [← mul_assoc]; gcongr
-  rw [C7_3_1_1, ← NNReal.rpow_mul, ← NNReal.rpow_natCast, ← NNReal.rpow_add two_ne_zero,
+  rw [C7_3_1_1_def, ← NNReal.rpow_mul, ← NNReal.rpow_natCast, ← NNReal.rpow_add two_ne_zero,
     ← NNReal.rpow_natCast]
   gcongr
   · exact one_le_two
@@ -450,7 +450,7 @@ lemma le_C7_7_2_2 (a4 : 4 ≤ a) :
   conv_lhs => enter [2, 2]; rw [← NNReal.rpow_mul, ← div_eq_mul_inv, neg_div]
   conv_rhs => rw [C7_7_2_2, ← NNReal.rpow_natCast]
   rw [← mul_assoc]; gcongr
-  rw [C7_3_1_2, ← NNReal.rpow_mul, ← NNReal.rpow_natCast, ← NNReal.rpow_add two_ne_zero]
+  rw [C7_3_1_2_def, ← NNReal.rpow_mul, ← NNReal.rpow_natCast, ← NNReal.rpow_add two_ne_zero]
   gcongr
   · exact one_le_two
   · simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat, Nat.cast_pow]
