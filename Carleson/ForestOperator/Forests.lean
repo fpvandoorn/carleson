@@ -725,7 +725,7 @@ Has value `2 ^ (440 * a ^ 3)` in the blueprint. -/
 def G2_0_4 (a n : ℕ) : ℝ≥0 := 2 ^ ((3 * 𝕔 + 15 + 5 * (𝕔 / 4)) * a ^ 3) * 2 ^ (-(n / 2 : ℝ))
 
 lemma le_sq_G2_0_4 (a4 : 4 ≤ a) : C7_7_2_1 a n ^ 2 + C7_7_3 a n * 2 ^ n ≤ G2_0_4 a n ^ 2 := by
-  simp only [C7_7_2_1, mul_pow, C7_7_3, C7_4_3, C7_4_4, G2_0_4]
+  simp only [C7_7_2_1, mul_pow, C7_7_3, C7_4_3_def, C7_4_4, G2_0_4]
   have : (2 : ℝ≥0) ^ (- (4 * n : ℝ)) ≤ 2 ^ (- (2 * n : ℝ)) := by gcongr <;> norm_num
   grw [this]
   simp only [← pow_mul, mul_assoc]
