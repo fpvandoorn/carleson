@@ -452,7 +452,7 @@ private lemma density_tree_bound_aux (hf : BoundedCompactSupport f)
     _ = C7_2_1 a * 2 ^ (((𝕔 / 2 : ℕ) + (1 : ℝ)) * a ^ 3) * dens₁ ((fun x ↦ t.𝔗 x) u) ^ (2 : ℝ)⁻¹
           * c * eLpNorm f 2 volume * eLpNorm g 2 volume := by ring
     _ = _ := by
-      rw [C7_2_1, C7_3_1_1, ENNReal.coe_pow, ← ENNReal.rpow_natCast]
+      rw [C7_2_1_def, C7_3_1_1, ENNReal.coe_pow, ← ENNReal.rpow_natCast]
       congr
       simp only [ENNReal.coe_ofNat, Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat, Nat.cast_pow,
         ENNReal.coe_pow, ← ENNReal.rpow_natCast]

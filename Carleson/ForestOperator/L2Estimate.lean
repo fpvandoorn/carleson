@@ -153,7 +153,7 @@ lemma eLpNorm_MB_le {𝕜 : Type*} [RCLike 𝕜] {f : X → 𝕜} (hf : BoundedC
 
 /-- The constant used in `nontangential_operator_bound`.
 Has value `2 ^ (102 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_2_2 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 2) * a ^ 3)
+@[no_expose] def C7_2_2 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 2) * a ^ 3)
 
 -- Bound for (7.2.3) in the proof of `nontangential_pointwise_bound`
 omit [TileStructure Q D κ S o] in
@@ -689,7 +689,7 @@ lemma boundary_geometric_series :
     _ = _ := by rw [← pow_succ]
 
 /-- can be improved to `2 ^ (10 * a + 5 / 2)` -/
-irreducible_def C7_2_3 (a : ℕ) : ℝ≥0 := 2 ^ (12 * (a : ℝ))
+@[no_expose] def C7_2_3 (a : ℕ) : ℝ≥0 := 2 ^ (12 * (a : ℝ))
 
 lemma boundary_operator_bound_aux (hf : BoundedCompactSupport f) (hg : BoundedCompactSupport g) :
     ‖∫ x, conj (g x) * (t.boundaryOperator u f x).toReal‖ₑ ≤
@@ -769,7 +769,9 @@ lemma boundary_operator_bound (hf : BoundedCompactSupport f) :
 
 /-- The constant used in `tree_projection_estimate`.
 Has value `2 ^ (130 * a ^ 3)` in the blueprint. -/
-irreducible_def C7_2_1 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 5 + 𝕔 / 4) * a ^ 3)
+@[no_expose] def C7_2_1 (a : ℕ) : ℝ≥0 := 2 ^ ((𝕔 + 5 + 𝕔 / 4) * a ^ 3)
+
+lemma C7_2_1_def (a : ℕ) : C7_2_1 a = 2 ^ ((𝕔 + 5 + 𝕔 / 4) * a ^ 3) := by rfl
 
 -- Auxiliary function used in the proof of Lemma 7.2.1
 private def eI𝒬u_mul (u : 𝔓 X) (f : X → ℂ) : X → ℂ := fun y ↦ exp (.I * 𝒬 u y) * f y
@@ -806,10 +808,10 @@ private lemma le_C7_2_1 {a : ℕ} (ha : 4 ≤ a) :
       gcongr; rw [← ENNReal.rpow_natCast, Nat.cast_mul]
       apply ENNReal.rpow_le_rpow_of_exponent_le one_le_two ?_
       linarith [show 4 ≤ (a : ℝ) by exact_mod_cast ha]
-    · rw [C7_1_3_def, C7_2_3_def]
+    · rw [C7_1_3_def, C7_2_3]
       norm_cast
       exact le_of_eq (pow_add _ _ _).symm
-    · rw [C7_2_2_def]
+    · rw [C7_2_2]
       norm_cast
       gcongr
       simp [add_mul]

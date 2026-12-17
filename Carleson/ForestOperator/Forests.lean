@@ -42,7 +42,7 @@ lemma estimate_C7_4_5 {a : ℕ} (n : ℕ) (ha : 4 ≤ a) :
 
 lemma estimate_C7_4_6 {a : ℕ} (n : ℕ) (ha : 4 ≤ a) :
     C7_4_6 a n ≤ 2 ^ ((2 * 𝕔 + 9 + 𝕔 / 4) * a ^ 3) * 2 ^ (-(4 * n : ℝ)) := by
-  simp_rw [C7_4_6, C7_2_1, C7_6_2, C2_1_3, ← mul_assoc, ← pow_add, NNReal.rpow_neg,
+  simp_rw [C7_4_6, C7_2_1_def, C7_6_2, C2_1_3, ← mul_assoc, ← pow_add, NNReal.rpow_neg,
     ← div_eq_mul_inv]
   gcongr 2 ^ ?_ / 2 ^ ?_
   · exact one_le_two
