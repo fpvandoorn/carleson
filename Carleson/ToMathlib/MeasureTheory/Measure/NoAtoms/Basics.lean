@@ -377,7 +377,6 @@ protected theorem iInter_of_monotone {ι : Type*} [Preorder ι] [IsCodirectedOrd
   | inl _ => simp
   | inr _ => exact MeasureTheory.NoAtoms'.iInter_of_monotone_of_frequently hsm <| .of_forall hs
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem exists_measurable_sets_measure_eq :
     ∃ Ts : Set.Iic (μ univ) → Set α, Monotone Ts ∧ ∀ x, MeasurableSet (Ts x) ∧ μ (Ts x) = x := by
   set P : Set.Iic (μ univ) → Set α → Prop := fun t St ↦ MeasurableSet St ∧ μ St = t

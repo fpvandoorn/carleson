@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Carleson.ToMathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 public section
 
@@ -75,29 +75,21 @@ lemma van_der_Corput {a b : ℝ} (hab : a ≤ b) {n : ℤ} {φ : ℝ → ℂ} {B
       push_cast [abs_of_nonneg n_nonneg]
       linarith [Real.two_le_pi]
     calc _
-      _ = ‖∫ x in Ioo a b, exp (I * n * x) * φ x‖ := by
-        rw [intervalIntegral.integral_of_le hab, integral_Ioc_eq_integral_Ioo]
-      _ ≤ B * volume.real (Ioo a b) := by
-        refine norm_setIntegral_le_of_norm_le_const measure_Ioo_lt_top fun x hx ↦ ?_
-        simpa [norm_exp] using h2 x hx
+      _ ≤ B * |b - a| := intervalIntegral.norm_integral_le_of_norm_le_const_uIoo fun x hx ↦ by
+        simpa [norm_exp] using h2 x (uIoo_of_le hab ▸ hx)
       _ = 2 * π * (b - a) * B * (2 * π)⁻¹ := by
-        rw [Real.volume_real_Ioo_of_le hab]
+        rw [abs_of_nonneg hba]
         field_simp
       _ ≤ 2 * π * (b - a) * (B + K * (b - a) / 2) * (1 + |n| * (b - a))⁻¹ := by
         gcongr
         exact le_add_of_nonneg_right (by positivity)
   have n_pos : 0 < n := by exact_mod_cast pos_of_mul_pos_left (Real.pi_pos.trans_le h) hba
-  have h' : π / n ≤ b - a := by
-    rw [div_le_iff₀ (by positivity)]
-    linarith
+  have h' : π / n ≤ b - a := (div_le_iff₀' (by positivity)).2 h
   have pi_div_n_pos : 0 < π / n := by positivity
   calc _
     _ = 1 / 2 * ‖(∫ x in a..b, exp (I * n * x) * φ x)
           - ∫ x in a..b, exp (I * n * (x + π / n)) * φ x‖ := by
-      have hn : (n : ℂ) ≠ 0 := by exact_mod_cast n_pos.ne'
-      have exp_shift (x : ℝ) : exp (I * n * (x + π / n)) = -exp (I * n * x) := by
-        rw [mul_add, exp_add, show I * n * (π / n) = π * I by field_simp, exp_pi_mul_I, mul_neg_one]
-      simp [exp_shift, intervalIntegral.integral_neg, ← two_mul]
+      simp [mul_add, show I * n * (π / n) = π * I by field_simp [n_pos.ne'], ← two_mul]
     _ = 1 / 2 * ‖(∫ x in a..(a + π / n), exp (I * n * x) * φ x)
           + (∫ x in (a + π / n)..b, exp (I * n * x) * φ x)
           - ((∫ x in a..(b - π / n), exp (I * n * (x + π / n)) * φ x)
@@ -120,30 +112,23 @@ lemma van_der_Corput {a b : ℝ} (hab : a ≤ b) {n : ℤ} {φ : ℝ → ℂ} {B
         ring
       · exact intervalIntegrable_continuous_mul_lipschitzOnWith (by linarith) (by fun_prop)
           (h1.mono (Ioo_subset_Ioo (by linarith) le_rfl))
-      · have : IntervalIntegrable (fun x ↦ exp (I * n * (x + π / n)) * φ x) volume a (b - π / n) :=
-          intervalIntegrable_continuous_mul_lipschitzOnWith (by linarith) (by fun_prop)
-            (h1.mono (Ioo_subset_Ioo le_rfl (by linarith)))
-        simpa using this.comp_sub_right (π / n)
-    _ ≤ 1 / 2 * (‖∫ x in a..(a + π / n), exp (I * n * x) * φ x‖
-          + ‖∫ x in (a + π / n)..b, exp (I * n * x) * (φ x - φ (x - π / n))‖
-          + ‖∫ x in (b - π / n)..b, exp (I * n * (x + π / n)) * φ x‖) := by
+      · exact intervalIntegrable_continuous_mul_lipschitzOnWith (by linarith) (by fun_prop)
+          (h1.comp (IsometryEquiv.subRight (π / n)).isometry.lipschitzWith.lipschitzOnWith
+            fun x _ ↦ by simp; grind)
+    _ ≤ 1 / 2 * (B * |a + π / n - a| + K * (π / n) * |b - (a + π / n)|
+          + B * |b - (b - π / n)|) := by
       grw [norm_sub_le, norm_add_le]
-    _ ≤ 1 / 2 * (B * volume.real (Ioo a (a + π / n))
-          + K * (π / n) * volume.real (Ioo (a + π / n) b)
-          + B * volume.real (Ioo (b - π / n) b)) := by
       gcongr
-      all_goals
-        rw [intervalIntegral.integral_of_le (by linarith), integral_Ioc_eq_integral_Ioo]
-        refine norm_setIntegral_le_of_norm_le_const measure_Ioo_lt_top fun x hx ↦ ?_
-      · simpa [norm_exp] using h2 x (by grind)
-      · have hy : x - π / n ∈ Ioo a b := by grind
-        grw [norm_mul, h1.norm_sub_le (by grind) hy]
+      · refine intervalIntegral.norm_integral_le_of_norm_le_const_uIoo fun x hx ↦ ?_
+        simpa [norm_exp] using h2 x (by grind [uIoo])
+      · refine intervalIntegral.norm_integral_le_of_norm_le_const_uIoo fun x hx ↦ ?_
+        grw [norm_mul, h1.norm_sub_le (by grind [uIoo]) (by grind [uIoo])]
         simp [norm_exp, Real.norm_of_nonneg pi_div_n_pos.le]
-      · simpa [norm_exp] using h2 x (by grind)
+      · refine intervalIntegral.norm_integral_le_of_norm_le_const_uIoo fun x hx ↦ ?_
+        simpa [norm_exp] using h2 x (by grind [uIoo])
     _ = π / n * (B + K * (b - (a + π / n)) / 2) := by
-      rw [Real.volume_real_Ioo_of_le, Real.volume_real_Ioo_of_le, Real.volume_real_Ioo_of_le]
-      · ring
-      all_goals linarith
+      rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
+      ring
     _ ≤ π / n * (B + K * (b - a) / 2) := by
       gcongr
       linarith

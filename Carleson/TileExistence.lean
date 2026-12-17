@@ -972,15 +972,13 @@ lemma small_boundary' (k : ℤ) (hk : -S ≤ k) (hk_mK : -S ≤ k - K') (y : Yk 
             ball (z : X) (4⁻¹ * D ^ (k' : ℤ))) := by
       rw [tsum_fintype, Finset.mul_sum]
       gcongr with k'
-      rw [measure_iUnion, ← ENNReal.tsum_mul_left]
+      rw [measure_iUnion (?_) (by measurability), ← ENNReal.tsum_mul_left]
       · gcongr with z
         by_cases h : clProp(le_s hk_mK k',z|hk,y)
         · simpa [h] using volume_tile_le_volume_ball _ _ z
         · simp [h]
-      · refine (hI3_disjoint (le_s hk_mK k')).mono fun _ _ h ↦ h.mono ?_ ?_ <;>
-          exact iSup_const_le.trans
-            ((ball_subset_ball (by gcongr; norm_num)).trans (I3_prop_3_1 _ _))
-      · exact fun _ ↦ .iUnion fun _ ↦ measurableSet_ball
+      · exact pairwise_disjoint_mono (hI3_disjoint (le_s hk_mK k')) fun z ↦
+          iSup_const_le.trans ((ball_subset_ball (by gcongr; norm_num)).trans (I3_prop_3_1 _ z))
     _ ≤ C4_1_7 X * volume (I3 hk y) := by
       rw [← measure_iUnion]
       · gcongr
@@ -992,16 +990,11 @@ lemma small_boundary' (k : ℤ) (hk : -S ≤ k) (hk_mK : -S ≤ k - K') (y : Yk 
         obtain ⟨x, hx⟩ := infEDist_lt_iff.mp hu'.I3_infdist_lt
         refine disjoint_left.mpr fun x' hx' hx'' ↦ hx.1 (hu.I3_subset (I3_prop_3_1 _ u ?_))
         have h6 : dist (u' : X) x < 6 * D ^ (l' : ℤ) := by
-          rw [← edist_lt_ofReal, ENNReal.ofReal_mul (by norm_num),
-            ENNReal.ofReal_zpow (realD_pos a)]
-          simpa using hx.2
-        have h25 : 25 * (D : ℝ) ^ (l' : ℤ) ≤ D ^ (l : ℤ) := calc
-          _ ≤ D * (D : ℝ) ^ (l' : ℤ) :=
-            mul_le_mul_of_nonneg_right (twentyfive_le_realD X) (by positivity)
-          _ = D ^ ((l' : ℤ) + 1) := by rw [zpow_add_one₀ (realD_pos a).ne', mul_comm]
-          _ ≤ _ := zpow_le_zpow_right₀ (one_le_realD a) hl
-        rw [mem_ball] at hx' hx'' ⊢
-        linarith [dist_triangle4 x u' x' u, dist_comm x u', dist_comm x' u']
+          simpa [← edist_lt_ofReal, ENNReal.ofReal_zpow (realD_pos a), -defaultD] using hx.2
+        have h25 : 25 * (D : ℝ) ^ (l' : ℤ) ≤ D ^ (l : ℤ) := by
+          grw [twentyfive_le_realD X, mul_comm, ← zpow_add_one₀ (realD_pos a).ne']
+          exact zpow_le_zpow_right₀ (one_le_realD a) hl
+        grind [mem_ball, dist_comm, dist_triangle4 x u' x' u]
       · exact fun _ ↦ .iUnion fun _ ↦ .iUnion fun _ ↦ measurableSet_ball
 
 lemma small_boundary (k : ℤ) (hk : -S ≤ k) (hk_mK : -S ≤ k - K') (y : Yk X k) :
