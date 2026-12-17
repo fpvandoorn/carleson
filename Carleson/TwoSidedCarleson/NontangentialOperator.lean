@@ -609,10 +609,10 @@ theorem cotlar_set_F₂ (ha : 4 ≤ a) (hr : 0 < r) (hR : r ≤ R)
   unfold distribution at this
   simp_rw [iSup_le_iff] at this
   have := this (C10_1_4 a * (globalMaximalFunction volume 1 g x).toNNReal)
-  have constants : C10_1_4 a = C10_0_3 a * (2 ^ (a + 2)) := by rw [C10_1_4_def, C10_0_3_def]; ring
+  have constants : C10_1_4 a = C10_0_3 a * (2 ^ (a + 2)) := by rw [C10_1_4_def, C10_0_3]; ring
   nth_rw 1 [constants] at this
   rw [coe_mul, coe_mul, coe_mul] at this --push_cast unfolds defaultA which is cumbersome
-  rw [mul_assoc, mul_assoc, ENNReal.mul_le_mul_iff_right (by rw [C10_0_3_def]; positivity) coe_ne_top,
+  rw [mul_assoc, mul_assoc, ENNReal.mul_le_mul_iff_right (by rw [C10_0_3]; positivity) coe_ne_top,
     ← mul_assoc, mul_comm, ENNReal.coe_toNNReal hMinfty,
     ← ENNReal.le_div_iff_mul_le ?ne_z ?ne_t] at this
   case ne_z => left; exact mul_ne_zero (by simp) hMzero --again due to defaultA behaviour
