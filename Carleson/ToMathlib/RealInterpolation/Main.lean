@@ -977,8 +977,7 @@ lemma exists_hasStrongType_real_interpolation_aux₀ {p₀ p₁ q₀ q₁ p q : 
   have q₁pos : 0 < q₁ := pos_of_rb_Ioc hp₁
   have q_pos : 0 < q := interpolated_pos' q₀pos q₁pos (ne_top_of_Ioo ht) hq
   have hf₂ : eLpNorm f p₀ μ = 0 := eLpNorm_eq_zero_of_eLpNorm_eq_zero p_pos.ne' hF
-  have hf₁ : MemLp f p₀ μ := MemLp.zero.of_le_eNorm (g := (0 : α → ℝ≥0∞)) hf.aestronglyMeasurable
-    ((eLpNorm_eq_zero_iff p_pos.ne').1 ((eLpNorm_eNorm f hf.aestronglyMeasurable).trans hF)).le
+  have hf₁ : MemLp f p₀ μ := by rw [memLp_iff_eLpNorm_of_pos hp₀.1, hf₂]; exact zero_lt_top
   have := (h₀T f hf₁).2
   rw [hf₂, mul_zero] at this
   have wnorm_0 : wnorm (T f) q₀ ν = 0 := nonpos_iff_eq_zero.mp this
