@@ -801,12 +801,12 @@ private lemma le_C7_2_1 {a : ℕ} (ha : 4 ≤ a) :
   _ ≤ (3 : ℕ) • (2 : ℝ≥0∞) ^ ((𝕔 + 4 + 𝕔 / 4) * a ^ 3 + 12 * a) := by
     rw [three'_nsmul]
     gcongr
-    · rw [C7_1_3_def, CMB_defaultA_two_eq, pow_add]
+    · rw [C7_1_3, CMB_defaultA_two_eq, pow_add]
       simp_rw [ENNReal.coe_pow, ENNReal.coe_rpow_of_ne_zero two_ne_zero, ENNReal.coe_ofNat]
       gcongr; rw [← ENNReal.rpow_natCast, Nat.cast_mul]
       apply ENNReal.rpow_le_rpow_of_exponent_le one_le_two ?_
       linarith [show 4 ≤ (a : ℝ) by exact_mod_cast ha]
-    · rw [C7_1_3_def, C7_2_3_def]
+    · rw [C7_1_3, C7_2_3_def]
       norm_cast
       exact le_of_eq (pow_add _ _ _).symm
     · rw [C7_2_2_def]
