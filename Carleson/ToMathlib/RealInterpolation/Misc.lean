@@ -817,10 +817,8 @@ lemma memLp_truncCompl_of_memLp_top (hf : MemLp f ⊤ μ) (h : μ {x | t < ‖f 
     exact hf.truncCompl
   by_cases hp0 : p = 0
   · rw [hp0, memLp_zero_iff]
-    refine ⟨aestronglyMeasurable_trnc hf.aestronglyMeasurable,
-      (measure_mono fun x hx ↦ ?_).trans_lt h⟩
-    contrapose hx
-    simp_all [trnc, truncCompl]
+    refine ⟨hf.aestronglyMeasurable.truncCompl, (measure_mono fun x hx ↦ ?_).trans_lt h⟩
+    simp_all [truncCompl, apply_ite]
   /- TODO: We currently need this annoying extra step because
     we do not have `MeasurableSet {a | t < ‖f a‖ₑ}` in general
     (since f is only aestronglymeasurable).
