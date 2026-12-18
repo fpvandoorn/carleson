@@ -116,12 +116,6 @@ end AddCircle
 
 open Set ENNReal
 
--- Analogous to `MeasureTheory.MemLp.memLp_liftIoc`
-theorem MeasureTheory.eLpNorm_eq_eLpNorm_liftIoc {T : ℝ} [hT : Fact (0 < T)] {t : ℝ} {f : ℝ → ℂ}
-  {p : ℝ≥0∞} :
-    eLpNorm f p (volume.restrict (Ioc t (t + T))) = eLpNorm (AddCircle.liftIoc T t f) p volume :=
-  (AddCircle.eLpNorm_liftIoc' T t p).symm
-
 --TODO: find better name
 theorem MeasureTheory.eLpNorm_eq_eLpNorm_liftIoc' {T : ℝ} [hT : Fact (0 < T)] {t : ℝ}
   {f : (AddCircle T) → ℂ} {p : ℝ≥0∞} :
