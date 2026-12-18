@@ -34,7 +34,7 @@ def HasRestrictedWeakType [ENorm ε₂] (T : (α → β) → (α' → ε₂)) (p
 lemma HasRestrictedWeakType.without_finiteness [ESeminormedAddMonoid ε₂] {T : (α → β) → (α' → ε₂)}
     (p_ne_zero : p ≠ 0) (p_ne_top : p ≠ ⊤) (q_ne_zero : q ≠ 0) (q_ne_top : q ≠ ⊤)
     {c : ℝ≥0} (c_pos : 0 < c) (hT : HasRestrictedWeakType T p q μ ν c)
-    (T_zero_of_ae_zero : ∀ {f : α → β} (_ : f =ᶠ[ae μ] 0), enorm ∘ T f =ᶠ[ae ν] 0) :
+    (T_zero_of_ae_zero : ∀ {f : α → β} (_ : f =ᶠ[ae μ] 0), eNorm ∘ T f =ᶠ[ae ν] 0) :
   ∀ (F : Set α) (G : Set α'), (MeasurableSet F) → (MeasurableSet G) →
     eLpNorm (T (F.indicator (fun _ ↦ 1))) 1 (ν.restrict G)
       ≤ c * (μ F) ^ p⁻¹.toReal * (ν G) ^ q⁻¹.toReal := by
@@ -70,7 +70,7 @@ lemma HasRestrictedWeakType.without_finiteness [ESeminormedAddMonoid ε₂] {T :
         rw [← nonpos_iff_eq_zero]
         apply (eLpNorm_restrict_le _ _ _ _).trans
         simp only [nonpos_iff_eq_zero]
-        apply eLpNorm_zero_of_ae_enorm_zero' (hfC := T_zero_of_ae_zero (indicator_meas_zero F_zero))
+        apply eLpNorm_zero_of_ae_eNorm_zero' (hfC := T_zero_of_ae_zero (indicator_meas_zero F_zero))
         exact (hT F ∅ hF (by simp [F_zero]) MeasurableSet.empty (by simp)).1
       simp only [not_lt, top_le_iff] at hG
       rw [hG]
@@ -118,11 +118,11 @@ theorem HasRestrictedWeakType.hasRestrictedWeakType'_nnreal
     (hT : HasRestrictedWeakType T p q μ ν c)
     (weakly_cont_T : WeaklyContinuous T p μ ν) :
       HasRestrictedWeakType' T p q μ ν (c / p) := by
-  have T_zero_of_ae_zero : ∀ {f : α → ℝ≥0} (_ : f =ᶠ[ae μ] 0), enorm ∘ T f =ᶠ[ae ν] 0 := by
+  have T_zero_of_ae_zero : ∀ {f : α → ℝ≥0} (_ : f =ᶠ[ae μ] 0), eNorm ∘ T f =ᶠ[ae ν] 0 := by
     intro f hf
     filter_upwards [T_ae_eq_of_ae_eq hf, T_zero]
     intro a h h'
-    simp only [comp_apply, Pi.zero_apply, enorm_eq_zero]
+    simp only [comp_apply, Pi.zero_apply, eNorm_eq_zero]
     rwa [h]
   have hcp : 0 < ↑c / p := by
     simp only [ENNReal.div_pos_iff, ne_eq, ENNReal.coe_eq_zero]
@@ -183,10 +183,10 @@ theorem HasRestrictedWeakType.hasRestrictedWeakType'_nnreal
         hfg'.trans_le' <| eLorentzNorm_mono_enorm_ae (by fun_prop) (by simp)
       calc _
         _ ≤ eLpNorm (T f) 1 (ν.restrict G) + eLpNorm (T g) 1 (ν.restrict G) := by
-          rw [← eLpNorm_enorm _ (T_meas hf').restrict, ← eLpNorm_enorm _ (T_meas hg').restrict]
+          rw [← eLpNorm_eNorm _ (T_meas hf').restrict, ← eLpNorm_eNorm _ (T_meas hg').restrict]
           apply (eLpNorm_add_le (by rfl)).trans'
-          apply eLpNorm_mono_enorm_ae (T_meas hfg').restrict
-          simp only [Pi.add_apply, enorm_eq_self]
+          apply eLpNorm_mono_eNorm_ae (T_meas hfg').restrict
+          simp only [Pi.add_apply, eNorm_eq_self]
           exact ae_restrict_le (T_subadd hf' hg')
         _ ≤ c / p * eLorentzNorm' f p 1 μ * ν G ^ q⁻¹.toReal + c / p *  eLorentzNorm' g p 1 μ * ν G ^ q⁻¹.toReal := by
           gcongr
@@ -231,7 +231,7 @@ theorem HasRestrictedWeakType.hasRestrictedWeakType'_nnreal
     · have := T_zero_of_ae_zero f_zero
       rw [← eLorentzNorm_eq_eLorentzNorm' hpq.ne_zero p_ne_top hf.aestronglyMeasurable,
           eLorentzNorm_congr_ae f_zero,
-          eLpNorm_zero_of_ae_enorm_zero' (T_meas hf').restrict (T_zero_of_ae_zero f_zero).restrict]
+          eLpNorm_zero_of_ae_eNorm_zero' (T_meas hf').restrict (T_zero_of_ae_zero f_zero).restrict]
       simp only [eLorentzNorm_zero, mul_zero, toReal_inv, zero_mul, nonpos_iff_eq_zero]
     by_cases hG' : ν G = ∞
     · rw [hG', ENNReal.top_rpow_of_pos, ENNReal.mul_top]
@@ -337,7 +337,7 @@ lemma HasRestrictedWeakType'.hasLorentzType [SigmaFinite ν]
         filter_upwards [G'G] with x h hx
         exact (h.mp (H_subset_G' hx)).le
       _ = eLpNorm (T f) 1 (ν.restrict H) := by
-        rw [eLpNorm_one_eq_lintegral_enorm hf'.restrict]
+        rw [eLpNorm_one_eq_lintegral_eNorm hf'.restrict]
   rw [← Ne, ← lt_top_iff_ne_top] at G_finite
   by_cases G_zero : ν G = 0
   · rw [G_zero, zero_rpow_of_pos]
@@ -375,11 +375,11 @@ lemma HasRestrictedWeakType'.hasLorentzType [SigmaFinite ν]
           intro x hx
           unfold G at hx
           rw [Set.mem_ofPred_eq] at hx ⊢; exact hx.le
-      apply mul_meas_ge_le_lintegral₀ hf'.enorm.restrict
+      apply mul_meas_ge_le_lintegral₀ hf'.eNorm.restrict
     _ ≤ (c * _ * ν G ^ q⁻¹.toReal) / ν G ^ q⁻¹.toReal := by
       gcongr
       convert (hT f hf G' hG').2 using 2
-      · rw [eLpNorm_one_eq_lintegral_enorm hf'.restrict]
+      · rw [eLpNorm_one_eq_lintegral_eNorm hf'.restrict]
         apply setLIntegral_congr G'G.symm
       · congr 1
         exact measure_congr G'G.symm
@@ -421,7 +421,7 @@ lemma HasRestrictedWeakType'.of_hasRestrictedWeakType'_nnreal
       MemLorentz (c • f) p 1 μ := by
     refine hf.trans_le' <| eLorentzNorm_mono_enorm_ae (by fun_prop) <|
       .of_forall fun x ↦ ?_
-    simp only [Pi.smul_apply, smul_eq_mul, enorm_mul]
+    simp only [Pi.smul_apply, smul_eq_mul, eNorm_mul]
     nth_rw 2 [← one_mul ‖f x‖ₑ]
     gcongr
     rw [← ofReal_norm]
@@ -441,7 +441,7 @@ lemma HasRestrictedWeakType'.of_hasRestrictedWeakType'_nnreal
       have : NNNorm 𝕂 := by infer_instance
       rw [← ofReal_norm, ← ofReal_norm]
       simp only [comp_apply, norm_algebraMap', Real.norm_eq_abs, NNReal.abs_eq,
-        ofReal_coe_nnreal, ofReal_norm, coe_le_enorm, ge_iff_le]
+        ofReal_coe_nnreal, ofReal_norm, coe_le_eNorm, ge_iff_le]
       exact RCLike.component_le_nnnorm hc
   · exact mul_unit
   · rw [one_mul]
@@ -452,13 +452,13 @@ lemma HasRestrictedWeakType'.of_hasRestrictedWeakType'_nnreal
   · intro n f g hf_add hg_add hf hg hf' hg'
     calc _
       _ ≤ eLpNorm ((fun x ↦ ‖T f x‖ₑ) + (fun x ↦ ‖T g x‖ₑ)) 1 (ν.restrict G) := by
-        apply eLpNorm_mono_enorm_ae (T_meas (hf.add hg)).restrict
-        simp only [enorm_eq_self]
+        apply eLpNorm_mono_eNorm_ae (T_meas (hf.add hg)).restrict
+        simp only [eNorm_eq_self]
         apply ae_restrict_le
         exact T_subadd hf hg
     apply (eLpNorm_add_le (by simp)).trans
     rw [mul_comm n, mul_assoc 2, mul_assoc 2, mul_assoc 2, two_mul]
-    rw [eLpNorm_enorm _ (T_meas hf).restrict, eLpNorm_enorm _ (T_meas hg).restrict]
+    rw [eLpNorm_eNorm _ (T_meas hf).restrict, eLpNorm_eNorm _ (T_meas hg).restrict]
     apply (add_le_add hf' hg').trans
     gcongr
     · apply eLorentzNorm_mono_enorm_ae hf.aestronglyMeasurable
@@ -479,20 +479,20 @@ lemma HasRestrictedWeakType'.of_hasRestrictedWeakType'_nnreal
       apply eLpNorm_eq_zero_of_ae_zero
       exact ae_restrict_le T_zero
     gcongr
-    · apply eLpNorm_mono_enorm_ae (T_meas (mul_unit hb hf)).restrict
+    · apply eLpNorm_mono_eNorm_ae (T_meas (mul_unit hb hf)).restrict
       apply ae_restrict_le
       filter_upwards [T_submul b f]
       intro x hx
       rw [← one_mul ‖T f x‖ₑ]
       apply hx.trans
       gcongr
-      rw [enorm_eq_nnnorm]
+      rw [eNorm_eq_nnNorm]
       simp only [coe_le_one_iff]
       apply RCLike.Components.norm_le_one hb
     · apply eLorentzNorm_mono_enorm_ae hf.aestronglyMeasurable
       apply Eventually.of_forall
       intro x
-      simp only [Pi.smul_apply, smul_eq_mul, enorm_mul]
+      simp only [Pi.smul_apply, smul_eq_mul, eNorm_mul]
       rw [← ofReal_norm, ← ofReal_norm, RCLike.Components.norm_eq_one hb h]
       simp
 
@@ -537,7 +537,7 @@ lemma HasRestrictedWeakType.hasLorentzType [SigmaFinite μ] {𝕂 : Type*}
     convert h
     · ext x
       simp
-    · rw [enorm_eq_nnnorm, enorm_eq_nnnorm]
+    · rw [eNorm_eq_nnNorm, eNorm_eq_nnNorm]
       simp
   · intro f g hfg
     apply T_ae_eq_of_ae_eq

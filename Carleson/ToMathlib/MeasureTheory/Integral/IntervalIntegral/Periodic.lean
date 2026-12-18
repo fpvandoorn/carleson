@@ -38,7 +38,7 @@ theorem setLIntegral_Ioc_add_eq {f : ℝ → ℝ≥0∞} (hf : Periodic f T) (t 
     ⟨fun c s _ => measure_preimage_add _ _ _⟩
   apply IsAddFundamentalDomain.setLIntegral_eq (G := AddSubgroup.zmultiples T)
   exacts [isAddFundamentalDomain_Ioc hT t, isAddFundamentalDomain_Ioc hT s,
-    (hf.comp enorm).map_vadd_zmultiples]
+    (hf.comp eNorm).map_vadd_zmultiples]
 
 theorem aestronglyMeasurable {t T : ℝ} [hT : Fact (0 < T)] {f : ℝ → ℂ}
   (periodic_f : f.Periodic T) (hf : AEStronglyMeasurable f (volume.restrict (Ioc t (t + T)))) :
@@ -105,7 +105,7 @@ lemma volume_preimage_equivIoc {T : ℝ} [hT : Fact (0 < T)] {s : Set ℝ} (hs :
     volume ((fun x ↦ (equivIoc T 0 x : ℝ)) ⁻¹' s) = volume (s ∩ Set.Ioc 0 T) := by
   rw [← Measure.restrict_apply' measurableSet_Ioc,
     ← (AddCircle.measurePreserving_mk T 0).measure_preimage
-      ((measurable_equivIoc T 0).subtype_coe.nullMeasurable hs),
+      ((measurable_equivIoc T 0).subtypeVal.nullMeasurable hs),
     Measure.restrict_apply' measurableSet_Ioc, Measure.restrict_apply' measurableSet_Ioc]
   congr 1 with x
   simp only [zero_add, Set.mem_inter_iff, Set.mem_preimage, and_congr_left_iff]

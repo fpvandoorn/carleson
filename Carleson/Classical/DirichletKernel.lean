@@ -11,7 +11,7 @@ open Finset Complex MeasureTheory
 noncomputable section
 
 def dirichletKernel (N : ℕ) : ℝ → ℂ :=
-  fun x ↦ ∑ n ∈ Icc (-Int.ofNat N) N, fourier n (x : AddCircle (2 * π))
+  fun x ↦ ∑ n ∈ Icc (-Int.ofNat N) N, AddCircle.fourier n (x : AddCircle (2 * π))
 
 def dirichletKernel' (N : ℕ) : ℝ → ℂ :=
   fun x ↦ (exp (I * N * x) / (1 - exp (-I * x)) + exp (-I * N * x) / (1 - exp (I * x)))
@@ -27,7 +27,7 @@ lemma continuous_dirichletKernel : Continuous (dirichletKernel N) := by
 lemma dirichletKernel_periodic : Function.Periodic (dirichletKernel N) (2 * π) := by
   intro x
   simp only [dirichletKernel, Int.ofNat_eq_natCast, AddSubgroup.mem_zmultiples,
-    QuotientAddGroup.mk_add_of_mem, fourier_apply, fourier_coe_apply', ofReal_mul, ofReal_ofNat]
+    QuotientAddGroup.mk_add_of_mem, AddCircle.fourier_apply, AddCircle.fourier_coe_apply', ofReal_mul, ofReal_ofNat]
 
 lemma dirichletKernel'_periodic : Function.Periodic (dirichletKernel' N) (2 * π) := by
   intro x
@@ -152,11 +152,11 @@ local instance : Fact (0 < 2 * π) where
 
 lemma norm_dirichletKernel_le {x : ℝ} : ‖dirichletKernel N x‖ ≤ 2 * N + 1 := by
   rw [dirichletKernel]
-  calc ‖∑ n ∈ Icc (-(N : ℤ)) N, (fourier n) ↑x‖
-    _ ≤ ∑ n ∈ Icc (-(N : ℤ)) N, ‖(fourier n) ↑x‖ := norm_sum_le _ _
+  calc ‖∑ n ∈ Icc (-(N : ℤ)) N, (AddCircle.fourier n) ↑x‖
+    _ ≤ ∑ n ∈ Icc (-(N : ℤ)) N, ‖(AddCircle.fourier n) ↑x‖ := norm_sum_le _ _
     _ ≤ ∑ n ∈ Icc (-(N : ℤ)) N, 1 := by
       apply sum_le_sum
-      exact fun n _ ↦ le_trans (ContinuousMap.norm_coe_le_norm (fourier n) x) (fourier_norm n).le
+      exact fun n _ ↦ le_trans (ContinuousMap.norm_coe_le_norm (AddCircle.fourier n) x) (AddCircle.fourier_norm n).le
     _ = 2 * N + 1 := by
       rw_mod_cast [sum_const, Int.card_Icc, sub_neg_eq_add, nsmul_eq_mul, mul_one,
         Int.toNat_natCast]
@@ -177,22 +177,22 @@ lemma partialFourierSum_eq_conv_dirichletKernel {f : ℝ → ℂ} {x : ℝ}
     partialFourierSum N f x =
       (1 / (2 * π)) * ∫ (y : ℝ) in (0 : ℝ)..(2 * π), f y * dirichletKernel N (x - y) := by
   calc partialFourierSum N f x
-    _ = ∑ n ∈ Icc (-(N : ℤ)) N, fourierCoeffOn Real.two_pi_pos f n * (fourier n) ↑x := by
+    _ = ∑ n ∈ Icc (-(N : ℤ)) N, AddCircle.fourierCoeffOn Real.two_pi_pos f n * (AddCircle.fourier n) ↑x := by
       rw [partialFourierSum]
-    _ = ∑ n ∈ Icc (-(N : ℤ)) N, (1 / (2 * π - 0)) • ((∫ (y : ℝ) in (0 : ℝ)..2 * π, (fourier (-n) ↑y • f y)) * (fourier n) ↑x) := by
+    _ = ∑ n ∈ Icc (-(N : ℤ)) N, (1 / (2 * π - 0)) • ((∫ (y : ℝ) in (0 : ℝ)..2 * π, (AddCircle.fourier (-n) ↑y • f y)) * (AddCircle.fourier n) ↑x) := by
       congr 1 with n
-      rw [fourierCoeffOn_eq_integral, smul_mul_assoc]
-    _ = (1 / (2 * π)) * ∑ n ∈ Icc (-(N : ℤ)) N, ((∫ (y : ℝ) in (0 : ℝ)..2 * π, (fourier (-n) ↑y • f y)) * (fourier n) ↑x) := by
-      rw [show ∑ n ∈ Icc (-(N : ℤ)) ↑N, (1 / (2 * π - 0) : ℝ) • ((∫ (y : ℝ) in (0 : ℝ)..2 * π, (fourier (-n)) ↑y • f y) * (fourier n) ↑x) = (1 / (2 * π - 0) : ℝ) • ∑ n ∈ Icc (-(N : ℤ)) ↑N, ((∫ (y : ℝ) in (0 : ℝ)..2 * π, (fourier (-n)) ↑y • f y) * (fourier n) ↑x) from (Finset.smul_sum ..).symm]
+      rw [AddCircle.fourierCoeffOn_eq_integral, smul_mul_assoc]
+    _ = (1 / (2 * π)) * ∑ n ∈ Icc (-(N : ℤ)) N, ((∫ (y : ℝ) in (0 : ℝ)..2 * π, (AddCircle.fourier (-n) ↑y • f y)) * (AddCircle.fourier n) ↑x) := by
+      rw [show ∑ n ∈ Icc (-(N : ℤ)) ↑N, (1 / (2 * π - 0) : ℝ) • ((∫ (y : ℝ) in (0 : ℝ)..2 * π, (AddCircle.fourier (-n)) ↑y • f y) * (AddCircle.fourier n) ↑x) = (1 / (2 * π - 0) : ℝ) • ∑ n ∈ Icc (-(N : ℤ)) ↑N, ((∫ (y : ℝ) in (0 : ℝ)..2 * π, (AddCircle.fourier (-n)) ↑y • f y) * (AddCircle.fourier n) ↑x) from (Finset.smul_sum ..).symm]
       rw_mod_cast [real_smul, sub_zero]
-    _ = (1 / (2 * π)) * ∑ n ∈ Icc (-(N : ℤ)) N, ((∫ (y : ℝ) in (0 : ℝ)..2 * π, (fourier (-n) ↑y • f y) * (fourier n) ↑x)) := by
+    _ = (1 / (2 * π)) * ∑ n ∈ Icc (-(N : ℤ)) N, ((∫ (y : ℝ) in (0 : ℝ)..2 * π, (AddCircle.fourier (-n) ↑y • f y) * (AddCircle.fourier n) ↑x)) := by
       congr with n
       exact (intervalIntegral.integral_mul_const _ _).symm
-    _ = (1 / (2 * π)) * ∫ (y : ℝ) in (0 : ℝ)..(2 * π), ∑ n ∈ Icc (-(N : ℤ)) N, (fourier (-n)) y • f y * (fourier n) x := by
+    _ = (1 / (2 * π)) * ∫ (y : ℝ) in (0 : ℝ)..(2 * π), ∑ n ∈ Icc (-(N : ℤ)) N, (AddCircle.fourier (-n)) y • f y * (AddCircle.fourier n) x := by
       rw [← intervalIntegral.integral_finsetSum]
       exact fun _ _ ↦ IntervalIntegrable.mul_const
         (h.continuousOn_mul fourier_uniformContinuous.continuous.continuousOn) _
-    _ = (1 / (2 * π)) * ∫ (y : ℝ) in (0 : ℝ)..(2 * π), f y * ∑ n ∈ Icc (-(N : ℤ)) N, (fourier (-n)) y * (fourier n) x := by
+    _ = (1 / (2 * π)) * ∫ (y : ℝ) in (0 : ℝ)..(2 * π), f y * ∑ n ∈ Icc (-(N : ℤ)) N, (AddCircle.fourier (-n)) y * (AddCircle.fourier n) x := by
       congr with y
       rw [mul_sum]
       congr with n
@@ -202,7 +202,7 @@ lemma partialFourierSum_eq_conv_dirichletKernel {f : ℝ → ℂ} {x : ℝ}
       congr with y
       rw [dirichletKernel]
       congr with n
-      rw [fourier_coe_apply, fourier_coe_apply, fourier_coe_apply, ←exp_add]
+      rw [AddCircle.fourier_coe_apply, AddCircle.fourier_coe_apply, AddCircle.fourier_coe_apply, ←exp_add]
       congr
       simp
       field

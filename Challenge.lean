@@ -137,7 +137,7 @@ open Real in
 `S_N f x = ∑_{n = -N}^{N} f̂ₙ e^{inx}`, where `f̂ₙ = (2π)⁻¹ ∫_0^{2π} f(y) e^{-iny} dy` is the `n`-th
 Fourier coefficient of `f` on the interval `[0, 2π]`. -/
 def partialFourierSum (N : ℕ) (f : ℝ → ℂ) (x : ℝ) : ℂ := ∑ n ∈ Finset.Icc (-(N : ℤ)) N,
-    fourierCoeffOn Real.two_pi_pos f n * fourier n (x : AddCircle (2 * π))
+    AddCircle.fourierCoeffOn Real.two_pi_pos f n * AddCircle.fourier n (x : AddCircle (2 * π))
 
 /- Basic definitions not specific to this project. -/
 section BasicDefinitions

@@ -46,8 +46,8 @@ lemma ae_tendsto_zero_of_distribution_le {α : Type*} {m : MeasurableSpace α} {
     rw [ENNReal.tsum_mul_right, ENNReal.tsum_mul_right, ENNReal.tsum_geometric,
       ← ofReal_one, ← ofReal_sub, ← ofReal_inv_of_pos (by norm_num),
       ← ofReal_mul' (by norm_num)]
-    conv => pattern ENNReal.ofReal _; ring_nf; rw [ofReal_one]
-    · rw [one_mul]
+    · conv => pattern ENNReal.ofReal _; ring_nf; rw [ofReal_one]
+      rw [one_mul]
     norm_num
   have h' : ∀ (δ: NNReal), ∀ (ε : NNReal), ∃ N₀, 0 < δ → 0 < ε →
       distribution (fun x ↦ ⨆ N > N₀, ‖f x - F N x‖ₑ) δ μ ≤ ε := by
@@ -71,7 +71,7 @@ lemma ae_tendsto_zero_of_distribution_le {α : Type*} {m : MeasurableSpace α} {
   have Eδmeasure (k : ℕ) : μ (Eδ k) ≤ δ' k := by
     apply le_trans (measure_iUnion_le _)
     rw [δ'_eq]
-    exact ENNReal.tsum_le_tsum (fun n ↦ Eεmeasure (by simp [εpos k n]))
+    exact tsum_le_tsum (fun n ↦ Eεmeasure (by simp [εpos k n]))
   -- Define final exceptional set.
   let E := ⋂ (k : ℕ), Eδ k
   -- Show that it has the desired property.
@@ -91,8 +91,8 @@ lemma ae_tendsto_zero_of_distribution_le {α : Type*} {m : MeasurableSpace α} {
     apply lt_e.trans_le'
     have := hk n
     unfold Eε superlevelSet at this
-    simp only [gt_iff_lt, enorm_eq_self, Set.mem_ofPred_eq, not_lt, iSup_le_iff,
-      enorm_le_coe] at this
+    simp only [gt_iff_lt, eNorm_eq_self, Set.mem_ofPred_eq, not_lt, iSup_le_iff,
+      eNorm_le_coe] at this
     have := this N hN
     rw [← toNNReal_le_toNNReal_iff (εpos _ _).le]
     apply this.trans'

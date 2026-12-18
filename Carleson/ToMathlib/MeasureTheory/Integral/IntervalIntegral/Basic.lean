@@ -27,7 +27,7 @@ theorem enorm_integral_eq_enorm_integral_uIoc (f : ℝ → E) :
 theorem enorm_integral_le_lintegral_enorm_uIoc : ‖∫ x in a..b, f x ∂μ‖ₑ ≤ ∫⁻ x in Ι a b, ‖f x‖ₑ ∂μ :=
   calc
     ‖∫ x in a..b, f x ∂μ‖ₑ = ‖∫ x in Ι a b, f x ∂μ‖ₑ := enorm_integral_eq_enorm_integral_uIoc f
-    _ ≤ ∫⁻ x in Ι a b, ‖f x‖ₑ ∂μ := enorm_integral_le_lintegral_enorm f
+    _ ≤ ∫⁻ x in Ι a b, ‖f x‖ₑ ∂μ := eNorm_integral_le_lintegral_eNorm f
 
 -- Generalizes Mathlib's lemma `intervalIntegral.norm_integral_le_of_norm_le_const`
 theorem norm_integral_le_of_norm_le_const_uIoo {C : ℝ} (h : ∀ x ∈ uIoo a b, ‖f x‖ ≤ C) :

@@ -48,7 +48,7 @@ lemma nullMeasurableSet_superlevelSet {ε} [TopologicalSpace ε] [ContinuousENor
   (hf : AEStronglyMeasurable f μ) :
     NullMeasurableSet (superlevelSet f t) μ := by
   unfold superlevelSet
-  apply AEStronglyMeasurable.nullMeasurableSet_lt (by fun_prop) hf.enorm.aestronglyMeasurable
+  apply AEStronglyMeasurable.nullMeasurableSet_lt (by fun_prop) hf.eNorm.aestronglyMeasurable
 
 @[measurability]
 lemma measurableSet_superlevelSet {ε} [TopologicalSpace ε] [ContinuousENorm ε] [MeasurableSpace ε]
@@ -101,7 +101,7 @@ lemma distribution_toReal_le {f : α → ℝ≥0∞} :
     distribution (ENNReal.toReal ∘ f) t μ ≤ distribution f t μ := by
   simp_rw [distribution]
   gcongr with x
-  simp [comp_apply, enorm_eq_self]
+  simp [comp_apply, eNorm_eq_self]
 
 lemma distribution_toReal_eq {f : α → ℝ≥0∞} (hf : ∀ᵐ x ∂μ, f x ≠ ∞) :
     distribution (ENNReal.toReal ∘ f) t μ = distribution f t μ := by
@@ -212,8 +212,8 @@ lemma distribution_pow (ε : Type*) [SeminormedRing ε] [NormOneClass ε] [NormM
     distribution (f ^ n) (t ^ n) μ = distribution f t μ := by
   simp_rw [distribution, Pi.pow_apply]
   refine congrArg μ <| ext fun x ↦ ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
-  · rw [mem_ofPred_eq, enorm_pow (f x) n] at hx; simpa using lt_of_pow_lt_pow_left' n hx
-  · rw [mem_ofPred_eq, enorm_pow (f x) n]; exact ENNReal.pow_right_strictMono hn hx
+  · rw [mem_ofPred_eq, eNorm_pow (f x) n] at hx; simpa using lt_of_pow_lt_pow_left' n hx
+  · rw [mem_ofPred_eq, eNorm_pow (f x) n]; exact ENNReal.pow_right_strictMono hn hx
 
 
 section distribution
@@ -247,11 +247,11 @@ lemma distribution_add_le {ε} [TopologicalSpace ε] [ESeminormedAddMonoid ε] {
       refine measure_mono fun x h ↦ ?_
       simp only [mem_union, mem_ofPred_eq, Pi.add_apply] at h ⊢
       contrapose! h
-      exact (enorm_add_le _ _).trans (add_le_add h.1 h.2)
+      exact (eNorm_add_le _ _).trans (add_le_add h.1 h.2)
     _ ≤ _ := measure_union_le _ _
 
 -- TODO: make this an iff?
-lemma distribution_eq_zero_of_ae_zero_enorm {f : α → ε} (h : enorm ∘ f =ᵐ[μ] 0) :
+lemma distribution_eq_zero_of_ae_zero_enorm {f : α → ε} (h : eNorm ∘ f =ᵐ[μ] 0) :
     distribution f t μ = 0 := by
   unfold distribution
   rw [← nonpos_iff_eq_zero]
@@ -369,7 +369,7 @@ lemma distribution_add {ε} [TopologicalSpace ε] [ESeminormedAddMonoid ε] {f g
     · have := disjoint_left.mp h hxf
       simp_all
     · simp_all
-  · apply nullMeasurableSet_lt aemeasurable_const hg.enorm
+  · apply nullMeasurableSet_lt aemeasurable_const hg.eNorm
   · apply Disjoint.aedisjoint
     apply disjoint_of_subset _ _ h
     · intro x
@@ -378,21 +378,21 @@ lemma distribution_add {ε} [TopologicalSpace ε] [ESeminormedAddMonoid ε] {f g
       have := LT.lt.ne_bot h'
       rw [ENNReal.bot_eq_zero] at this
       contrapose this
-      rw [this, enorm_zero]
+      rw [this, eNorm_zero]
     · intro x
       simp only [mem_ofPred_eq, mem_support, ne_eq]
       intro h'
       have := LT.lt.ne_bot h'
       rw [ENNReal.bot_eq_zero] at this
       contrapose this
-      rw [this, enorm_zero]
+      rw [this, eNorm_zero]
 
 lemma distribution_const_smul {f : α → ℝ≥0∞}
   {a : ℝ≥0∞} (h : a ≠ 0 ∨ t ≠ 0) (h' : a ≠ ⊤ ∨ t ≠ ⊤) :
     distribution (a • f) t μ = distribution f (t / a) μ := by
   unfold distribution
   congr with x
-  simp only [Pi.smul_apply, smul_eq_mul, enorm_eq_self]
+  simp only [Pi.smul_apply, smul_eq_mul, eNorm_eq_self]
   rw [mul_comm]
   apply (ENNReal.div_lt_iff h h').symm
 
@@ -441,7 +441,7 @@ lemma distribution_indicator_add_of_support_subset {ε} [TopologicalSpace ε] [E
       exfalso
       have : x ∉ support f := by exact fun a ↦ hxs (hfs a)
       simp only [mem_support, ne_eq, not_not] at this
-      rw [this, enorm_zero, zero_add] at h
+      rw [this, eNorm_zero, zero_add] at h
       exact (lt_self_iff_false _).mp (h.trans_le ht)
 
 /- ENNReal version of the previous lemma -/
@@ -473,7 +473,7 @@ lemma distribution_le_mul_pow_eLpNorm_enorm {ε' : Type*} [TopologicalSpace ε']
   {p : ENNReal} (hp_ne_zero : p ≠ 0) (hp_ne_top : p ≠ ⊤) {f : α → ε'} {ε : ENNReal} (hε : ε ≠ 0)
   (hmeas_top : ε = ⊤ → μ {x | ‖f x‖ₑ = ⊤} = 0) :
     distribution f ε μ  ≤ ε⁻¹ ^ p.toReal * eLpNorm f p μ ^ p.toReal := by
-  apply (meas_ge_le_mul_pow_eLpNorm_enorm μ hp_ne_zero hp_ne_top hε hmeas_top).trans'
+  apply (meas_ge_le_mul_pow_eLpNorm_eNorm μ hp_ne_zero hp_ne_top hε hmeas_top).trans'
   unfold distribution
   gcongr with x
   grind
@@ -521,7 +521,7 @@ lemma distribution_lt_top (hf : MemLp f p μ) (p_pos : 0 < p) (p_ne_top : p ≠ 
     gcongr
     exact le_of_lt
   _ ≤ (t : ℝ≥0∞)⁻¹ ^ p.toReal * eLpNorm f p μ ^ p.toReal :=
-    meas_ge_le_mul_pow_eLpNorm_enorm μ p_pos.ne' p_ne_top (by simpa using ht.ne') (by simp)
+    meas_ge_le_mul_pow_eLpNorm_eNorm μ p_pos.ne' p_ne_top (by simpa using ht.ne') (by simp)
   _ < ∞ := by finiteness
 
 end ContinuousENorm
@@ -540,7 +540,7 @@ lemma distribution_le [MeasurableSpace ε] [OpensMeasurableSpace ε]
   refine le_trans (lintegral_mono_ae ?_) (setLIntegral_le_lintegral _ _)
   apply ae_restrict_mem₀ _ |>.mono
   · grind
-  · exact hf.enorm.nullMeasurableSet_preimage measurableSet_Ioi
+  · exact hf.eNorm.nullMeasurableSet_preimage measurableSet_Ioi
 
 end ContinuousENormExtra
 
@@ -556,25 +556,25 @@ lemma distribution_smul_left {f : α → ε'} {c : ℝ≥0} (hc : c ≠ 0) :
     distribution (c • f) t μ = distribution f (t / ‖c‖ₑ) μ := by
   have h₀ : ‖c‖ₑ ≠ 0 := by
     have : ‖c‖ₑ = ‖(c : ℝ≥0∞)‖ₑ := rfl
-    rw [this, enorm_ne_zero]
+    rw [this, eNorm_ne_zero]
     exact ENNReal.coe_ne_zero.mpr hc
   unfold distribution
   congr with x
   simp only [Pi.smul_apply]
   rw [← @ENNReal.mul_lt_mul_iff_left (t / ‖c‖ₑ) _ (‖c‖ₑ) h₀ coe_ne_top,
-    enorm_smul _, ENNReal.div_mul_cancel h₀ coe_ne_top, mul_comm]
+    eNorm_smul _, ENNReal.div_mul_cancel h₀ coe_ne_top, mul_comm]
 
 variable [NormedAddCommGroup E] [MulActionWithZero 𝕜 E] [NormSMulClass 𝕜 E]
   {E' : Type*} [NormedAddCommGroup E'] [MulActionWithZero 𝕜 E'] [NormSMulClass 𝕜 E']
 
 lemma distribution_smul_left' {f : α → E} {c : 𝕜} (hc : c ≠ 0) :
     distribution (c • f) t μ = distribution f (t / ‖c‖ₑ) μ := by
-  have h₀ : ‖c‖ₑ ≠ 0 := enorm_ne_zero.mpr hc
+  have h₀ : ‖c‖ₑ ≠ 0 := eNorm_ne_zero.mpr hc
   unfold distribution
   congr with x
   simp only [Pi.smul_apply]
   rw [← @ENNReal.mul_lt_mul_iff_left (t / ‖c‖ₑ) _ (‖c‖ₑ) h₀ coe_ne_top,
-    enorm_smul _, mul_comm, ENNReal.div_mul_cancel h₀ coe_ne_top]
+    eNorm_smul _, mul_comm, ENNReal.div_mul_cancel h₀ coe_ne_top]
 
 end SMul
 

@@ -268,7 +268,7 @@ lemma le_CarlesonOperatorReal {g : ℝ → ℂ} (hg : IntervalIntegrable g volum
   calc
     _ = ‖∫ y in ⋃ n, s n, g y * ((max (1 - |x - y|) 0) * dirichletKernel' N (x - y))‖ₑ := by congr
     _ ≤ ⨆ (i : ℕ), ↑‖∫ y in s i, g y * ((max (1 - |x - y|) 0) * dirichletKernel' N (x - y))‖ₑ :=
-      le_iSup_of_tendsto this.enorm
+      le_iSup_of_tendsto this.eNorm
     _ ≤ ⨆ (r : ℝ) (_ : 0 < r) (_ : r < 1), ‖∫ y in {y | dist x y ∈ Set.Ioo r 1}, g y * ((max (1 - |x - y|) 0) * dirichletKernel' N (x - y))‖ₑ := by
       apply iSup_le
       intro n
@@ -337,20 +337,20 @@ lemma le_CarlesonOperatorReal {g : ℝ → ℂ} (hg : IntervalIntegrable g volum
                 exact boundedness₁ hy.1.le
         _ ≤   ‖∫ y in {y | dist x y ∈ Set.Ioo r 1}, g y * (exp (I * (-n * x)) * K x y * exp (I * n * y))‖ₑ
             + ‖∫ y in {y | dist x y ∈ Set.Ioo r 1}, g y * conj (exp (I * (-n * x)) * K x y * exp (I * n * y))‖ₑ := by
-          apply enorm_add_le
+          apply eNorm_add_le
         _ =   ‖∫ y in {y | dist x y ∈ Set.Ioo r 1}, exp (I * (-n * x)) * (g y * K x y * exp (I * n * y))‖ₑ
             + ‖∫ y in {y | dist x y ∈ Set.Ioo r 1}, exp (I * (-n * x)) * ((conj ∘ g) y * K x y * exp (I * n * y))‖ₑ := by
             congr 1
             · congr! 3 with y; ring
-            · rw [← RCLike.enorm_conj, ← integral_conj]
+            · rw [← RCLike.eNorm_conj, ← integral_conj]
               congr! 3 with _ y
               simp
               ring
         _ =   ‖∫ y in {y | dist x y ∈ Set.Ioo r 1}, g y * K x y * exp (I * n * y)‖ₑ
             + ‖∫ y in {y | dist x y ∈ Set.Ioo r 1}, (conj ∘ g) y * K x y * exp (I * n * y)‖ₑ := by
           congr 1 <;>
-          rw [integral_const_mul, enorm_mul, show (-n * x : ℂ) = ((-n * x : ℝ) : ℂ) by norm_cast,
-            enorm_exp_I_mul_ofReal, one_mul]
+          rw [integral_const_mul, eNorm_mul, show (-n * x : ℂ) = ((-n * x : ℝ) : ℂ) by norm_cast,
+            eNorm_exp_I_mul_ofReal, one_mul]
     _ ≤ T g x + T (conj ∘ g) x := by
       simp_rw [carlesonOperatorReal]
       apply iSup₂_le
@@ -402,11 +402,11 @@ lemma partialFourierSum_bound {g : ℝ → ℂ} (periodic_g : Function.Periodic 
   calc
     _ ≤ (‖∫ y in (x - π)..(x + π), g y * ((max (1 - |x - y|) 0) * dirichletKernel' N (x - y))‖ₑ
         + ‖∫ y in (x - π)..(x + π), g y * (dirichletKernel' N (x - y) - (max (1 - |x - y|) 0) * dirichletKernel' N (x - y))‖ₑ) / ENNReal.ofReal (2 * π) := by
-      rw [decomposition, div_eq_mul_inv, enorm_mul, enorm_inv (by simp [pi_pos.ne']),
+      rw [decomposition, div_eq_mul_inv, eNorm_mul, eNorm_inv (by simp [pi_pos.ne']),
         ← div_eq_mul_inv]
       norm_cast; gcongr
-      · apply enorm_add_le
-      · rw [enorm_eq_nnnorm, Complex.nnnorm_real, ENNReal.ofReal_le_coe]
+      · apply eNorm_add_le
+      · rw [eNorm_eq_nnNorm, Complex.nnNorm_real, ENNReal.ofReal_le_coe]
         apply le_of_eq
         norm_num [abs_eq_self.mpr Real.pi_pos.le]
     _ ≤ (T g x + T (⇑conj ∘ g) x
@@ -416,23 +416,23 @@ lemma partialFourierSum_bound {g : ℝ → ℂ} (periodic_g : Function.Periodic 
       · apply le_CarlesonOperatorReal intervalIntegrable_g hx
       · apply intervalIntegral.enorm_integral_le_lintegral_enorm_uIoc.trans
         rw [Set.uIoc_of_le (by linarith [pi_pos])]
-        simp_rw [enorm_mul]
+        simp_rw [eNorm_mul]
         calc _
           _ ≤ ∫⁻ (y : ℝ) in Set.Ioc (x - π) (x + π), ‖g y‖ₑ * ‖π‖ₑ := by
             apply setLIntegral_mono' (measurableSet_Ioc)
             intro y hy
             gcongr
-            rw [enorm_le_iff_norm_le, Real.norm_of_nonneg (by linarith [pi_pos])]
+            rw [eNorm_le_iff_norm_le, Real.norm_of_nonneg (by linarith [pi_pos])]
             rw [Dirichlet_Hilbert_eq]
             apply Dirichlet_Hilbert_diff
             constructor <;> linarith [hy.1, hy.2]
           _ = ENNReal.ofReal π * eLpNorm g 1 (volume.restrict (Set.Ioc 0 (2 * π))) := by
-            simp_rw [Real.enorm_eq_ofReal pi_pos.le, mul_comm _ (ENNReal.ofReal _)]
+            simp_rw [Real.eNorm_eq_ofReal pi_pos.le, mul_comm _ (ENNReal.ofReal _)]
             rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
             congr
             have : x + π = x - π + 2 * π := by linarith
             rw [this, Function.Periodic.setLIntegral_Ioc_add_eq _ _ 0, zero_add,
-              eLpNorm_one_eq_lintegral_enorm hg.1.aestronglyMeasurable]
+              eLpNorm_one_eq_lintegral_eNorm hg.1.aestronglyMeasurable]
             apply periodic_g.comp
     _ = (T g x + T (conj ∘ g) x) / ENNReal.ofReal (2 * π)
       + eLpNorm g 1 (volume.restrict (Set.Ioc 0 (2 * π))) / 2 := by

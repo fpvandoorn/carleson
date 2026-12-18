@@ -49,8 +49,8 @@ lemma carlesonOperator_eq_biSup_Θ'_J102 {x : X} (mf : Measurable f) (nf : (‖f
       _ ≤ ‖carlesonOperatorIntegrand K θ' q₁ q₂ f x‖ₑ +
           edist (carlesonOperatorIntegrand K θ' q₁ q₂ f x)
           (carlesonOperatorIntegrand K θ R₁ R₂ f x) := by
-          rw [edist_comm, edist_eq_enorm_sub]
-          exact enorm_add_le _ _
+          rw [edist_comm, eDist_eq_eNorm_sub]
+          exact eNorm_add_le _ _
       _ ≤ _ := by
         gcongr
         · calc
@@ -175,8 +175,8 @@ lemma BST_LNT_of_BST_NT {Q : SimpleFunc X (Θ X)}
     lowerSemicontinuous_LNT.measurable.aestronglyMeasurable
   constructor
   · exact hm
-  · refine (eLpNorm_mono_enorm hm fun x ↦ ?_).trans (hT f bf).2
-    simp_rw [enorm_eq_self]
+  · refine (eLpNorm_mono_eNorm hm fun x ↦ ?_).trans (hT f bf).2
+    simp_rw [eNorm_eq_self]
     refine iSup_le fun R₂ ↦ iSup₂_le fun R₁ mR₁ ↦ iSup₂_le fun x' mx' ↦ ?_
     rw [min_def]; split_ifs with h
     · trans ⨆ R₁ ∈ Ioo 0 R₂, ⨆ x' ∈ ball x R₁, ‖∫ y in Annulus.oo x' R₁ R₂, K x' y * f y‖ₑ; swap
@@ -186,7 +186,7 @@ lemma BST_LNT_of_BST_NT {Q : SimpleFunc X (Θ X)}
       rw [EAnnulus.oo_eq_annulus mR₁.1.le]
       apply le_iSup₂ _ mx'
     · rcases le_or_gt (upperRadius Q θ x') (ENNReal.ofReal R₁) with hur | hur
-      · rw [EAnnulus.oo_eq_empty hur, setIntegral_empty, enorm_zero]; exact zero_le
+      · rw [EAnnulus.oo_eq_empty hur, setIntegral_empty, eNorm_zero]; exact zero_le
       rw [not_le] at h
       have urnt : upperRadius Q θ x' ≠ ⊤ := by
         rw [← lt_top_iff_ne_top]; exact h.trans (by finiteness)
@@ -218,14 +218,14 @@ theorem metric_carleson [IsCancellative X (defaultτ a)]
   let g (θ : Θ X) (x : X) := ⨆ j ∈ J102, ‖carlesonOperatorIntegrand K θ j.1 j.2 f x‖ₑ
   have mg (θ : Θ X) : Measurable (g θ) :=
     Measurable.biSup _ J102.to_countable fun j mj ↦
-      (measurable_carlesonOperatorIntegrand (Q := SimpleFunc.const X θ) mf).enorm
+      (measurable_carlesonOperatorIntegrand (Q := SimpleFunc.const X θ) mf).eNorm
   calc
     _ = ∫⁻ x in G, ⨆ n, ⨆ i ∈ Finset.range (n + 1), g (enumΘ' nΘ' i) x := by
       congr with x; exact biSup_Θ'_eq_biSup_enumΘ' nΘ' g
     _ = ⨆ n, ∫⁻ x in G, ⨆ i ∈ Finset.range (n + 1), g (enumΘ' nΘ' i) x := by
       refine lintegral_iSup (fun n ↦ ?_) (fun i j hl ↦ ?_)
       · refine Measurable.iSup fun i ↦ Measurable.iSup fun mi ↦ ?_
-        refine Measurable.iSup fun j ↦ Measurable.iSup fun mj ↦ Measurable.enorm ?_
+        refine Measurable.iSup fun j ↦ Measurable.iSup fun mj ↦ Measurable.eNorm ?_
         exact measurable_carlesonOperatorIntegrand (Q := SimpleFunc.const X (enumΘ' nΘ' i)) mf
       · intro x; apply biSup_mono; simp_rw [Finset.mem_range]; lia
     _ ≤ ⨆ n, ∫⁻ x in G, g (QΘ' nΘ' mg n x) x := by

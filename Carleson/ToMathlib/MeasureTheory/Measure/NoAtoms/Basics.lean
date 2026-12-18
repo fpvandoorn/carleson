@@ -30,17 +30,17 @@ theorem measure_comap_eq_subtype_coe {α : Type*} {m0 : MeasurableSpace α} {μ 
   {s : Set α} (hs : NullMeasurableSet s μ) {t : Set s}
   (ht : NullMeasurableSet t (μ.comap Subtype.val)) :
     μ.comap Subtype.val t = μ (((↑) : s → α) '' t) :=
-  comap_apply₀ _ _ Subtype.coe_injective (fun _ => MeasurableSet.nullMeasurableSet_subtype_coe hs)
+  comap_apply₀ _ _ Subtype.coe_injective (fun _ => MeasurableSet.nullMeasurableSet_subtypeVal hs)
     ht
 
 lemma subtype {s : Set α} (hs : MeasurableSet s) : NoAtoms' (μ.comap Subtype.val : Measure s) :=
     by
   apply NoAtoms'.mk'
   intro t meas_t ht
-  rw [comap_subtype_coe_apply hs] at ht
+  rw [comap_subtypeVal_apply hs] at ht
   rcases na.exists_measurable_subset_lt (hs.subtype_image meas_t) ht with ⟨r, hrt, _, hr, hr'⟩
-  use Subtype.val ⁻¹' r, preimage_subset hrt injOn_subtype_val
-  rw [comap_subtype_coe_apply hs, comap_subtype_coe_apply hs, image_preimage_eq_of_subset]
+  use Subtype.val ⁻¹' r, preimage_subset hrt injOn_subtypeVal
+  rw [comap_subtypeVal_apply hs, comap_subtypeVal_apply hs, image_preimage_eq_of_subset]
   · use hr, hr'
   · intro x hx
     apply image_subset_range _ t
@@ -76,9 +76,7 @@ theorem exists_nullmeasurable_between {s t : Set α} (hs : NullMeasurableSet s �
     gcongr
     simp
   · calc _
-      _ = μ (u ∪ r) := by
-        apply measure_congr
-        exact eventuallyEq_of_mem hrs'.symm fun ⦃x⦄ ↦ congrArg (Or (x ∈ u))
+      _ = μ (u ∪ r) := measure_congr (EventuallyEqSet.rfl.union hrs'.symm)
       _ = μ u := by congr; simpa
       _ < μ t := hu'.2
 
@@ -342,7 +340,7 @@ instance ClosedIicTopology.subtype [TopologicalSpace α] [Preorder α] [ClosedIi
     ClosedIicTopology (Subtype p) where
   isClosed_Iic := by
     intro a
-    rw [← preimage_subtype_val_Iic]
+    rw [← preimage_subtypeVal_Iic]
     exact isClosed_induced isClosed_Iic
 
 --TODO: move
@@ -480,12 +478,12 @@ theorem exists_measurable_subset_measure_eq {t : Set α} (ht : NullMeasurableSet
   let ν : Measure u := μ.comap Subtype.val
   have ub' : x ≤ ν univ := by
     unfold ν
-    apply (measure_subtype_coe_le_comap hu.nullMeasurableSet univ).trans'
+    apply (measure_subtypeVal_le_comap hu.nullMeasurableSet univ).trans'
     simpa [hut'.measure_eq]
   have na' : NoAtoms' ν := NoAtoms'.subtype hu
   rcases exists_measurable_set_measure_eq (μ := ν) ub' with ⟨r, meas_r, hrx⟩
   use r, hut.trans' (by simp), hu.subtype_image meas_r
-  rwa [← comap_subtype_coe_apply hu]
+  rwa [← comap_subtypeVal_apply hu]
 
 theorem exists_measurable_between_measure_eq {s t : Set α} (hs : MeasurableSet s)
   (ht : NullMeasurableSet t μ) (h : s ⊆ t) {x : ENNReal} (lb : μ s ≤ x) (ub : x ≤ μ t) :
@@ -509,9 +507,7 @@ theorem exists_nullmeasurable_between_measure_eq {s t : Set α} (hs : NullMeasur
   rcases exists_measurable_between_measure_eq hr ht (hrs.trans h) lb ub with ⟨u, hu, hru, hut, hu'⟩
   use u ∪ s, hu.nullMeasurableSet.union hs, subset_union_right, union_subset hut h
   calc _
-    _ = μ (u ∪ r) := by
-      apply measure_congr
-      exact eventuallyEq_of_mem hrs'.symm fun ⦃x⦄ ↦ congrArg (Or (x ∈ u))
+    _ = μ (u ∪ r) := measure_congr (EventuallyEqSet.rfl.union hrs'.symm)
     _ = μ u := by congr; simpa
     _ = x := hu'
 

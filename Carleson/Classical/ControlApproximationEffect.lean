@@ -67,7 +67,8 @@ lemma rcarleson'_restrict {p : ℝ≥0} (hp : p ∈ Set.Ioo 1 2) {f : ℝ → �
       simp only [zero_sub]
       exact eLpNorm_mono_measure _ Measure.restrict_le_self
     _ ≤ (C_carleson_hasStrongType 4 p) * eLpNorm ((Set.Ioo (-1) (2 * π + 1)).indicator f) p volume := by
-      exact rcarleson' hp (h.trans_lt (ENNReal.mul_lt_top (by simp) hf))
+      exact rcarleson' hp ((memLp_iff_eLpNorm_of_pos (ENNReal.coe_pos.2 hp.1.pos)).2
+        (h.trans_lt (by finiteness)))
     _ ≤ 2 * (C_carleson_hasStrongType 4 p) * eLpNorm f p (volume.restrict (Set.Ioc 0 (2 * π))) := by
       rw [mul_comm 2 (ENNReal.ofNNReal _), mul_assoc]
       gcongr
@@ -90,7 +91,8 @@ lemma distribution_carlesonOperatorReal_le {δ ε p : ℝ≥0} (δpos : 0 < δ)
   (hg : eLpNorm g p (volume.restrict (Set.Ioc 0 (2 * π))) ≤ C_distribution_carlesonOperatorReal_le δ ε p) :
     distribution (T g) δ (volume.restrict (Set.Ioc 0 (2 * π))) ≤ ε := by
   apply distribution_le_of_eLpNorm_le δpos (zero_lt_one.trans hp.1)
-  apply (rcarleson'_restrict hp g_periodic (hg.trans_lt (by simp))).trans
+  apply (rcarleson'_restrict hp g_periodic
+    (memLp_iff_eLpNorm_of_isFiniteMeasure.2 (hg.trans_lt (by simp)))).trans
   calc _
     _ ≤ 2 * ↑(C_carleson_hasStrongType 4 p)
           * ENNReal.ofNNReal (C_distribution_carlesonOperatorReal_le δ ε p) := by
@@ -143,11 +145,12 @@ lemma control_approximation_effect {δ ε : ℝ≥0} (δpos : 0 < δ)
       apply distribution_mono_left
       rw [ae_restrict_iff' (measurableSet_Ioc)]
       filter_upwards with x hx
-      simp only [enorm_eq_self, iSup_le_iff]
+      simp only [eNorm_eq_self, iSup_le_iff]
       intro N
       apply partialFourierSum_bound g_periodic _ (Set.Ioc_subset_Icc_self hx)
       rw [intervalIntegrable_iff_integrableOn_Ioc_of_le Real.two_pi_pos.le, IntegrableOn]
-      exact MemLp.integrable (q := p) (by simp [hp.1.le]) (g_bound.trans_lt (by simp))
+      exact (memLp_iff_eLpNorm_of_isFiniteMeasure.2 (g_bound.trans_lt (by simp))).integrable
+        (by simp [hp.1.le])
     _ = distribution (operatorBound g) (δ / 2 + δ / 2) (volume.restrict (Set.Ioc 0 (2 * π))) := by
       congr
       simp
@@ -192,7 +195,7 @@ lemma control_approximation_effect {δ ε : ℝ≥0} (δpos : 0 < δ)
       · rw [← distribution_mul (by simp) (by simp)]
         simp only [nonpos_iff_eq_zero]
         rw [Function.const_def, distribution_const, Set.indicator_of_notMem]
-        simp only [enorm_eq_self, Set.mem_Iio, not_lt]
+        simp only [eNorm_eq_self, Set.mem_Iio, not_lt]
         have hp' : (1 : ENNReal) ≤ p := by simp [hp.1.le]
         apply (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp' g_measurable.restrict).trans
         rw [Measure.restrict_apply_univ, Real.volume_Ioc]
