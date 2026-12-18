@@ -161,8 +161,8 @@ variable (T : ℝ) [hT : Fact (0 < T)] (a a' : ℝ) {f : ℝ → B}
 theorem eLpNorm_liftIoc' (p : ℝ≥0∞) :
     eLpNorm (AddCircle.liftIoc T a f) p = eLpNorm f p (volume.restrict ((Set.Ioc a (a + T)))) := by
   rw [← map_subtypeVal_map_equivIoc_volume T a,
-    Measure.map_map measurable_subtype_coe (measurable_equivIoc T a)]
-  exact ((MeasurableEmbedding.subtype_coe measurableSet_Ioc).comp
+    Measure.map_map measurable_subtypeVal (measurable_equivIoc T a)]
+  exact ((MeasurableEmbedding.subtypeVal measurableSet_Ioc).comp
     (measurableEquivIoc' T a).measurableEmbedding).eLpNorm_map_measure.symm
 
 /-- The norm of the lift of a function `f` is equal to the norm of `f` on that period. -/
