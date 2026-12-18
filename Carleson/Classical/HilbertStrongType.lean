@@ -41,14 +41,6 @@ lemma czOperator_comp_add {g : ℝ → ℂ} {k : ℝ → ℂ} {r a : ℝ} :
 def modulationOperator (n : ℤ) (g : ℝ → ℂ) (x : ℝ) : ℂ :=
   g x * exp (I * n * x)
 
-lemma Measurable.modulationOperator (n : ℤ) {g : ℝ → ℂ} (hg : Measurable g) :
-    Measurable (modulationOperator n g) :=
-  hg.mul (measurable_const.mul measurable_ofReal).cexp
-
-lemma AEMeasurable.modulationOperator (n : ℤ) {g : ℝ → ℂ} (hg : AEMeasurable g) :
-    AEMeasurable (modulationOperator n g) :=
-  hg.mul (measurable_const.mul measurable_ofReal).cexp.aemeasurable
-
 /-- The approximate Hilbert transform `L_N g`, defined in (11.3.2).
 defined slightly differently. -/
 def approxHilbertTransform (n : ℕ) (g : ℝ → ℂ) (x : ℝ) : ℂ :=
