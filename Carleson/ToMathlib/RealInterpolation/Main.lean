@@ -403,7 +403,7 @@ lemma rewrite_norm_func {q : ℝ} {g : α' → E} [TopologicalSpace E] [Continuo
   _ ≤ ENNReal.ofReal ((2 * A) ^ q * q) * ∫⁻ s in Ioi (0 : ℝ),
       distribution g ((ENNReal.ofReal (2 * A * s)))  ν * ENNReal.ofReal (s ^ (q - 1)) := by
     have : 0 < (A : ℝ) := hA
-    refine (lintegral_norm_pow_le_distribution (by linarith)).trans_eq ?_
+    refine (lintegral_enorm_rpow_le_distribution (by linarith)).trans_eq ?_
     nth_rewrite 1 [← lintegral_scale_constant_halfspace' (a := (2 * A)) (by linarith)]
     rw [← lintegral_const_mul' _ _ (by finiteness), ← lintegral_const_mul' _ _ (by finiteness)]
     apply lintegral_congr_ae
