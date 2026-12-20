@@ -646,7 +646,7 @@ lemma lintegral_enorm_rpow_le_distribution [ENorm ε] {f : α → ε} {p : ℝ} 
   exact ae_of_all _ fun x ↦ (ENNReal.rpow_inv_le_iff hp).2 (hhf x)
 
 /-- The layer-cake theorem, or Cavalieri's principle, written using `eLpNorm`. -/
-lemma eLpNorm_pow_eq_distribution {f : α → ε} (hf : AEStronglyMeasurable f μ) {p : ℝ≥0} (hp : 0 < p) :
+lemma eLpNorm_rpow_eq_distribution {f : α → ε} (hf : AEStronglyMeasurable f μ) {p : ℝ≥0} (hp : 0 < p) :
     eLpNorm f p μ ^ (p : ℝ) =
     ∫⁻ t in Ioi (0 : ℝ), p * ENNReal.ofReal (t ^ ((p : ℝ) - 1)) * distribution f (.ofReal t) μ := by
   simp [eLpNorm_nnreal_pow_eq_lintegral hp.ne' hf,
