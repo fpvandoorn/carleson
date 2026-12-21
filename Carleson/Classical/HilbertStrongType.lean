@@ -41,14 +41,6 @@ lemma czOperator_comp_add {g : ℝ → ℂ} {k : ℝ → ℂ} {r a : ℝ} :
 def modulationOperator (n : ℤ) (g : ℝ → ℂ) (x : ℝ) : ℂ :=
   g x * exp (I * n * x)
 
-lemma Measurable.modulationOperator (n : ℤ) {g : ℝ → ℂ} (hg : Measurable g) :
-    Measurable (modulationOperator n g) :=
-  hg.mul (measurable_const.mul measurable_ofReal).cexp
-
-lemma AEMeasurable.modulationOperator (n : ℤ) {g : ℝ → ℂ} (hg : AEMeasurable g) :
-    AEMeasurable (modulationOperator n g) :=
-  hg.mul (measurable_const.mul measurable_ofReal).cexp.aemeasurable
-
 /-- The approximate Hilbert transform `L_N g`, defined in (11.3.2).
 defined slightly differently. -/
 def approxHilbertTransform (n : ℕ) (g : ℝ → ℂ) (x : ℝ) : ℂ :=
@@ -195,43 +187,17 @@ open AddCircle in
 /-- Lemma 11.1.10.
 -/
 -- todo: add lemma that relates `eLpNorm ((Ioc a b).indicator f)` to `∫ x in a..b, _`
-lemma spectral_projection_bound {f : ℝ → ℂ} {n : ℕ} (hmf : AEMeasurable f) :
+lemma spectral_projection_bound {f : ℝ → ℂ} {n : ℕ} :
     eLpNorm ((Ioc 0 (2 * π)).indicator (partialFourierSum n f)) 2 ≤
     eLpNorm ((Ioc 0 (2 * π)).indicator f) 2 := by
-  -- Proof by massaging the statement of `spectral_projection_bound_lp` into this.
-  by_cases! hf_L2 : eLpNorm ((Ioc 0 (2 * π)).indicator f) 2 = ⊤
-  · rw [hf_L2]
-    exact OrderTop.le_top _
-  rw [← lt_top_iff_ne_top] at hf_L2
-  have lift_MemLp : MemLp (liftIoc (2 * π) 0 f) 2 haarAddCircle := by
-    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, haarAddCircle_eq_smul_volume,
-      eLpNorm_smul_measure_of_ne_top (by trivial) _ _ (hmf.aestronglyMeasurable.liftIoc _ _),
-      eLpNorm_liftIoc, smul_eq_mul, zero_add]
-    apply ENNReal.mul_lt_top _ hf_L2
-    rw [← ENNReal.ofReal_inv_of_pos Real.two_pi_pos]
-    apply ENNReal.rpow_lt_top_of_nonneg ENNReal.toReal_nonneg ENNReal.ofReal_ne_top
-  let F : Lp ℂ 2 haarAddCircle :=
-    MemLp.toLp (AddCircle.liftIoc (2 * π) 0 f) lift_MemLp
-  have lp_version := spectral_projection_bound_lp (N := n) F
-  rw [Lp.norm_def, Lp.norm_def,
-    ENNReal.toReal_le_toReal (Lp.eLpNorm_ne_top (partialFourierSumLp 2 n F)) (Lp.eLpNorm_ne_top F)]
-    at lp_version
-  have haar_aesm {g : ℝ → ℂ} (hg : AEStronglyMeasurable g) :
-      AEStronglyMeasurable (liftIoc (2 * π) 0 g) haarAddCircle := by
-    rw [haarAddCircle_eq_smul_volume]
-    exact (hg.liftIoc _ _).smul_measure _
-  rw [← zero_add (2 * π), ← eLpNorm_liftIoc _ _ (f := f),
-    ← eLpNorm_liftIoc _ _ (f := partialFourierSum n f), volume_eq_smul_haarAddCircle,
-    eLpNorm_smul_measure_of_ne_top (by trivial) _ _ (haar_aesm hmf.aestronglyMeasurable),
-    eLpNorm_smul_measure_of_ne_top (by trivial) _ _
-      (haar_aesm partialFourierSum_uniformContinuous.continuous.aestronglyMeasurable),
-    smul_eq_mul, smul_eq_mul, ENNReal.mul_le_mul_iff_right (by simp [Real.pi_pos]) (by finiteness)]
-  have ae_eq_right : F =ᶠ[ae haarAddCircle] liftIoc (2 * π) 0 f := MemLp.coeFn_toLp _
-  have ae_eq_left : partialFourierSumLp 2 n F =ᶠ[ae haarAddCircle]
-      liftIoc (2 * π) 0 (partialFourierSum n f) :=
-    Filter.EventuallyEq.symm (partialFourierSum_aeeq_partialFourierSumLp 2 n f lift_MemLp)
-  rw [← eLpNorm_congr_ae ae_eq_right, ← eLpNorm_congr_ae ae_eq_left]
-  exact lp_version
+  rw [← zero_add (2 * π), ← eLpNorm_liftIoc, ← eLpNorm_liftIoc, volume_eq_smul_haarAddCircle,
+    eLpNorm_smul_measure_of_ne_zero (by positivity), eLpNorm_smul_measure_of_ne_zero (by positivity)]
+  gcongr
+  by_cases! hF : MemLp (liftIoc (2 * π) 0 f) 2 haarAddCircle
+  · rw [eLpNorm_congr_ae (partialFourierSum_aeeq_partialFourierSumLp 2 n f hF), ← Lp.eNorm_def,
+      ← Lp.eNorm_toLp hF, eNorm_le_iff_norm_le]
+    apply spectral_projection_bound_lp
+  · simp_all [memLp_iff_eLpNorm_of_ne_zero]
 
 end TwoPiPos
 
@@ -261,7 +227,7 @@ private lemma eLpNorm_indicator_modulationOperator (g : ℝ → ℂ) (n : ℤ) (
 
 /-- Lemma 11.3.1.
 -/
-lemma modulated_averaged_projection {g : ℝ → ℂ} {n : ℕ} (hmg : AEMeasurable g) :
+lemma modulated_averaged_projection {g : ℝ → ℂ} {n : ℕ} :
     eLpNorm ((Ioc 0 (2 * π)).indicator (approxHilbertTransform n g)) 2 ≤
     eLpNorm ((Ioc 0 (2 * π)).indicator g) 2 := by
   unfold approxHilbertTransform
@@ -277,12 +243,12 @@ lemma modulated_averaged_projection {g : ℝ → ℂ} {n : ℕ} (hmg : AEMeasura
   · simp [← ofReal_norm, Nat.sub_eq_of_eq_add (two_mul n)]
   refine Finset.sum_le_sum (fun i _ ↦ ?_)
   rw [eLpNorm_indicator_modulationOperator, ← eLpNorm_indicator_modulationOperator g (-i)]
-  exact spectral_projection_bound (hmg.modulationOperator (-i))
+  exact spectral_projection_bound
 
-lemma modulated_averaged_projection' {g : ℝ → ℂ} {n : ℕ} (hmg : AEMeasurable g) :
+lemma modulated_averaged_projection' {g : ℝ → ℂ} {n : ℕ} :
     eLpNorm (approxHilbertTransform n g) 2 (volume.restrict (Ioc 0 (2 * π))) ≤
     eLpNorm g 2 (volume.restrict (Ioc 0 (2 * π))) := by
-  convert modulated_averaged_projection (n := n) hmg using 1 <;>
+  convert modulated_averaged_projection (n := n) (g := g) using 1 <;>
   exact (eLpNorm_indicator_eq_eLpNorm_restrict nullMeasurableSet_Ioc).symm
 
 /- Lemma 11.3.2 `periodic-domain-shift` is in Mathlib. -/
@@ -485,7 +451,7 @@ lemma eLpNorm_convolution_dirichletApprox {g : ℝ → ℂ} {n : ℕ} (hg : MemL
     apply ENNReal.ofReal_le_of_le_toReal
     simp only [ENNReal.toReal_ofNat]
     linarith [Real.pi_lt_d2]
-  · apply modulated_averaged_projection' hg.aestronglyMeasurable.aemeasurable
+  · apply modulated_averaged_projection'
 
 /- To proceed, we will rewrite `dirichletApprox` as the sum of two terms: one is the kernel
 of the Hilbert transform, and the other one will be uniformly bounded in `L^1` (and therefore
