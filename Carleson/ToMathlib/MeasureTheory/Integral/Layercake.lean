@@ -569,9 +569,9 @@ variable {α ε : Type*} {m : MeasurableSpace α} {μ : Measure α}
 
 /-- The layer-cake theorem, or Cavalieri's principle for functions into a space with a continuous
 enorm. -/
-lemma lintegral_norm_pow_eq_distribution {f : α → ε} (hf : AEStronglyMeasurable f μ) {p : ℝ} (hp : 0 < p) :
+lemma lintegral_enorm_rpow_eq_distribution {f : α → ε} (hf : AEStronglyMeasurable f μ) {p : ℝ} (hp : 0 < p) :
     ∫⁻ x, ‖f x‖ₑ ^ p ∂μ =
-    ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (p * t ^ (p - 1)) * distribution f (.ofReal t) μ := by
+    ∫⁻ t in Ioi (0 : ℝ), .ofReal (p * t ^ (p - 1)) * distribution f (.ofReal t) μ := by
   have := lintegral_rpow_eq_lintegral_meas_lt_mul μ (f := fun x ↦ ENNReal.toReal ‖f x‖ₑ)
     (Eventually.of_forall fun x ↦ ENNReal.toReal_nonneg) hf.eNorm.ennreal_toReal hp
   simp only [mul_comm (μ _), ne_eq, ofReal_ne_top, not_false_eq_true, ← lintegral_const_mul',
@@ -635,12 +635,24 @@ lemma lintegral_norm_pow_eq_distribution {f : α → ε} (hf : AEStronglyMeasura
     · simp_rw [rpow_eq_top_iff_of_pos hp]
       exact ae_finite
 
+omit [TopologicalSpace ε] [ContinuousENorm ε] in
+/-- A version of `lintegral_enorm_rpow_eq_distribution` without the measurability hypothesis;
+in return, the conclusion is `≤` instead of `=`. -/
+lemma lintegral_enorm_rpow_le_distribution [ENorm ε] {f : α → ε} {p : ℝ} (hp : 0 < p) :
+    ∫⁻ x, ‖f x‖ₑ ^ p ∂μ ≤
+    ∫⁻ t in Ioi (0 : ℝ), .ofReal (p * t ^ (p - 1)) * distribution f (.ofReal t) μ := by
+  obtain ⟨h, hh, hhf, hh_eq⟩ := exists_measurable_le_lintegral_eq μ fun x ↦ ‖f x‖ₑ ^ p
+  refine le_of_eq_of_le (b := ∫⁻ x, ‖h x ^ p⁻¹‖ₑ ^ p ∂μ) (by simp [hh_eq, hp.ne']) ?_
+  rw [lintegral_enorm_rpow_eq_distribution (hh.pow_const _).aestronglyMeasurable hp]
+  gcongr
+  exact ae_of_all _ fun x ↦ (ENNReal.rpow_inv_le_iff hp).2 (hhf x)
+
 /-- The layer-cake theorem, or Cavalieri's principle, written using `eLpNorm`. -/
-lemma eLpNorm_pow_eq_distribution {f : α → ε} (hf : AEStronglyMeasurable f μ) {p : ℝ≥0} (hp : 0 < p) :
+lemma eLpNorm_rpow_eq_distribution {f : α → ε} (hf : AEStronglyMeasurable f μ) {p : ℝ≥0} (hp : 0 < p) :
     eLpNorm f p μ ^ (p : ℝ) =
     ∫⁻ t in Ioi (0 : ℝ), p * ENNReal.ofReal (t ^ ((p : ℝ) - 1)) * distribution f (.ofReal t) μ := by
   simp [eLpNorm_nnreal_pow_eq_lintegral hp.ne' hf,
-    lintegral_norm_pow_eq_distribution hf (NNReal.coe_pos.2 hp)]
+    lintegral_enorm_rpow_eq_distribution hf (NNReal.coe_pos.2 hp)]
 
 /-- The layer-cake theorem, or Cavalieri's principle, written using `eLpNorm`, without
     taking powers. -/
@@ -655,16 +667,16 @@ lemma eLpNorm_eq_distribution {f : α → ε} (hf : AEStronglyMeasurable f μ) {
   · unfold eLpNorm'
     rw [toReal_ofReal hp.le, one_div]
     congr 1
-    rw [← lintegral_const_mul' _ _ (by finiteness), lintegral_norm_pow_eq_distribution hf hp]
+    rw [← lintegral_const_mul' _ _ (by finiteness), lintegral_enorm_rpow_eq_distribution hf hp]
     congr 1 with x; rw [ofReal_mul] <;> [ring; positivity]
 
-lemma lintegral_pow_mul_distribution {f : α → ε} (hf : AEStronglyMeasurable f μ) {p : ℝ} (hp : -1 < p) :
+lemma lintegral_rpow_mul_distribution {f : α → ε} (hf : AEStronglyMeasurable f μ) {p : ℝ} (hp : -1 < p) :
     ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ p) * distribution f (.ofReal t) μ =
     ENNReal.ofReal (p + 1)⁻¹ * ∫⁻ x, ‖f x‖ₑ ^ (p + 1) ∂μ := by
   have h2p : 0 < p + 1 := by linarith
   have h3p : 0 ≤ p + 1 := by linarith
   have h4p : p + 1 ≠ 0 := by linarith
-  simp [*, -ofReal_inv_of_pos, lintegral_norm_pow_eq_distribution, ← lintegral_const_mul',
+  simp [*, -ofReal_inv_of_pos, lintegral_enorm_rpow_eq_distribution, ← lintegral_const_mul',
     ← ofReal_mul, ← mul_assoc]
 
 end DistributionLayercake

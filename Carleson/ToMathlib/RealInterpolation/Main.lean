@@ -395,15 +395,15 @@ lemma estimate_distribution_subadditiveTrunc {f : α → ε₁} {T : (α → ε�
   exact h a ha
 
 lemma rewrite_norm_func {q : ℝ} {g : α' → E} [TopologicalSpace E] [ContinuousENorm E]
-    (hq : 0 < q) {A : ℝ≥0} (hA : 0 < A) (hg : AEStronglyMeasurable g ν) :
-    ∫⁻ x, ‖g x‖ₑ ^ q ∂ν =
+    (hq : 0 < q) {A : ℝ≥0} (hA : 0 < A) :
+    ∫⁻ x, ‖g x‖ₑ ^ q ∂ν ≤
     ENNReal.ofReal ((2 * A) ^ q * q) * ∫⁻ s,
     distribution g ((ENNReal.ofReal (2 * A) * s))  ν * s ^ (q - 1) := by
   calc
-  _ = ENNReal.ofReal ((2 * A) ^ q * q) * ∫⁻ s in Ioi (0 : ℝ),
+  _ ≤ ENNReal.ofReal ((2 * A) ^ q * q) * ∫⁻ s in Ioi (0 : ℝ),
       distribution g ((ENNReal.ofReal (2 * A * s)))  ν * ENNReal.ofReal (s ^ (q - 1)) := by
     have : 0 < (A : ℝ) := hA
-    rw [lintegral_norm_pow_eq_distribution hg (by linarith)]
+    refine (lintegral_enorm_rpow_le_distribution (by linarith)).trans_eq ?_
     nth_rewrite 1 [← lintegral_scale_constant_halfspace' (a := (2 * A)) (by linarith)]
     rw [← lintegral_const_mul' _ _ (by finiteness), ← lintegral_const_mul' _ _ (by finiteness)]
     apply lintegral_congr_ae
@@ -427,12 +427,11 @@ lemma rewrite_norm_func {q : ℝ} {g : α' → E} [TopologicalSpace E] [Continuo
 lemma estimate_norm_rpow_range_operator {q : ℝ} {f : α → E₁}
     [TopologicalSpace E₁] [ESeminormedAddMonoid E₁] [TopologicalSpace E₂] [ContinuousENorm E₂]
     (hq : 0 < q) (tc : StrictRangeToneCouple) {A : ℝ≥0} (hA : 0 < A)
-    (ht : SubadditiveTrunc T A f ν) (hTf : AEStronglyMeasurable (T f) ν) :
+    (ht : SubadditiveTrunc T A f ν) :
   ∫⁻ x : α', ‖T f x‖ₑ ^ q ∂ν ≤
   ENNReal.ofReal ((2 * A)^q * q) * ∫⁻ s, distribution (T (trunc f (tc.ton s))) s ν * s^(q - 1) +
   distribution (T (truncCompl f (tc.ton s))) s ν * s ^ (q - 1) := by
-  rw [rewrite_norm_func hq hA hTf]
-  refine mul_le_mul' (le_refl _) (lintegral_mono_ae ?_)
+  refine (rewrite_norm_func hq hA).trans (mul_le_mul' (le_refl _) (lintegral_mono_ae ?_))
   filter_upwards [ae_in_Ioo_zero_top] with a ha
   rw [ENNReal.ofReal_mul (by simp), ← add_mul]
   gcongr ?_ * _
@@ -719,8 +718,7 @@ lemma combine_estimates₀ {A : ℝ≥0} (hA : 0 < A)
   (hspf : spf = spf_ch (toReal_mem_Ioo ht) hq₀q₁ hp₀.1 (lt_of_lt_of_le hp₀.1 hp₀.2) hp₁.1
       (lt_of_lt_of_le hp₁.1 hp₁.2) hp₀p₁.ne hC₀ hC₁ hF)
   (h₁T : HasWeakType T p₁ q₁ μ ν C₁)
-  (h₀T : HasWeakType T p₀ q₀ μ ν C₀)
-  (h₂T : PreservesAEStrongMeasurability T p (ν := ν) (μ := μ)) :
+  (h₀T : HasWeakType T p₀ q₀ μ ν C₀) :
     ∫⁻ x , ‖T f x‖ₑ ^ q.toReal ∂ν ≤
     ENNReal.ofReal ((2 * A) ^ q.toReal * q.toReal) *
     ((if q₁ < ⊤ then 1 else 0) * ENNReal.ofReal |q.toReal - q₁.toReal|⁻¹ +
@@ -744,7 +742,7 @@ lemma combine_estimates₀ {A : ℝ≥0} (hA : 0 < A)
       distribution (T (truncCompl f (tc.ton s))) s ν *
       s^(q.toReal - 1) :=
     estimate_norm_rpow_range_operator
-      (interp_exp_toReal_pos ht q₀pos q₁pos hq₀q₁ hq) _ hA hT (h₂T hf)
+      (interp_exp_toReal_pos ht q₀pos q₁pos hq₀q₁ hq) _ hA hT
   _ ≤ ENNReal.ofReal ((2 * A)^q.toReal * q.toReal) *
       ((if q₁ < ⊤ then 1 else 0) * (C₁ ^ q₁.toReal * (∫⁻ s,
         eLpNorm (trunc f (tc.ton s)) p₁ μ ^ q₁.toReal *
@@ -968,9 +966,7 @@ lemma exists_hasStrongType_real_interpolation_aux₀ {p₀ p₁ q₀ q₁ p q : 
     {C₀ : ℝ≥0}
     (hp : p⁻¹ = (1 - t) / p₀ + t / p₁)
     (hq : q⁻¹ = (1 - t) / q₀ + t / q₁)
-    (h₀T : HasWeakType T p₀ q₀ μ ν C₀)
-    (h₂T : PreservesAEStrongMeasurability (μ := μ) (ν := ν) T p) (hf : MemLp f p μ)
-    (hF : eLpNorm f p μ = 0) :
+    (h₀T : HasWeakType T p₀ q₀ μ ν C₀) (hF : eLpNorm f p μ = 0) :
     eLpNorm (T f) q ν = 0 := by
   have p_pos : 0 < p := interpolated_pos' hp₀.1 hp₁.1 (ne_top_of_Ioo ht) hp
   have q₀pos : 0 < q₀ := pos_of_rb_Ioc hp₀
@@ -982,7 +978,7 @@ lemma exists_hasStrongType_real_interpolation_aux₀ {p₀ p₁ q₀ q₁ p q : 
   rw [hf₂, mul_zero] at this
   have wnorm_0 : wnorm (T f) q₀ ν = 0 := nonpos_iff_eq_zero.mp this
   have : (fun y ↦ ‖(T f) y‖ₑ) =ᵐ[ν] 0 := (wnorm_eq_zero_iff (h₀T f hf₁).1 q₀pos.ne').mp wnorm_0
-  rwa [← eLpNorm_eNorm _ (h₂T hf), eLpNorm_eq_zero_iff q_pos.ne']
+  rwa [← eLpNorm_eNorm _ (h₀T f hf₁).1, eLpNorm_eq_zero_iff q_pos.ne']
 
 /-- The estimate for the real interpolation theorem in case `p₀ < p₁`. -/
 lemma exists_hasStrongType_real_interpolation_aux {p₀ p₁ q₀ q₁ p q : ℝ≥0∞} {A : ℝ≥0}
@@ -1099,7 +1095,6 @@ lemma exists_hasStrongType_real_interpolation_aux₂ {f : α → E₁}
     (hp : p⁻¹ = (1 - t) / p₀ + t / p₁)
     (hq : q⁻¹ = (1 - t) / q₀ + t / q₁)
     (h₀T : HasWeakType T p₀ q₀ μ ν C₀) (h₁T : HasWeakType T p₁ q₁ μ ν C₁)
-    (h₂T : PreservesAEStrongMeasurability (μ := μ) (ν := ν) T p)
     (hf : MemLp f p μ) :
     eLpNorm (T f) q ν ≤
     q ^ q.toReal⁻¹ * (ENNReal.ofReal |q.toReal - q₀.toReal|⁻¹ * (if q₀ = ⊤ then 0 else 1) +
@@ -1120,7 +1115,7 @@ lemma exists_hasStrongType_real_interpolation_aux₂ {f : α → E₁}
     have coe_q : ENNReal.ofReal q.toReal = q :=
     ofReal_toReal_eq_iff.mpr (interp_exp_ne_top hq₀q₁.ne ht hq)
     nth_rw 1 [← coe_q]
-    rw [eLpNorm_eq_distribution (h₂T hf)
+    rw [eLpNorm_eq_distribution (h₀T f (p_eq_p₀ ▸ hf)).1
         (interp_exp_toReal_pos ht q₀pos q₁pos hq₀q₁.ne hq)]
     calc
     (ENNReal.ofReal q.toReal *
@@ -1228,7 +1223,6 @@ lemma exists_hasStrongType_real_interpolation_aux₃ {p₀ p₁ q₀ q₁ p q : 
     (hp : p⁻¹ = (1 - t) / p₀ + t / p₁)
     (hq : q⁻¹ = (1 - t) / q₀ + t / q₁)
     (h₀T : HasWeakType T p₀ q₀ μ ν C₀) (h₁T : HasWeakType T p₁ q₁ μ ν C₁)
-    (h₂T : PreservesAEStrongMeasurability (μ := μ) (ν := ν) T p)
     (hf : MemLp f p μ) :
     eLpNorm (T f) q ν ≤
     q ^ q.toReal⁻¹ * (ENNReal.ofReal |q.toReal - q₀.toReal|⁻¹ * (if q₀ = ⊤ then 0 else 1) +
