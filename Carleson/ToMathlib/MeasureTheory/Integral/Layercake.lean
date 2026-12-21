@@ -636,6 +636,8 @@ lemma lintegral_enorm_rpow_eq_distribution {f : α → ε} (hf : AEStronglyMeasu
       exact ae_finite
 
 omit [TopologicalSpace ε] [ContinuousENorm ε] in
+/-- A version of `lintegral_enorm_rpow_eq_distribution` without the measurability hypothesis;
+in return, the conclusion is `≤` instead of `=`. -/
 lemma lintegral_enorm_rpow_le_distribution [ENorm ε] {f : α → ε} {p : ℝ} (hp : 0 < p) :
     ∫⁻ x, ‖f x‖ₑ ^ p ∂μ ≤
     ∫⁻ t in Ioi (0 : ℝ), .ofReal (p * t ^ (p - 1)) * distribution f (.ofReal t) μ := by
