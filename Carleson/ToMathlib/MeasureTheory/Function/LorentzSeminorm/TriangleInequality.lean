@@ -161,7 +161,7 @@ private lemma antitone_lorentzHelper (hq : 1 ≤ q) (q_le_p : q ≤ p) (p_top : 
     apply ENNReal.one_le_toReal hq (q_le_p.trans_lt p_top.lt_top)
   · gcongr 1
     · exact antitone_rpow_inv_sub_inv q_le_p (zero_lt_one.trans_le hq).ne' h
-    · apply rearrangement_antitone' (by simpa)
+    · apply rearrangement_mono_right (by simpa)
 
 @[fun_prop]
 private lemma lorentzHelper_measurable : Measurable (lorentzHelper f p q μ) := by
@@ -231,7 +231,7 @@ private theorem eLorentzNorm_add_le_of_sigmaFinite [SigmaFinite μ] [ContinuousA
       apply lintegral_antitone_mul_le (by fun_prop) (by fun_prop)
       · intro t
         apply (le_lintegral_add _ _).trans'
-        have := lintegral_rearrangement_add_rearrangement_le_add_lintegral hf hg (t := t)
+        have := setLIntegral_Iio_rearrangement_add_le hf hg (t := t)
         rw [setLIntegral_ennreal_eq_setLintegral_of_nnreal measurableSet_Iio,
             setLIntegral_ennreal_eq_setLintegral_of_nnreal measurableSet_Iio,
             setLIntegral_ennreal_eq_setLintegral_of_nnreal measurableSet_Iio] at this
