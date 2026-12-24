@@ -72,15 +72,6 @@ lemma measure_enorm_mem_eq_volume_rearrangement_mem_of_distribution_ne_top
   measure_enorm_mem_eq_volume_rearrangement_mem_of_subset_Ioi hf hs
     (fun _ hx ↦ pos_iff_ne_zero.mpr fun h ↦ zero_notin_s (h ▸ hx)) hf'
 
-lemma measure_enorm_mem_eq_volume_rearrangement_mem (hf : AEStronglyMeasurable f μ)
-    {s : Set ℝ≥0∞} (hs : MeasurableSet s) (inf_not_mem : sInf s ∉ s)
-    (hs' : ∀ t ∈ s, distribution f t μ ≠ ∞) :
-    μ {x | ‖f x‖ₑ ∈ s} = volume {x | rearrangement f x μ ∈ s} := by
-  refine measure_enorm_mem_eq_volume_rearrangement_mem_of_subset_Ioi hf hs
-    (fun x hx ↦ (sInf_le hx).lt_of_ne fun h ↦ inf_not_mem (h ▸ hx)) fun t ht ↦ ?_
-  obtain ⟨u, hu, hut⟩ := sInf_lt_iff.mp ht
-  exact ne_top_of_le_ne_top (hs' u hu) (distribution_mono_right hut.le)
-
 /-! ### Integrals -/
 
 /-- `∫⁻ g ∘ ‖f‖ₑ ∂μ = ∫⁻ g ∘ f^*` for measurable `g` vanishing up to a threshold `T` beyond which
@@ -145,19 +136,5 @@ lemma eLpNorm_rearrangement (hf : AEStronglyMeasurable f μ) {p : ℝ≥0∞} :
     eLpNorm'_rearrangement hf (ENNReal.toReal_pos hp0 hp_top)]
 
 end ContinuousENorm
-
-section ENormedAddMonoid
-
-variable [TopologicalSpace ε] [ENormedAddMonoid ε] {f : α → ε}
-
-lemma measure_enorm_mem_eq_volume_rearrangement_mem_of_measure_support_lt_top
-    (hf : AEStronglyMeasurable f μ) (hf' : μ f.support < ∞) {s : Set ℝ≥0∞}
-    (hs : MeasurableSet s) (zero_notin_s : 0 ∉ s) :
-    μ {x | ‖f x‖ₑ ∈ s} = volume {x | rearrangement f x μ ∈ s} := by
-  rw [← distribution_zero_eq_measure_support] at hf'
-  exact measure_enorm_mem_eq_volume_rearrangement_mem_of_distribution_ne_top hf
-    (fun _ _ ↦ ((distribution_mono_right zero_le).trans_lt hf').ne) hs zero_notin_s
-
-end ENormedAddMonoid
 
 end MeasureTheory
