@@ -17,8 +17,8 @@ measures of preimages and for integrals to the rearrangement.
 
 * `restrict_Ioi_map_enorm_eq_restrict_Ioi_map_rearrangement`: the laws of `‖f‖ₑ` and `f^*` agree
   on `Ioi T`.
-* `measure_enorm_mem_eq_volume_rearrangement_mem_of_subset_Ioi` and its variants:
-  `μ {x | ‖f x‖ₑ ∈ s} = volume {t | f^*(t) ∈ s}` for measurable `s ⊆ Ioi T`.
+* `measure_enorm_mem_eq_volume_rearrangement_mem`: `μ {x | ‖f x‖ₑ ∈ s} = volume {t | f^*(t) ∈ s}`
+  for measurable `s ⊆ Ioi T`.
 * `lintegral_comp_rearrangement_of_le`, `lintegral_comp_rearrangement`:
   `∫⁻ x, g ‖f x‖ₑ ∂μ = ∫⁻ t, g (f^*(t))`; in particular `lintegral_rearrangement_pow` and
   `eLpNorm_rearrangement`.
@@ -56,7 +56,7 @@ lemma restrict_Ioi_map_enorm_eq_restrict_Ioi_map_rearrangement (hf : AEStronglyM
   restrict_Ioi_map_enorm_eq_of_distribution_eq hf measurable_rearrangement.aestronglyMeasurable
     (fun _ _ ↦ distribution_rearrangement.symm) hT
 
-lemma measure_enorm_mem_eq_volume_rearrangement_mem_of_subset_Ioi (hf : AEStronglyMeasurable f μ)
+lemma measure_enorm_mem_eq_volume_rearrangement_mem (hf : AEStronglyMeasurable f μ)
     {s : Set ℝ≥0∞} (hs : MeasurableSet s) {T : ℝ≥0∞} (hsT : s ⊆ Set.Ioi T)
     (hT : ∀ t > T, distribution f t μ ≠ ∞) :
     μ {x | ‖f x‖ₑ ∈ s} = volume {x | rearrangement f x μ ∈ s} :=
@@ -69,7 +69,7 @@ lemma measure_enorm_mem_eq_volume_rearrangement_mem_of_distribution_ne_top
     (hf : AEStronglyMeasurable f μ) (hf' : ∀ t > 0, distribution f t μ ≠ ∞) {s : Set ℝ≥0∞}
     (hs : MeasurableSet s) (zero_notin_s : 0 ∉ s) :
     μ {x | ‖f x‖ₑ ∈ s} = volume {x | rearrangement f x μ ∈ s} :=
-  measure_enorm_mem_eq_volume_rearrangement_mem_of_subset_Ioi hf hs
+  measure_enorm_mem_eq_volume_rearrangement_mem hf hs
     (fun _ hx ↦ pos_iff_ne_zero.mpr fun h ↦ zero_notin_s (h ▸ hx)) hf'
 
 /-! ### Integrals -/
