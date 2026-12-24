@@ -41,6 +41,18 @@ lemma continuousWithinAt_distribution (t : ℝ≥0∞) :
   rw [ContinuousWithinAt, distribution, ← biUnion_gt_setOf_lt]
   exact tendsto_measure_biUnion_gt fun _ _ _ h ↦ antitone_setOf_lt_enorm h
 
+/-- The distribution function turns infima into suprema. -/
+lemma distribution_sInf (S : Set ℝ≥0∞) :
+    distribution f (sInf S) μ = ⨆ s ∈ S, distribution f s μ := by
+  refine le_antisymm ?_ (iSup₂_le fun s hs ↦ distribution_mono_right (sInf_le hs))
+  rcases eq_or_ne (sInf S) ∞ with h | h
+  · simp [h]
+  have : (𝓝[>] sInf S).NeBot := nhdsGT_neBot_of_exists_gt ⟨∞, h.lt_top⟩
+  refine le_of_tendsto (continuousWithinAt_distribution (sInf S)) ?_
+  filter_upwards [self_mem_nhdsWithin] with s (hs : sInf S < s)
+  obtain ⟨s', hs', hs's⟩ := sInf_lt_iff.mp hs
+  exact (distribution_mono_right hs's.le).trans (le_iSup₂_of_le s' hs' le_rfl)
+
 end ENorm
 
 section ContinuousENorm

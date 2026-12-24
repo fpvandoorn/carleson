@@ -196,9 +196,9 @@ lemma setLIntegral_Iio_rearrangement_add_le [SigmaFinite μ] {ε}
   wlog na : NoAtoms' μ
   · -- This is a nice trick to get rid of the `NoAtoms` assumption
     let ν := @volume unitInterval
-    simp_rw [rearrangement_comp_fst (ν := ν) (f := f),
-            rearrangement_comp_fst (ν := ν) (f := g),
-            rearrangement_comp_fst (ν := ν) (f := f + g)]
+    simp_rw [← rearrangement_comp_fst (ν := ν) (f := f),
+            ← rearrangement_comp_fst (ν := ν) (f := g),
+            ← rearrangement_comp_fst (ν := ν) (f := f + g)]
     have h : (fun (x : α × unitInterval) ↦ (f + g) x.1)
         = (fun (x : α × unitInterval) ↦ f x.1) + (fun (x : α × unitInterval) ↦ g x.1) := by
       ext x
