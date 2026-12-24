@@ -18,8 +18,9 @@ weak `L^p` spaces, Lorentz spaces and real interpolation.
 * `MeasureTheory.antitone_distribution`, `MeasureTheory.measurable_distribution`: the distribution
   function is antitone, hence measurable, in the threshold.
 
-Further properties are in `Distribution.Basic`, right-continuity is in `Distribution.Continuity`
-and the Chebyshev–Markov inequalities are in `Distribution.ChebyshevMarkov`.
+Further properties are in `Distribution.Basic`, right-continuity is in `Distribution.Continuity`,
+the Chebyshev–Markov inequalities are in `Distribution.ChebyshevMarkov`, and equimeasurability of
+functions with the same distribution function is in `Distribution.Equimeasurable`.
 
 ## References
 
