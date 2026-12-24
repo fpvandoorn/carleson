@@ -21,7 +21,7 @@ measures of preimages and for integrals to the rearrangement.
   `μ {x | ‖f x‖ₑ ∈ s} = volume {t | f^*(t) ∈ s}` for measurable `s ⊆ Ioi T`.
 * `lintegral_comp_rearrangement_of_le`, `lintegral_comp_rearrangement`:
   `∫⁻ x, g ‖f x‖ₑ ∂μ = ∫⁻ t, g (f^*(t))`; in particular `lintegral_rearrangement_pow` and
-  `eLpNorm'_rearrangement`.
+  `eLpNorm_rearrangement`.
 
 ## References
 
@@ -132,6 +132,17 @@ lemma lintegral_rearrangement (hf : AEStronglyMeasurable f μ) :
 lemma eLpNorm'_rearrangement (hf : AEStronglyMeasurable f μ) {p : ℝ} (hp : 0 < p) :
     eLpNorm' (rearrangement f · μ) p volume = eLpNorm' f p μ := by
   simp only [eLpNorm', enorm_eq_self, lintegral_rearrangement_pow hf hp]
+
+lemma eLpNorm_rearrangement (hf : AEStronglyMeasurable f μ) {p : ℝ≥0∞} :
+    eLpNorm (rearrangement f · μ) p volume = eLpNorm f p μ := by
+  have hf' : AEStronglyMeasurable (rearrangement f · μ) volume :=
+    measurable_rearrangement.aestronglyMeasurable
+  rcases eq_or_ne p 0 with rfl | hp0
+  · simp [eLpNorm, hf, hf']
+  rcases eq_or_ne p ∞ with rfl | hp_top
+  · rw [eLpNorm_exponent_top hf, eLpNorm_exponent_top hf', eLpNormEssSup_rearrangement]
+  rw [eLpNorm_eq_eLpNorm' hp0 hp_top hf, eLpNorm_eq_eLpNorm' hp0 hp_top hf',
+    eLpNorm'_rearrangement hf (ENNReal.toReal_pos hp0 hp_top)]
 
 end ContinuousENorm
 

@@ -15,7 +15,8 @@ public import Carleson.ToMathlib.MeasureTheory.Measure.NNReal
 * `distribution_rearrangement`: `f^*` has the same distribution function as `f`;
   `measure_enorm_eq_eq_volume_rearrangement_eq` for level sets of infinite measure.
 * Continuity: `continuousWithinAt_rearrangement` (right-continuity),
-  `iSup_rearrangement_eq_rearrangement_zero`, `rearrangement_zero_eq_eLpNormEssSup`.
+  `iSup_rearrangement_eq_rearrangement_zero`, `rearrangement_zero_eq_eLpNormEssSup`,
+  `eLpNormEssSup_rearrangement`.
 * Zero, sums, scalars and indicators: `rearrangement_zero`, `rearrangement_add_le`,
   `rearrangement_const_smul`, `rearrangement_indicator_le`, `rearrangement_indicator_const`,
   `support_rearrangement`.
@@ -126,6 +127,11 @@ lemma iSup_rearrangement_eq_rearrangement_zero :
 -- Lemma 1.1.22 of [Ian Tice]
 lemma rearrangement_zero_eq_eLpNormEssSup : rearrangement f 0 μ = eLpNormEssSup f μ := by
   simp [eLpNormEssSup, essSup, rearrangement, distribution, Filter.limsup_eq, ae_iff]
+
+lemma eLpNormEssSup_rearrangement :
+    eLpNormEssSup (rearrangement f · μ) volume = eLpNormEssSup f μ := by
+  rw [← rearrangement_zero_eq_eLpNormEssSup, ← rearrangement_zero_eq_eLpNormEssSup]
+  exact rearrangement_congr_distribution fun _ ↦ distribution_rearrangement
 
 end ENorm
 
