@@ -750,18 +750,6 @@ lemma rearrangement_zero_eq_eLpNormEssSup :
   unfold eLpNormEssSup essSup rearrangement distribution
   simp [Filter.limsup_eq, ae_iff]
 
---TODO: do we need these lemmas?
-/-
-lemma eLpNormEssSup_rearrangement {ε} [TopologicalSpace ε] [ENormedAddMonoid ε] {f : α → ε} :
-    eLpNormEssSup (rearrangement f · μ) volume = eLpNormEssSup f μ := by
-  /-
-  rw [eLpNorm, ENNReal.rpow_zero, one_mul]
-  exact rearrangement_zero_eq_eLpNormEssSup
-  -/
-  --distribution_eLpNormEssSup
-  sorry
--/
-
 lemma eLpNorm'_rearrangement {ε} [TopologicalSpace ε] [ENormedAddMonoid ε] {f : α → ε}
   (hf : AEStronglyMeasurable f μ) {p : ℝ} (hp : 0 < p) :
     eLpNorm' (rearrangement f · μ) p volume = eLpNorm' f p μ := by
@@ -769,45 +757,9 @@ lemma eLpNorm'_rearrangement {ε} [TopologicalSpace ε] [ENormedAddMonoid ε] {f
   simp only [enorm_eq_self, one_div]
   rw [lintegral_rearrangement_pow hf hp]
 
---TODO: do we need these lemmas?
-/-
-lemma eLpNorm_rearrangement {ε} [TopologicalSpace ε] [ENormedAddMonoid ε] {f : α → ε}
-  (hf : AEStronglyMeasurable f μ) {p : ℝ≥0∞} :
-    eLpNorm (rearrangement f · μ) p volume = eLpNorm f p μ := by
-  unfold eLpNorm
-  split_ifs with p_zero p_top
-  · rfl
-  · exact eLpNormEssSup_rearrangement
-  · exact eLpNorm'_rearrangement hf (ENNReal.toReal_pos p_zero p_top)
--/
-
 end eLpNorm
 
 section lintegral
-
---TODO: prove these lemmas when needed
-/-
---Theorem 4.15 in https://doi.org/10.1007/978-3-319-30034-4
-/-- Hardy-Littlewood rearrangement inequality -/
-lemma lintegral_mul_le_lintegral_rearrangement_mul_rearrangement {ε} [TopologicalSpace ε] [ContinuousENorm ε] {f g : α → ε}
-  (hf : AEStronglyMeasurable f μ) (hg : AEStronglyMeasurable g μ) :
-    ∫⁻ x, ‖f x‖ₑ * ‖g x‖ₑ ∂μ ≤ ∫⁻ t, rearrangement f t μ * rearrangement g t μ := by
-  sorry
-
-lemma lintegral_withDensity_le_lintegral_rearrangement_withDensity {ε} [TopologicalSpace ε]
-  [ContinuousENorm ε] {f : α → ε} {d : α → ℝ≥0∞} (hf : AEStronglyMeasurable f μ)
-  (hd : AEMeasurable d μ) :
-    ∫⁻ x, ‖f x‖ₑ ∂μ.withDensity d ≤ ∫⁻ t, rearrangement f t μ ∂volume.withDensity (rearrangement d · μ) := by
-    rw [lintegral_withDensity_eq_lintegral_mul₀' hd (by fun_prop)]
-    dsimp only [Pi.mul_apply]
-    conv in (d _) => rw [← enorm_eq_self (d _)]
-    calc _
-      _ ≤ ∫⁻ s, rearrangement d s μ * rearrangement f s μ := by
-        apply lintegral_mul_le_lintegral_rearrangement_mul_rearrangement hd.aestronglyMeasurable hf.enorm.aestronglyMeasurable
-      _ = ∫⁻ t, rearrangement f t μ ∂volume.withDensity (rearrangement d · μ) := by
-        rw [lintegral_withDensity_eq_lintegral_mul₀' (by fun_prop) (by fun_prop)]
-        simp
--/
 
 -- Lemma 1.1.24 of [Ian Tice]
 lemma setLIntegral_enorm_le_lintegral_rearrangement {ε} [TopologicalSpace ε] [ENormedAddMonoid ε] {f : α → ε}
@@ -1115,31 +1067,6 @@ lemma Antitone.lintegral_withDensity_le {f d : ℝ≥0∞ → ℝ≥0∞} (hf : 
     _ = ∫⁻ t in Set.Iio T, f t := by
       simp
 
-/-
---Upgrade of Theorem 4.17 in https://doi.org/10.1007/978-3-319-30034-4
-lemma lintegral_rearrangement_eq''' {ε} [TopologicalSpace ε] [ContinuousENorm ε] {f : α → ε}
-  (hf : AEStronglyMeasurable f μ) {t : ℝ≥0∞} :
-    ∫⁻ s in Set.Iio t, rearrangement f s μ =
-      ⨆ (d : α → ℝ≥0∞) (_ : ∀ x, d x ≤ 1) (_ : ∫⁻ x, d x ∂μ = t), (∫⁻ x, ‖f x‖ₑ ∂μ.withDensity d) := by
-  --TODO: might need to require some measurability of d
-  apply le_antisymm
-  · sorry --TODO: get this from lintegral_rearrangement_eq by taking product with the unit interval
-  · simp only [iSup_le_iff]
-    intro d d_le_one d_int
-    apply (lintegral_withDensity_le_lintegral_rearrangement_withDensity hf sorry).trans --TODO: assume measurability for d?
-    apply (Antitone.lintegral_withDensity_le rearrangement_antitone (by fun_prop) _ (by fun_prop)).trans_eq
-    · congr
-      rw [← d_int, lintegral_rearrangement sorry] --TODO: assume measurability for d?
-      simp
-    · intro x
-      rw [rearrangement_le_iff_distribution_le]
-      simp only [Pi.one_apply]
-      unfold distribution
-      convert zero_le'
-      convert OuterMeasureClass.measure_empty μ
-      aesop
--/
-
 --Remark 4.18 in https://doi.org/10.1007/978-3-319-30034-4
 lemma lintegral_rearrangement_add_rearrangement_le_add_lintegral [SigmaFinite μ] {ε}
   [TopologicalSpace ε] [ESeminormedAddMonoid ε] [ContinuousAdd ε] {f g : α → ε}
@@ -1175,35 +1102,6 @@ lemma lintegral_rearrangement_add_rearrangement_le_add_lintegral [SigmaFinite μ
       exact ENNReal.biSup_add_le_add_biSup (s := {E | NullMeasurableSet E μ ∧ μ E ≤ t})
 
 end lintegral
-
---TODO: do we need these lemmas?
-/-
-section Filter
-
-open Filter Topology
-
--- Lemma 1.1.23 of [Ian Tice]
-lemma tendsto_rearrangement [TopologicalSpace ε] {s : ℕ → α → ε}
-  (hs : ∀ᶠ i in atTop, AEStronglyMeasurable (s i) μ) (hf : AEStronglyMeasurable f μ)
-    (h2s : ∀ᵐ x ∂μ, Monotone (fun n ↦ ‖s n x‖ₑ))
-      (h : ∀ᵐ x ∂μ, Tendsto (‖s · x‖ₑ) atTop (𝓝 ‖f x‖ₑ)) :
-        Tendsto s atTop (𝓝 f) := sorry
-
--- Lemma 1.1.23 of [Ian Tice]
-lemma liminf_rearrangement [TopologicalSpace ε] {s : ℕ → α → ε}
-  (hs : ∀ᶠ i in atTop, AEStronglyMeasurable (s i) μ) (hf : AEStronglyMeasurable f μ)
-    (h : ∀ᵐ x ∂μ, ‖f x‖ₑ ≤ liminf (‖s · x‖ₑ) atTop) :
-      rearrangement f x μ ≤ liminf (fun i ↦ rearrangement (s i) x μ) atTop := sorry
-
-end Filter
--/
-
---TODO: do we need a lemma like this?
-/-
-lemma _root_.ContinuousLinearMap.rearrangement_le {f : α → E₁} {g : α → E₂} :
-    rearrangement (fun x ↦ L (f x) (g x)) (‖L‖₊ * x * y) μ ≤
-    rearrangement f x μ + rearrangement g y μ := sorry
--/
 
 end rearrangement
 
