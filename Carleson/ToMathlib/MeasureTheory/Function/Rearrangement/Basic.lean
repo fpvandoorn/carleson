@@ -10,7 +10,8 @@ public import Carleson.ToMathlib.MeasureTheory.Measure.NNReal
 ## Main results
 
 * Monotonicity and congruence in the function: `rearrangement_mono_enorm_ae`, `rearrangement_mono`,
-  `rearrangement_congr_distribution`, `rearrangement_comp_fst`.
+  `rearrangement_congr_distribution`, `rearrangement_eq_mul_of_enorm_eq_mul`,
+  `rearrangement_comp_fst`.
 * `distribution_rearrangement`: `f^*` has the same distribution function as `f`;
   `measure_enorm_eq_eq_volume_rearrangement_eq` for level sets of infinite measure.
 * Continuity: `continuousWithinAt_rearrangement` (right-continuity),
@@ -61,6 +62,19 @@ lemma rearrangement_congr_distribution {ν : Measure β} {g : β → ε'}
     (h : ∀ ⦃s⦄, distribution f s μ = distribution g s ν) :
     rearrangement f t μ = rearrangement g t ν := by
   simp_rw [rearrangement, h]
+
+/-- If `‖g‖ₑ = c * ‖f‖ₑ`, then `g^* = c * f^*`. -/
+lemma rearrangement_eq_mul_of_enorm_eq_mul {c : ℝ≥0∞} (hfg : ∀ x, ‖g x‖ₑ = c * ‖f x‖ₑ) :
+    rearrangement g t μ = c * rearrangement f t μ := by
+  rcases eq_or_ne c 0 with rfl | hc
+  · rw [zero_mul]
+    exact rearrangement_zero_of_ae_enorm_zero (ae_of_all _ fun x ↦ by simp [hfg x])
+  refine eq_of_forall_ge_iff fun y ↦ ?_
+  rcases eq_or_ne y ∞ with rfl | hy
+  · simp
+  rw [rearrangement_le_iff_distribution_le, distribution_eq_of_enorm_eq_mul (.inl hc) (.inr hy) hfg,
+    ← rearrangement_le_iff_distribution_le, ENNReal.le_div_iff_mul_le (.inl hc) (.inr hy),
+    mul_comm]
 
 lemma rearrangement_comp_fst {ν : Measure β} [IsProbabilityMeasure ν] :
     rearrangement (fun x : α × β ↦ f x.1) t (μ.prod ν) = rearrangement f t μ :=
@@ -193,22 +207,14 @@ lemma ae_eq_zero_of_rearrangement_ae_eq_zero (h : (fun t ↦ rearrangement f t �
 
 end ENormedAddMonoid
 
-lemma rearrangement_const_smul {f : α → ℝ≥0∞} {a : ℝ≥0∞} :
-    rearrangement (a • f) x μ = a * rearrangement f x μ := by
-  rcases eq_or_ne a 0 with rfl | ha0
-  · simp
-  rcases eq_or_ne a ∞ with rfl | hatop
-  · have : ∞ • f = f.support.indicator fun _ ↦ ∞ := by
-      ext x
-      by_cases h : f x = 0 <;> simp [h]
-    rw [this, rearrangement_indicator_const, ← distribution_zero_eq_measure_support,
-      Set.indicator_apply]
-    simp only [Set.mem_Iio, ← lt_rearrangement_iff_lt_distribution, enorm_eq_self]
-    by_cases hx : rearrangement f x μ = 0 <;> simp [hx, pos_iff_ne_zero]
-  refine eq_of_forall_ge_iff fun c ↦ ?_
-  rw [rearrangement_le_iff_distribution_le,
-    distribution_const_smul (Or.inl (by simpa)) (Or.inl (by simpa)), enorm_eq_self,
-    ← rearrangement_le_iff_distribution_le, ENNReal.le_div_iff_mul_le (.inl ha0) (.inl hatop),
-    mul_comm]
+section SMul
+
+variable {𝕜 : Type*} [ENorm ε] [ENorm 𝕜] [SMul 𝕜 ε] [ENormSMulClass 𝕜 ε] {f : α → ε}
+
+lemma rearrangement_const_smul {c : 𝕜} :
+    rearrangement (c • f) t μ = ‖c‖ₑ * rearrangement f t μ :=
+  rearrangement_eq_mul_of_enorm_eq_mul fun x ↦ enorm_smul c (f x)
+
+end SMul
 
 end MeasureTheory
