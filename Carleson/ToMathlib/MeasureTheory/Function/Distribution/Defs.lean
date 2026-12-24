@@ -24,7 +24,6 @@ and the Chebyshev–Markov inequalities are in `Distribution.ChebyshevMarkov`.
 ## References
 
 * G. B. Folland, *Real Analysis. Modern Techniques and Their Applications*, Section 6.3.
-* L. Grafakos, *Classical Fourier Analysis*, Section 1.1.
 -/
 
 -- Upstreaming status: all of this should go into mathlib, eventually.

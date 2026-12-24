@@ -38,7 +38,6 @@ The factor `p ^ (1 / q)` is chosen such that `eLorentzNorm f p p μ = eLpNorm f 
 ## References
 
 * https://doi.org/10.1007/978-3-319-30034-4, Chapter 6
-* L. Grafakos, *Classical Fourier analysis*, Section 1.4
 -/
 
 @[expose] public section
