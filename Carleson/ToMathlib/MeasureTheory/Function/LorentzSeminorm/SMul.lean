@@ -100,7 +100,7 @@ theorem eLorentzNorm_const_smul_le : eLorentzNorm (c • f) p q μ ≤ ‖c‖�
       rw [enorm_eq_nnnorm]
       exact eLorentzNorm_eq_mul_of_enorm_eq_mul hc' hf.enorm.aestronglyMeasurable
         (hf.enorm.const_mul _).aestronglyMeasurable fun x ↦ by simp
-    _ = ‖c‖ₑ * eLorentzNorm f p q μ := by rw [eLorentzNorm_enorm _ hf]
+    _ = ‖c‖ₑ * eLorentzNorm f p q μ := by rw [eLorentzNorm_enorm hf]
 
 theorem MemLorentz.const_smul (hf : MemLorentz f p q μ) (c : 𝕜) : MemLorentz (c • f) p q μ :=
   eLorentzNorm_const_smul_le.trans_lt (ENNReal.mul_lt_top enorm_lt_top hf)

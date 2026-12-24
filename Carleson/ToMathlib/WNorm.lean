@@ -175,7 +175,7 @@ lemma MemLp.memWLp (hp : 0 < p) (hf : MemLp f p μ) : MemWLp f p μ :=
 
 lemma wnorm_eq_zero_iff {f : α → ε} (hf : AEStronglyMeasurable f μ) (hp : p ≠ 0) :
     wnorm f p μ = 0 ↔ (fun x ↦ ‖f x‖ₑ) =ᵐ[μ] 0 := by
-  rw [← eLorentzNorm_eq_wnorm, ← eLorentzNorm_enorm _ hf, eLorentzNorm_eq_zero_iff hp (by simp)]
+  rw [← eLorentzNorm_eq_wnorm, ← eLorentzNorm_enorm hf, eLorentzNorm_eq_zero_iff hp (by simp)]
 
 end ContinuousENorm
 

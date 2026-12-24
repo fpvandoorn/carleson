@@ -112,7 +112,7 @@ theorem eLorentzNorm_congr_distribution [TopologicalSpace ε] [TopologicalSpace 
 
 variable {ε : Type*} [TopologicalSpace ε] [ContinuousENorm ε] in
 @[simp]
-theorem eLorentzNorm_enorm (f : α → ε) (hf : AEStronglyMeasurable f μ) :
+theorem eLorentzNorm_enorm {f : α → ε} (hf : AEStronglyMeasurable f μ) :
     eLorentzNorm (fun x ↦ ‖f x‖ₑ) p q μ = eLorentzNorm f p q μ :=
   eLorentzNorm_congr_enorm_ae hf.enorm.aestronglyMeasurable hf <|
     Eventually.of_forall fun _ => enorm_enorm _
@@ -223,7 +223,7 @@ theorem memLorentz_congr_norm {f : α → E} {g : α → F} (hf : AEStronglyMeas
 
 theorem MemLorentz.enorm {ε : Type*} [TopologicalSpace ε] [ContinuousENorm ε] {f : α → ε}
     (h : MemLorentz f p q μ) : MemLorentz (‖f ·‖ₑ) p q μ := by
-  rw [memLorentz_iff, eLorentzNorm_enorm _ h.aestronglyMeasurable]
+  rw [memLorentz_iff, eLorentzNorm_enorm h.aestronglyMeasurable]
   exact h
 
 theorem MemLorentz.norm {f : α → E} (h : MemLorentz f p q μ) :
@@ -233,7 +233,7 @@ theorem MemLorentz.norm {f : α → E} (h : MemLorentz f p q μ) :
 theorem memLorentz_enorm_iff {ε : Type*} [TopologicalSpace ε] [ContinuousENorm ε] {f : α → ε}
     (hf : AEStronglyMeasurable f μ) :
     MemLorentz (‖f ·‖ₑ) p q μ ↔ MemLorentz f p q μ :=
-  ⟨fun h ↦ by rw [memLorentz_iff, ← eLorentzNorm_enorm _ hf]; exact h, fun h ↦ h.enorm⟩
+  ⟨fun h ↦ by rw [memLorentz_iff, ← eLorentzNorm_enorm hf]; exact h, fun h ↦ h.enorm⟩
 
 theorem memLorentz_norm_iff {f : α → E} (hf : AEStronglyMeasurable f μ) :
     MemLorentz (fun x ↦ ‖f x‖) p q μ ↔ MemLorentz f p q μ :=
