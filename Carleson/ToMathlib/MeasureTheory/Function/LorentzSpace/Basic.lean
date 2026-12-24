@@ -13,6 +13,7 @@ open scoped NNReal ENNReal
 
 namespace MeasureTheory
 
+--TODO: use non-homogeneous version as in mathlib?
 
 /-- TODO: basic results -/
 def Lorentz {α ε : Type*} (p q : ℝ≥0∞) {m0 : MeasurableSpace α} (μ : Measure α)
