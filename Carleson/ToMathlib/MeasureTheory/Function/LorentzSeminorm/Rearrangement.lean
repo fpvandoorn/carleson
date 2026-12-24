@@ -1,7 +1,7 @@
 module
 
 public import Carleson.ToMathlib.MeasureTheory.Function.LorentzSeminorm.Basic
-public import Carleson.ToMathlib.Rearrangement
+public import Carleson.ToMathlib.MeasureTheory.Function.Rearrangement.Basic
 
 /-!
 # Lorentz seminorm via the decreasing rearrangement
@@ -14,8 +14,8 @@ All results which do not need the rearrangement live in
 `Carleson.ToMathlib.MeasureTheory.Function.LorentzSeminorm.Basic`.
 -/
 
--- Upstreaming status: depends on `Carleson.ToMathlib.Rearrangement`, which needs to be upstreamed
--- first.
+-- Upstreaming status: depends on `Carleson.ToMathlib.MeasureTheory.Function.Rearrangement`, which
+-- needs to be upstreamed first.
 
 public section
 

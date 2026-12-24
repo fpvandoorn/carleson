@@ -92,6 +92,10 @@ public import Carleson.ToMathlib.MeasureTheory.Function.LpNorm.Misc
 public import Carleson.ToMathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Carleson.ToMathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 public import Carleson.ToMathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
+public import Carleson.ToMathlib.MeasureTheory.Function.Rearrangement.Basic
+public import Carleson.ToMathlib.MeasureTheory.Function.Rearrangement.Defs
+public import Carleson.ToMathlib.MeasureTheory.Function.Rearrangement.Equimeasurable
+public import Carleson.ToMathlib.MeasureTheory.Function.Rearrangement.SetLIntegral
 public import Carleson.ToMathlib.MeasureTheory.Function.SimpleFunc
 public import Carleson.ToMathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 public import Carleson.ToMathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -127,7 +131,6 @@ public import Carleson.ToMathlib.RealInterpolation.LorentzInterpolation
 public import Carleson.ToMathlib.RealInterpolation.Main
 public import Carleson.ToMathlib.RealInterpolation.Minkowski
 public import Carleson.ToMathlib.RealInterpolation.Misc
-public import Carleson.ToMathlib.Rearrangement
 public import Carleson.ToMathlib.Topology.ContinuousOn
 public import Carleson.ToMathlib.Topology.Instances.AddCircle.Defs
 public import Carleson.ToMathlib.WNorm
