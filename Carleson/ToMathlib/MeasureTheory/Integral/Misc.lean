@@ -107,131 +107,54 @@ theorem lintegral_antitone_mul_le {f g k : ℝ≥0 → ℝ≥0∞} (hf : AEMeasu
 
 namespace MeasureTheory
 
+/-- If `d ≤ 1` has finite integral `T`, then the mass of `d` above `T` equals the missing mass
+`∫⁻ t in Iio T, 1 - d t` below `T`. -/
+lemma setLIntegral_Ici_lintegral_eq_setLIntegral_Iio_one_sub {d : ℝ≥0∞ → ℝ≥0∞} (hd : d ≤ 1)
+    (hd' : AEMeasurable d) (hT : ∫⁻ t, d t ≠ ∞) :
+    ∫⁻ t in Set.Ici (∫⁻ t, d t), d t = ∫⁻ t in Set.Iio (∫⁻ t, d t), (1 - d t) := by
+  set T := ∫⁻ t, d t
+  have hsplit : (∫⁻ t in Set.Iio T, d t) + ∫⁻ t in Set.Ici T, d t = T := by
+    rw [← Set.compl_Iio, lintegral_add_compl _ measurableSet_Iio]
+  have hfin : ∫⁻ t in Set.Iio T, d t ≠ ∞ :=
+    ne_top_of_le_ne_top hT (setLIntegral_le_lintegral _ _)
+  rw [lintegral_sub' (f := fun _ ↦ 1) hd'.restrict hfin (ae_of_all _ hd), setLIntegral_const,
+    one_mul,
+    ENNReal.volume_Iio]
+  exact ENNReal.eq_sub_of_add_eq hfin ((add_comm _ _).trans hsplit)
+
+/-- A bathtub-type inequality: for antitone `f` and a density `d ≤ 1`, integrating `f` against
+`d` gives at most the integral of `f` over `[0, ∫⁻ d)`. -/
 lemma _root_.Antitone.lintegral_withDensity_le {f d : ℝ≥0∞ → ℝ≥0∞} (hf : Antitone f)
-  (hf' : AEMeasurable f) (hd : d ≤ 1) (hd' : AEMeasurable d) :
+    (hf' : AEMeasurable f) (hd : d ≤ 1) (hd' : AEMeasurable d) :
     ∫⁻ t, f t ∂volume.withDensity d ≤ ∫⁻ t in Set.Iio (∫⁻ t, d t), f t := by
-  set T := ∫⁻ t, d t with T_def
-  by_cases d_int : T = ⊤
-  · rw [d_int, lintegral_withDensity_eq_lintegral_mul₀' hd' (by fun_prop)]
-    simp only [Pi.mul_apply]
-    calc _
-      _ = ∫⁻ t in Set.univ, d t * f t := by simp
-      _ = (∫⁻ t in Set.Iio ⊤, d t * f t) + ∫⁻ t in {⊤}, d t * f t := by
-        rw [← lintegral_union (measurableSet_singleton _) (by simp)]
-        simp
-      _ ≤ ∫⁻ (t : ℝ≥0∞) in Set.Iio ⊤, f t := by
-        simp only [Measure.restrict_singleton, measure_singleton, zero_smul, lintegral_zero_measure,
-          add_zero]
-        apply setLIntegral_mono' measurableSet_Iio
-        intro x _
-        nth_rw 2 [← one_mul (f x)]
-        gcongr
-        exact hd x
-  have d_int' : ∫⁻ (s : ℝ≥0∞) in Set.Iio T, d s ≠ ⊤ := by
-    rw [← ne_eq] at d_int
-    rw [← lt_top_iff_ne_top] at *
-    apply d_int.trans_le'
-    nth_rw 2 [T_def]
-    apply setLIntegral_le_lintegral
-  by_cases f_int : ∫⁻ (s : ℝ≥0∞) in Set.Iio T, f s = ⊤
-  · rw [f_int]
-    simp
-  have f_int' : ∫⁻ (s : ℝ≥0∞) in Set.Iio T, (1 - d s) * f s ≠ ⊤ := by
-    rw [← ne_eq] at f_int
-    rw [← lt_top_iff_ne_top] at *
-    apply f_int.trans_le'
-    apply setLIntegral_mono' measurableSet_Iio
-    intro x hx
-    nth_rw 2 [← one_mul (f x)]
-    gcongr
-    simp
-  calc _
-    _ = ∫⁻ t in Set.Iio T, f t ∂volume.withDensity d + ∫⁻ t in Set.Ici T, f t ∂volume.withDensity d := by
-      rw [← lintegral_union measurableSet_Ici (Set.Iio_disjoint_Ici le_rfl)]
-      simp
-    _ = ((∫⁻ t in Set.Iio T, f t) - ∫⁻ t in Set.Iio T, (1 - d t) * f t)
-        + ∫⁻ t in Set.Ici T, f t ∂volume.withDensity d := by
-      congr 1
-      rw [setLIntegral_withDensity_eq_lintegral_mul₀' hd' (by fun_prop) measurableSet_Iio]
-      simp only [Pi.mul_apply]
-      calc _
-        _ = ∫⁻ t in Set.Iio T, (1 - (1 - d t)) * f t := by
-          congr with s
-          congr
-          symm
-          apply ENNReal.sub_sub_cancel ENNReal.one_ne_top (hd s)
-        _ = (∫⁻ t in Set.Iio T, f t) - ∫⁻ t in Set.Iio T, (1 - d t) * f t := by
-          rw [← lintegral_sub' (by fun_prop) f_int']
-          · apply setLIntegral_congr_fun_ae measurableSet_Iio
-            have : ∀ᵐ (s : ℝ≥0∞), s ≠ 0 := Measure.ae_ne volume 0
-            filter_upwards [this] with t t_ne_zero ht
-            rw [ENNReal.sub_mul, one_mul]
-            intros
-            contrapose f_int
-            rw [eq_top_iff]
-            calc ⊤
-              _ = ∫⁻ (s : ℝ≥0∞) in Set.Iio t, ⊤ := by
-                simp only [lintegral_const, MeasurableSet.univ, Measure.restrict_apply,
-                  Set.univ_inter]
-                rw [ENNReal.volume_Iio, ENNReal.top_mul t_ne_zero]
-              _ = ∫⁻ (s : ℝ≥0∞) in Set.Iio t, f s := by
-                apply setLIntegral_congr_fun measurableSet_Iio
-                intro s hs
-                simp only
-                symm
-                rw [eq_top_iff, ← f_int]
-                apply hf hs.le
-              _ ≤ ∫⁻ (s : ℝ≥0∞) in Set.Iio T, f s := by
-                gcongr
-                exact ht.le
-          · filter_upwards []
-            intro s
-            nth_rw 2 [← one_mul (f s)]
-            apply mul_le_mul_left
-            simp
-    _ ≤ (∫⁻ t in Set.Iio T, f t)
-        + ((∫⁻ t in Set.Ici T, f t ∂volume.withDensity d)
-            - ∫⁻ t in Set.Iio T, (1 - d t) * f t) := by
-      rw [ENNReal.sub_add_eq_add_sub _ f_int']
-      · apply add_tsub_le_assoc
-      · apply setLIntegral_mono' measurableSet_Iio
-        intro x hx
-        nth_rw 2 [← one_mul (f x)]
-        gcongr
-        simp
-    _ ≤ (∫⁻ t in Set.Iio T, f t)
-        + ((∫⁻ t in Set.Ici T, f T ∂volume.withDensity d)
-            - ∫⁻ t in Set.Iio T, (1 - d t) * f T) := by
-      gcongr 2
-      · apply setLIntegral_mono' measurableSet_Ici
-        intro s hs
-        exact hf hs
-      · apply setLIntegral_mono' measurableSet_Iio
-        intro s hs
-        gcongr
-        exact hf hs.le
-    _ = (∫⁻ t in Set.Iio T, f t)
-        + ((∫⁻ t in Set.Ici T, 1 ∂volume.withDensity d) * f T
-            - ((∫⁻ t in Set.Iio T, 1) - ∫⁻ t in Set.Iio T, d t) * f T) := by
-      congr 2
-      · rw [← lintegral_mul_const'' _ (by fun_prop), one_mul]
-      · rw [lintegral_mul_const'' _ (by fun_prop), lintegral_sub' (by fun_prop) d_int']
-        filter_upwards []
-        exact hd
-    _ = (∫⁻ t in Set.Iio T, f t)
-        + ((∫⁻ t in Set.Ici T, d t) * f T
-            - (∫⁻ t in Set.Ici T, d t) * f T) := by
-      congr 2
-      · rw [setLIntegral_withDensity_eq_lintegral_mul₀' hd' (by fun_prop) measurableSet_Ici]
-        simp
-      · congr
-        rw [lintegral_const, one_mul, Measure.restrict_apply MeasurableSet.univ, Set.univ_inter,
-            ENNReal.volume_Iio]
-        nth_rw 1 [T_def]
-        have : ∫⁻ t, d t = (∫⁻ t in Set.Iio T, d t) + ∫⁻ t in Set.Ici T, d t := by
-          rw [← lintegral_union measurableSet_Ici] <;> simp
-        rw [this, ENNReal.add_sub_cancel_left d_int']
+  set T := ∫⁻ t, d t with hT_def
+  rcases eq_or_ne T ∞ with hT | hT
+  · have : Set.Iio (∞ : ℝ≥0∞) =ᵐ[volume] Set.univ :=
+      ae_eq_univ.mpr (by simp [Set.compl_Iio])
+    rw [hT, Measure.restrict_congr_set this, Measure.restrict_univ]
+    refine lintegral_mono' ?_ le_rfl
+    calc volume.withDensity d ≤ volume.withDensity 1 := withDensity_mono (ae_of_all _ hd)
+      _ = volume := withDensity_one
+  have h_upper : ∫⁻ t in Set.Ici T, d t * f t ≤ ∫⁻ t in Set.Iio T, (1 - d t) * f t :=
+    calc ∫⁻ t in Set.Ici T, d t * f t
+        ≤ ∫⁻ t in Set.Ici T, d t * f T :=
+          setLIntegral_mono' measurableSet_Ici fun t ht ↦ by gcongr; exact hf ht
+      _ = (∫⁻ t in Set.Iio T, (1 - d t)) * f T := by
+          rw [lintegral_mul_const'' _ hd'.restrict, hT_def,
+            setLIntegral_Ici_lintegral_eq_setLIntegral_Iio_one_sub hd hd' (hT_def ▸ hT)]
+      _ = ∫⁻ t in Set.Iio T, (1 - d t) * f T := (lintegral_mul_const'' _ (by fun_prop)).symm
+      _ ≤ ∫⁻ t in Set.Iio T, (1 - d t) * f t :=
+          setLIntegral_mono' measurableSet_Iio fun t ht ↦ by gcongr; exact hf ht.le
+  rw [← lintegral_add_compl _ (measurableSet_Iio (a := T)), Set.compl_Iio,
+    setLIntegral_withDensity_eq_lintegral_mul₀' hd' (by fun_prop) measurableSet_Iio,
+    setLIntegral_withDensity_eq_lintegral_mul₀' hd' (by fun_prop) measurableSet_Ici]
+  simp only [Pi.mul_apply]
+  calc (∫⁻ t in Set.Iio T, d t * f t) + ∫⁻ t in Set.Ici T, d t * f t
+      ≤ (∫⁻ t in Set.Iio T, d t * f t) + ∫⁻ t in Set.Iio T, (1 - d t) * f t := by gcongr
     _ = ∫⁻ t in Set.Iio T, f t := by
-      simp
+      rw [← lintegral_add_left' (f := fun t ↦ d t * f t) (hd'.mul hf').restrict]
+      refine setLIntegral_congr_fun measurableSet_Iio fun t _ ↦ ?_
+      have : d t ≤ 1 := hd t
+      rw [← add_mul, add_tsub_cancel_of_le this, one_mul]
 
 end MeasureTheory
