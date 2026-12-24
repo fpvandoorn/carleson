@@ -162,25 +162,20 @@ theorem lintegral_enorm_eq_lintegral_distribution [TopologicalSpace ε] [Continu
     ∫⁻ x, ‖f x‖ₑ ∂μ = ∫⁻ t, distribution f t μ := by
   simpa using lintegral_eq_lintegral_distribution μ hf.enorm
 
-lemma setLIntegral_enorm_eq_lintegral_measure_inter {ε} [TopologicalSpace ε] [ContinuousENorm ε] {f : α → ε}
-  (hf : AEStronglyMeasurable f μ) {X : Set α} (hX : NullMeasurableSet X μ) :
-    ∫⁻ x in X, ‖f x‖ₑ ∂μ =
-      ∫⁻ t, μ (X ∩ {x | t < ‖f x‖ₑ}) := by
+/-- The layer cake formula for a set integral. -/
+theorem setLIntegral_enorm_eq_lintegral_measure_inter [TopologicalSpace ε] [ContinuousENorm ε]
+    {f : α → ε} (hf : AEStronglyMeasurable f μ) {X : Set α} (hX : NullMeasurableSet X μ) :
+    ∫⁻ x in X, ‖f x‖ₑ ∂μ = ∫⁻ t, μ (X ∩ {x | t < ‖f x‖ₑ}) := by
   rw [← lintegral_indicator₀ hX, lintegral_eq_lintegral_distribution _ (by measurability)]
   congr with t
-  unfold distribution
+  rw [distribution]
   congr with x
-  unfold Set.indicator
-  simp only [enorm_eq_self]
-  split_ifs with hx <;> simp [hx]
+  by_cases hx : x ∈ X <;> simp [hx]
 
-lemma setLIntegral_eq_lintegral_measure_inter {f : α → ℝ≥0∞}
-  (hf : AEMeasurable f μ) {X : Set α} (hX : NullMeasurableSet X μ) :
-    ∫⁻ x in X, f x ∂μ =
-      ∫⁻ t, μ (X ∩ {x | t < f x}) := by
-  conv => pattern f _; rw [← enorm_eq_self (f _)]
-  rw [setLIntegral_enorm_eq_lintegral_measure_inter hf.aestronglyMeasurable hX]
-  simp
+theorem setLIntegral_eq_lintegral_measure_inter (hf : AEMeasurable f μ) {X : Set α}
+    (hX : NullMeasurableSet X μ) :
+    ∫⁻ x in X, f x ∂μ = ∫⁻ t, μ (X ∩ {x | t < f x}) := by
+  simpa using setLIntegral_enorm_eq_lintegral_measure_inter hf.aestronglyMeasurable hX
 
 /-- A variant of the layer cake formula with the sets `{ω | t ≤ f ω}` instead of the superlevel
 sets `{ω | t < f ω}`. -/
