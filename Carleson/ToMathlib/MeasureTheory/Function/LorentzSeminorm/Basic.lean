@@ -143,8 +143,10 @@ theorem eLorentzNorm_eq_zero_iff {f : α → ε}
 end ENormedAddMonoid
 
 variable {ε : Type*} [TopologicalSpace ε] [ContinuousENorm ε] in
-lemma eLorentzNorm_eq_eLpNorm {f : α → ε} (hf : AEStronglyMeasurable f μ) :
+lemma eLorentzNorm_eq_eLpNorm {f : α → ε} :
     eLorentzNorm f p p μ = eLpNorm f p μ := by
+  by_cases hf : AEStronglyMeasurable f μ; swap
+  · rw [eLorentzNorm_of_not_aestronglyMeasurable hf, eLpNorm_of_not_aestronglyMeasurable hf]
   by_cases p_zero : p = 0
   · simp [p_zero, hf]
   by_cases p_eq_top : p = ∞
@@ -191,9 +193,7 @@ lemma eLorentzNorm_eq_eLpNorm {f : α → ε} (hf : AEStronglyMeasurable f μ) :
 
 variable {ε' : Type*} [TopologicalSpace ε'] [ContinuousENorm ε'] in
 lemma MemLorentz_iff_MemLp {f : α → ε'} (hp : p ≠ 0) : MemLorentz f p p μ ↔ MemLp f p μ := by
-  by_cases hf : AEStronglyMeasurable f μ
-  · rw [memLorentz_iff, memLp_iff_eLpNorm_of_ne_zero hp, eLorentzNorm_eq_eLpNorm hf]
-  · exact iff_of_false (mt MemLorentz.aestronglyMeasurable hf) (mt MemLp.aestronglyMeasurable hf)
+  rw [memLorentz_iff, memLp_iff_eLpNorm_of_ne_zero hp, eLorentzNorm_eq_eLpNorm]
 
 variable {ε : Type*} [TopologicalSpace ε] [ESeminormedAddMonoid ε]
 

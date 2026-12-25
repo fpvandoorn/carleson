@@ -713,12 +713,9 @@ end MeasureTheory
 namespace ENNReal
 
 theorem lintegral_Lp_smul {α : Type*} [MeasurableSpace α] {μ : MeasureTheory.Measure α}
-    {f : α → ℝ≥0∞} (hf : AEMeasurable f μ) {p : ℝ} (hp : p > 0) (c : NNReal) :
+    {f : α → ℝ≥0∞} {p : ℝ} (hp : p > 0) (c : NNReal) :
     (∫⁻ x : α, (c • f) x ^ p ∂μ) ^ (1 / p) = c • (∫⁻ x : α, f x ^ p ∂μ) ^ (1 / p) := by
-  simp_rw [smul_def, Pi.smul_apply, smul_eq_mul, mul_rpow_of_nonneg _ _ hp.le,
-    MeasureTheory.lintegral_const_mul'' _ (hf.pow_const p),
-    mul_rpow_of_nonneg _ _ (one_div_nonneg.mpr hp.le), ← rpow_mul, mul_one_div_cancel hp.ne.symm,
-    rpow_one]
+  simp [smul_def, mul_rpow_of_nonneg, MeasureTheory.lintegral_const_mul', hp.le, hp.ne']
 
 -- Analogous to `ENNReal.ofReal_pow` in Mathlib
 -- Currently unused
