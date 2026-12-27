@@ -1,6 +1,7 @@
 module
 
 public import Carleson.DoublingMeasure
+public import Carleson.ToMathlib.MeasureTheory.Function.LocallyIntegrable
 public import Carleson.ToMathlib.RealInterpolation.Misc
 public import Mathlib.Order.CompleteLattice.Group
 
@@ -537,10 +538,8 @@ theorem linearizedCarlesonOperator_measurable {θ : Θ X} (hf : LocallyIntegrabl
         apply sub_pos_of_lt
         apply toReal_lt_of_lt_ofReal
         rwa [ofReal_norm]
-      have mf : IntegrableOn f (Annulus.oo x R₁ R₂) volume := by
-        apply IntegrableOn.mono_set _ (Annulus.oo_subset_ball)
-        apply IntegrableOn.mono_set _ (ball_subset_closedBall)
-        apply hf.integrableOn_isCompact (isCompact_closedBall _ _)
+      have mf : IntegrableOn f (Annulus.oo x R₁ R₂) volume :=
+        hf.integrableOn_ball.mono_set Annulus.oo_subset_ball
       have exist_rats := exists_rat_near_carlesonOperatorIntegrand' θ x mf R₁_pos R₁_lt_R₂ ε_pos
       rcases exist_rats with ⟨q₁, q₂, R₁_lt_q₁, q₁_lt_q₂, q₂_lt_R₂, h_dist⟩
       have q₁_pos : (0 : ℝ) < q₁ := R₁_pos.trans R₁_lt_q₁
@@ -595,13 +594,9 @@ theorem enorm_carlesonOperatorIntegrand_add_le_add_enorm_carlesonOperatorIntegra
     simp only [Pi.add_apply]
     ring
   · apply integrableOn_coi_inner_annulus' _ R₁_pos
-    apply IntegrableOn.mono_set _ (Annulus.oo_subset_ball)
-    apply IntegrableOn.mono_set _ (ball_subset_closedBall)
-    apply hf.integrableOn_isCompact (isCompact_closedBall _ _)
+    exact hf.integrableOn_ball.mono_set Annulus.oo_subset_ball
   · apply integrableOn_coi_inner_annulus' _ R₁_pos
-    apply IntegrableOn.mono_set _ (Annulus.oo_subset_ball)
-    apply IntegrableOn.mono_set _ (ball_subset_closedBall)
-    apply hg.integrableOn_isCompact (isCompact_closedBall _ _)
+    exact hg.integrableOn_ball.mono_set Annulus.oo_subset_ball
 
 -- TODO: this proof is a good target for automation
 theorem linearizedCarlesonOperator_add_le_add_linearizedCarlesonOperator
@@ -684,9 +679,7 @@ lemma linearizedCarlesonOperator_le_liminf_linearizedCarlesonOperator_of_tendsto
   apply Filter.Tendsto.eNorm
   apply tendsto_carlesonOperatorIntegrand_of_dominated_convergence R₁_pos bound hF_meas h_bound _
     h_lim
-  apply IntegrableOn.mono_set _ Annulus.oo_subset_ball
-  apply IntegrableOn.mono_set _ ball_subset_closedBall
-  apply bound_integrable.integrableOn_isCompact (isCompact_closedBall _ _)
+  exact bound_integrable.integrableOn_ball.mono_set Annulus.oo_subset_ball
 
 lemma carlesonOperator_le_liminf_carlesonOperator_of_tendsto
   {l : Filter ℕ} [l.IsCountablyGenerated] [l.NeBot]
