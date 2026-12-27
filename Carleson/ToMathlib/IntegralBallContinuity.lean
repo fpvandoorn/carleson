@@ -1,6 +1,7 @@
 module
 
 public import Carleson.ToMathlib.MeasureTheory.Constructions.BorelSpace.Metric
+public import Carleson.ToMathlib.MeasureTheory.Function.LocallyIntegrable
 public import Carleson.ToMathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Mathlib.MeasureTheory.Covering.Vitali
 
@@ -16,17 +17,6 @@ unused in `HardyLittleWood`, and whose destiny in Mathlib is unclear.
 
 variable {X E : Type*} [MeasurableSpace X] [PseudoMetricSpace X] [NormedAddCommGroup E]
   {μ : Measure X} {f : X → E}
-
--- move
-lemma MeasureTheory.LocallyIntegrable.integrableOn_of_isBounded [ProperSpace X]
-    {f : X → E} (hf : LocallyIntegrable f μ) {s : Set X}
-    (hs : IsBounded s) : IntegrableOn f s μ :=
-  hf.integrableOn_isCompact hs.isCompact_closure |>.mono_set subset_closure
-
--- move
-lemma MeasureTheory.LocallyIntegrable.integrableOn_ball [ProperSpace X]
-    {f : X → E} (hf : LocallyIntegrable f μ) {x : X} {r : ℝ} : IntegrableOn f (ball x r) μ :=
-  hf.integrableOn_of_isBounded isBounded_ball
 
 set_option backward.isDefEq.respectTransparency.types false in
 open scoped Topology in
