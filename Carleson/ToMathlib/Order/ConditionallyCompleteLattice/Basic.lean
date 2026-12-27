@@ -7,14 +7,6 @@ public section
 
 -- Upstreaming status: ready
 
-theorem ciSup_le_ciSup {α : Type*} {ι ι' : Sort*} [Nonempty ι] [ConditionallyCompleteLattice α]
-  {f : ι → α} {g : ι' → α} (h₀ : ∀ i, ∃ j, f i ≤ g j) (hg : BddAbove (Set.range g)) :
-    ⨆ i, f i ≤ ⨆ j, g j := by
-  apply ciSup_le
-  intro i
-  rcases h₀ i with ⟨j, hj⟩
-  apply le_ciSup_of_le hg _ hj
-
 --currently unused
 theorem ciSup_eq_ciSup {α : Type*} {ι ι' : Sort*} [ConditionallyCompleteLinearOrder α]
   {f : ι → α} {g : ι' → α} (h₀ : ∀ i, ∃ j, f i ≤ g j) (h₁ : ∀ j, ∃ i, g j ≤ f i) :
