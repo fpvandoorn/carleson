@@ -15,6 +15,16 @@ theorem norm {X : Type*} {E : Type*} [MeasurableSpace X]
   (hf : LocallyIntegrable f μ) :
     LocallyIntegrable (fun x ↦ ‖f x‖) μ := fun x ↦ (hf x).norm
 
+lemma integrableOn_of_isBounded {X E : Type*} [MeasurableSpace X] [PseudoMetricSpace X]
+    [ProperSpace X] [NormedAddCommGroup E] {f : X → E} {μ : Measure X}
+    (hf : LocallyIntegrable f μ) {s : Set X} (hs : Bornology.IsBounded s) : IntegrableOn f s μ :=
+  hf.integrableOn_isCompact hs.isCompact_closure |>.mono_set subset_closure
+
+lemma integrableOn_ball {X E : Type*} [MeasurableSpace X] [PseudoMetricSpace X]
+    [ProperSpace X] [NormedAddCommGroup E] {f : X → E} {μ : Measure X}
+    (hf : LocallyIntegrable f μ) {x : X} {r : ℝ} : IntegrableOn f (Metric.ball x r) μ :=
+  hf.integrableOn_of_isBounded Metric.isBounded_ball
+
 variable {X ε ε' : Type*} [MeasurableSpace X] [TopologicalSpace X]
   [TopologicalSpace ε] [ContinuousENorm ε] [TopologicalSpace ε'] [ContinuousENorm ε']
   {f g : X → ε} {μ : Measure X}
